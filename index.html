@@ -3301,7 +3301,7 @@ function updatePlayer(dt) {
   const crouching = IN.crouch || IN.crouchT;
   PL.crouch = lerp(PL.crouch, crouching ? 1 : 0, 1 - Math.exp(-dt * 10));
   const running = (IN.run || IN.runT || IN.jrun) && !crouching && mz > .2 && !STAM.out; STAM.run = running; // spent: no running until you get your breath back
-  const spd = (crouching ? CFG.CROUCH : running ? CFG.RUN : CFG.WALK * (STAM.out && !STAM.adr ? .82 : 1)) * PL.move;
+  const spd = (crouching ? CFG.CROUCH : running ? CFG.RUN : CFG.WALK) * PL.move;
   const sy = Math.sin(PL.yaw), cy = Math.cos(PL.yaw);
   const tvx = (-sy * mz + cy * mx) * spd, tvz = (-cy * mz - sy * mx) * spd;
   const acc = PL.grounded ? 11 : 2.5;
@@ -7376,8 +7376,8 @@ function drawTake(c, t) { const g = c.cx; if (t < .6 || t > 2.8) noiseFill(g); e
 // A Handbook page → be in the hall when the tardy bell rings → Room 000 → Smiley leads you round a hall that never ends →
 // Frowny takes her and hunts you; Teddy's lullaby lures you into a dark room → the clock that isn't stuck at 8:00 is the way out.
 const DTS = {
-  en: { page: 'Read the page', sent: 'Get sent to Detention', follow: 'Follow Smiley', clock: 'Find the clock that isn’t stuck', door: 'Open the door', locked: 'Locked.', aud: 'Go to the auditorium', card: 'DETENTION', cardK: 'Ashgrove Academy · Student Handbook', board: 'I will not leave before the bell.' },
-  es: { page: 'Leer la hoja', sent: 'Haz que te manden a detención', follow: 'Sigue a Smiley', clock: 'Encuentra el reloj que no está detenido', door: 'Abrir la puerta', locked: 'Cerrada.', aud: 'Ve al auditorio', card: 'DETENCIÓN', cardK: 'Academia Ashgrove · Reglamento', board: 'No me iré antes de la campana.' },
+  en: { page: 'Read the page', sent: 'Get sent to Detention', follow: 'Follow Smiley', clock: 'Find the clock that isn’t stuck', clockHint: 'Every clock here says eight. Listen: one of them is still ticking.', door: 'Open the door', locked: 'Locked.', aud: 'Go to the auditorium', card: 'DETENTION', cardK: 'Ashgrove Academy · Student Handbook', board: 'I will not leave before the bell.' },
+  es: { page: 'Leer la hoja', sent: 'Haz que te manden a detención', follow: 'Sigue a Smiley', clock: 'Encuentra el reloj que no está detenido', clockHint: 'Todos los relojes marcan las ocho. Escucha: uno sigue haciendo tic tac.', door: 'Abrir la puerta', locked: 'Cerrada.', aud: 'Ve al auditorio', card: 'DETENCIÓN', cardK: 'Academia Ashgrove · Reglamento', board: 'No me iré antes de la campana.' },
 };
 const dt_ = k => (DTS[SET.lang] || DTS.en)[k];
 function dtObjText(k) { return ['sent', 'follow', 'clock', 'aud'].includes(k) ? dt_(k) : asObjText(k); }
@@ -7503,7 +7503,7 @@ function setLure(i) {
   DT.lure = i; const T = CAST.teddy.root; T.visible = i >= 0; if (i >= 0) { T.position.set(slotX(i) + 1.2, .745, 7.0); T.rotation.y = Math.PI; }
 }
 function setExit(i) { DT.exit = i; for (const d of DT.doors) { drawClock(d.clock.c, d.i === i ? 1 : 0, d.i === i ? 0 : null); d.clock.t.needsUpdate = true; } }
-DT.setLure = setLure; DT.setExit = setExit; DT.clockTime = i => (DT.exit === i ? '8:01' : '8:00');
+DT.setLure = setLure; DT.setExit = setExit; DT.onLoop = dtOnLoop; DT.clockTime = i => (DT.exit === i ? '8:01' : '8:00');
 
 // ---------------------------------------------------------------- moving between the school and Detention
 function dtPutAtDesk() { PL.x = DX + 18.8; PL.y = 0; PL.z = -3.0; PL.yaw = Math.PI / 2; PL.pitch = -.05; PL.vx = PL.vz = PL.vy = 0; PL.camY = PL.y + CFG.EYE; }
@@ -7514,8 +7514,7 @@ function dtCaught() { DT.outs++; DT.step = 'caught'; DT.t = 0; PL.move = 0; $('f
 function dtShift(dx) { PL.x += dx; DT.fr.x += dx; DT.sm.x += dx; DT.loop++; dtOnLoop(); }
 function dtOnLoop() {
   if (DT.step !== 'hunt') return; DT.huntLoops++;
-  if (DT.exit >= 0) { setExit(-1); DT.exitAt = DT.huntLoops + 2; }
-  else if (DT.huntLoops >= DT.exitAt) setExit(Math.floor(Math.random() * 4));
+  if (DT.exit < 0 && DT.huntLoops >= DT.exitAt) setExit(Math.floor(Math.random() * 4)); // once a clock starts ticking it keeps ticking, same door every loop, until you're caught
   setLure(-1); if (Math.random() < .6) { const c = [0, 1, 2, 3].filter(i => i !== DT.exit); setLure(c[Math.floor(Math.random() * c.length)]); }
 }
 const DTC = [new THREE.Color(0x9a8f62), new THREE.Color(0x2a2414)];
@@ -7591,7 +7590,10 @@ function updateDetention(dt) {
     if (DT.flick > 0) { DT.flick -= dt; LIGHT_MUL = Math.random() < .5 ? .15 : 1; }
     if (DT.dark > 0) { DT.dark -= dt; LIGHT_MUL = .02; DT.fixM.color.setHex(0x111111); } else DT.fixM.color.setHex(0xfff1cf);
     if (DT.lure >= 0 && !DT.trap) { const lx = slotX(DT.lure), dd = Math.min(...[-1, 0, 1].map(k => Math.hypot(PL.x - lx - k * DP, PL.z - 5))); lullaby(DT.mus, dt, .09 * clamp(1 - dd / 22, 0, 1)); }
-    if (DT.exit >= 0) { const c = DT.doors[DT.exit].clock; drawClock(c.c, 1, Math.floor(clock.t) % 60); c.t.needsUpdate = true; DT.tick = (DT.tick || 0) - dt; const ax = Math.abs(PL.x - slotX(DT.exit)); if (DT.tick <= 0) { DT.tick = 1; if (ax < 9 && AU.ctx) tone(AU.ctx.currentTime, .03, 2400, 2200, 'square', .035 * (1 - ax / 9), .2); } } // the one clock that ticks
+    if (DT.exit >= 0) { const c = DT.doors[DT.exit].clock; drawClock(c.c, 1, Math.floor(clock.t) % 60); c.t.needsUpdate = true; DT.tick = (DT.tick || 0) - dt;
+      const ex = slotX(DT.exit), k = [-1, 0, 1].reduce((b, q) => Math.abs(PL.x - ex - q * DP) < Math.abs(PL.x - ex - b * DP) ? q : b, 0), nx = ex + k * DP, ax = Math.abs(PL.x - nx); // the nearest repeat of the hall
+      if (DT.tick <= 0) { DT.tick = 1; const vol = ax < 18 ? .07 * Math.pow(1 - ax / 18, .7) : 0; if (DT.tickLog) DT.tickLog.push({ ax, vol }); if (vol > 0) { if (AU.ctx) tone(AU.ctx.currentTime, .03, 2400, 2200, 'square', vol, .2, sndAt(nx, 2.6, 3.7)); cc('tick', nx, 2.6, 3.7); } } } // the one clock that ticks: heard from 18 m, from where it is
+    if (DT.step === 'hunt') { DT.clockT = (DT.clockT || 0) + dt; if (!DT.clockHintDone && DT.clockT > 90 && SET.hints !== false) { DT.clockHintDone = true; toast(dt_('clockHint')); UI.toastT = 7; } } else if (DT.step === 'caught') { DT.clockT = 0; DT.clockHintDone = false; } // stuck a while: a nudge
     if (DT.step === 'hunt') { DT.whT -= dt; if (DT.whT <= 0) { DT.whT = RV.f(22, 34); whistleAt(.02, 2); } } // the second officer, somewhere in the halls
   }
 }
@@ -10000,7 +10002,7 @@ function stamUpdate(dt) {
   if (STAM.run && sp > 2.8) STAM.s -= dt / (STAM.adr ? 12 : 7); // about seven seconds of running from fresh, twelve when you're being hunted
   else STAM.s += dt * (moving ? .07 : PL.crouch > .5 ? .1 : .12); // back to running in about 3 s standing, 5 s walking
   STAM.s = clamp(STAM.s, 0, 1);
-  if (STAM.s <= 0 && !STAM.out) { STAM.out = true; realLog('spent'); cc('breath'); }
+  if (STAM.s <= 0 && !STAM.out) { STAM.out = true; realLog('spent'); cc('breath'); IN.runT = false; const b = $('bRun'); if (b) b.classList.remove('on'); } // spent: the run toggle switches off, so running never comes back by itself
   if (STAM.out && STAM.s >= .35) STAM.out = false;
   const want = STAM.out ? 1 : STAM.s < .5 ? (.5 - STAM.s) / .5 * .8 : 0;
   STAM.br += (want - STAM.br) * (1 - Math.exp(-dt * (want > STAM.br ? 3 : .8)));
@@ -10456,7 +10458,7 @@ function lookLights() { // called right after the light pool updates, so the poo
   }
 }
 function updateLook(dt) {
-  treeLOD(dt); nearOnly(dt);
+  treeLOD(dt); nearOnly(dt); windUpdate();
   { const B = LOOK.beam; B.d = FL.on && flash && flash.intensity > 0 ? beamNear() : 9; B.nk = B.d < 1.5 ? clamp((B.d / 1.5) ** 1.2 / Math.max(.3, BAT.k ?? 1) ** .5, .55, 1) : 1; } // the torch's own roll-off does most of the work; this is the squint
   const z = PL.zone, out = !!(z && z.outside) || !z, M = LOOK.mist;
   if (M) { const u = M.u.value; u.w += ((out ? 1 : 0) - u.w) * (1 - Math.exp(-dt * 2.2)); if (u.w < .002) u.w = 0; u.y = WORLD.cur === 'house' ? 0 : ASPH; }
@@ -10641,6 +10643,11 @@ function nearOnly(dt) {
   const cp = camera.position;
   for (const S of N.sets) { let n = 0; for (const it of S.items) { const dx = it.x - cp.x, dz = it.z - cp.z, dy = (it.y - cp.y) * 1.6; if (dx * dx + dz * dz + dy * dy < 20 * 20) S.h.setMatrixAt(n++, it.mat); } S.h.count = n; S.h.instanceMatrix.needsUpdate = true; }
 }
+
+// ---------------------------------------------------------------- playtest fixes: captions for the ticking clock; being out of breath shows at the edges of the screen
+Object.assign(CCS.en, { tick: 'a clock ticking' }); Object.assign(CCS.es, { tick: 'un reloj hace tic tac' });
+const WIND = (() => { const w = document.createElement('div'); w.id = 'wind'; w.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(0,0,0,.85) 100%)'; document.body.appendChild(w); return w; })();
+function windUpdate() { const o = Math.max(0, (STAM.br || 0) - .1) * .6; if (Math.abs(o - (+WIND.style.opacity || 0)) > .004) WIND.style.opacity = o.toFixed(3); }
 
 
 // ============================================================ UI
