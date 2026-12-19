@@ -10129,7 +10129,7 @@ function eyeLight() { // roughly how much light reaches your eyes: your own beam
   const S = DREAD.st; L += S.fl * (S.e || .7) * 2.5; if (PL.zone && PL.zone.outside) L += .25;
   return L;
 }
-function eyeStep(dt, L) { const target = clamp(Math.sqrt(.9 / (L + .06)), 1, 1.9) * (LOOK.beam ? LOOK.beam.nk : 1), tau = target > EYE.k ? (EYE.k < 1 ? .6 : 5) : .5; if (target >= 1 && EYE.k >= 1) EYE.k += (target - EYE.k) * (1 - Math.exp(-dt / tau)); else EYE.k *= Math.pow(target / EYE.k, 1 - Math.exp(-dt / tau)); return EYE.k; } // dark adaptation as before; glare in proportion, no pumping // opening up is slow, closing down quick
+function eyeStep(dt, L) { if (!Number.isFinite(EYE.k) || EYE.k <= 0) EYE.k = 1; if (!Number.isFinite(L)) return EYE.k; const target = clamp(Math.sqrt(.9 / (L + .06)), 1, 1.9) * (LOOK.beam ? LOOK.beam.nk : 1), tau = target > EYE.k ? (EYE.k < 1 ? .6 : 5) : .5; if (target >= 1 && EYE.k >= 1) EYE.k += (target - EYE.k) * (1 - Math.exp(-dt / tau)); else EYE.k *= Math.pow(target / EYE.k, 1 - Math.exp(-dt / tau)); if (!Number.isFinite(EYE.k)) EYE.k = 1; return EYE.k; } // dark adaptation as before; glare in proportion, no pumping // opening up is slow, closing down quick
 function eyeUpdate(dt) { EYE.L = eyeLight(); eyeStep(dt, EYE.L); }
 
 // ---------------------------------------------------------------- 15: people who are alive. Standing still they breathe, shift their weight, and now and then twitch
@@ -10450,10 +10450,10 @@ function mistPatch(m) {
 LOOK.beam = { d: 9, nk: 1 };
 function beamNear() {
   const o = camera.position, v = FL.dir, z = PL.zone; let best = 4;
-  if (v.y < -.01) best = Math.min(best, (o.y - PL.y) / -v.y);
-  if (v.y > .01 && z && !z.outside) best = Math.min(best, (PL.y + 2.95 - o.y) / v.y);
+  if (v.y < -.01) best = Math.min(best, Math.max(0, o.y - PL.y) / -v.y); /* the camera can be a frame behind a teleport: never a negative distance */
+  if (v.y > .01 && z && !z.outside) best = Math.min(best, Math.max(0, PL.y + 2.95 - o.y) / v.y);
   for (let t = .15; t < best; t += .12) { const x = o.x + v.x * t, y = o.y + v.y * t, zz = o.z + v.z * t; let hit = false; nearCols(x, zz, 0, b => { if (!hit && x >= b[0] && x <= b[3] && zz >= b[2] && zz <= b[5] && y >= b[1] && y <= b[4]) hit = true; }); if (hit) { best = t; break; } }
-  return best;
+  return Math.max(0, best);
 }
 function lookLights() { // called right after the light pool updates, so the pools match the lamp's flicker this frame
   const M = LOOK.mist;
@@ -10465,7 +10465,7 @@ function lookLights() { // called right after the light pool updates, so the poo
 }
 function updateLook(dt) {
   treeLOD(dt); nearOnly(dt); heroLOD(dt); contactUpdate(dt); holesUpdate(); windUpdate();
-  { const B = LOOK.beam; B.d = FL.on && flash && flash.intensity > 0 ? beamNear() : 9; B.nk = B.d < 1.5 ? clamp((B.d / 1.5) ** 1.2 / Math.max(.3, BAT.k ?? 1) ** .5, .55, 1) : 1; } // the torch's own roll-off does most of the work; this is the squint
+  { const B = LOOK.beam; B.d = FL.on && flash && flash.intensity > 0 ? beamNear() : 9; B.nk = B.d < 1.5 ? clamp((Math.max(0, B.d) / 1.5) ** 1.2 / Math.max(.3, BAT.k ?? 1) ** .5, .55, 1) : 1; if (!Number.isFinite(B.nk)) B.nk = 1; } // the torch's own roll-off does most of the work; this is the squint
   const z = PL.zone, out = !!(z && z.outside) || !z, M = LOOK.mist;
   if (M) { const u = M.u.value; u.w += ((out ? 1 : 0) - u.w) * (1 - Math.exp(-dt * 2.2)); if (u.w < .002) u.w = 0; u.y = WORLD.cur === 'house' ? 0 : ASPH; }
 }
