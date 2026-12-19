@@ -7842,26 +7842,28 @@ function asReset(step) { // test hook: put the chapter in a known state
 for (let x = 60; x < 63; x++) noRail.add(ek('h', 1, x, 44)); // the bridge's broken railing (this runs before the architecture is built)
 
 const LBS = {
-  en: { bell: 'Ring the last bell at the master clock', playLast: 'Play the last CD', ring: 'Ring the last bell', curtain: 'CURTAIN', tuned: 'STAY TUNED', kick: 'Ashgrove Academy · The Last Bell',
+  en: { jackObj: 'Get rid of Jack: the broken railing on the bridge', jackHow: 'Stand with your back to the broken railing on the bridge. Jack waits for his song to end. When the music stops, step aside.', bell: 'Ring the last bell at the master clock', playLast: 'Play the last CD', ring: 'Ring the last bell', curtain: 'CURTAIN', tuned: 'STAY TUNED', kick: 'Ashgrove Academy · The Last Bell',
     endK: 'Ending', dismissed: 'DISMISSED', closed: 'CASE CLOSED', end: 'THE END', again: 'Play again', caught: 'Times caught',
     dTxt: 'You rang the last bell, and the school year finally ended. The dead can rest at last. The possessed, the two officers among them, woke up as themselves and walked out with you at dawn.',
     cTxt: 'You rang the last bell and filed the full report. Ashgrove is demolished, and the Handbook is entered into evidence.',
     file: 'Case file · Ashgrove Academy', ev: 'Evidence', named: 'Named in the report', who: 'the student who walked out before the bell, and came back last night to ring it' },
-  es: { bell: 'Toca la última campana en el reloj maestro', playLast: 'Poner el último CD', ring: 'Tocar la última campana', curtain: 'TELÓN', tuned: 'NO CAMBIES DE CANAL', kick: 'Academia Ashgrove · La última campana',
+  es: { jackObj: 'Deshazte de Jack: el barandal roto del puente', jackHow: 'Párate de espaldas al barandal roto del puente. Jack espera a que acabe su canción. Cuando pare la música, hazte a un lado.', bell: 'Toca la última campana en el reloj maestro', playLast: 'Poner el último CD', ring: 'Tocar la última campana', curtain: 'TELÓN', tuned: 'NO CAMBIES DE CANAL', kick: 'Academia Ashgrove · La última campana',
     endK: 'Final', dismissed: 'PUEDEN RETIRARSE', closed: 'CASO CERRADO', end: 'FIN', again: 'Jugar de nuevo', caught: 'Veces atrapado',
     dTxt: 'Tocaste la última campana y el año escolar por fin terminó. Los muertos por fin pueden descansar. Los poseídos, entre ellos los dos policías, despertaron siendo ellos mismos y salieron contigo al amanecer.',
     cTxt: 'Tocaste la última campana y entregaste el informe completo. Ashgrove es demolida y el Reglamento queda como prueba.',
     file: 'Expediente · Academia Ashgrove', ev: 'Pruebas', named: 'Nombrado en el informe', who: 'el alumno que se fue antes de la campana y volvió anoche para tocarla' },
 };
 const lb_ = k => (LBS[SET.lang] || LBS.en)[k];
-function lbObjText(k) { return k === 'lbBell' ? lb_('bell') : drObjText(k); }
+function lbObjText(k) { return k === 'lbBell' ? lb_('bell') : k === 'lbJack' ? lb_('jackObj') : drObjText(k); }
 Object.assign(IS.en, { officerA: 'Officer' }); Object.assign(IS.es, { officerA: 'Oficial' }); BLIP.officerA = [330, 'triangle', .06];
 const LBL = {
   out: [ln('you', ['The jack-in-the-box from the spring play.', 'Is that… a jack-in-the-box?'], ['La caja sorpresa de la obra de primavera.', '¿Eso es… una caja sorpresa?'])],
   miss: [ln('you', 'It can’t stop once it jumps.', 'No puede frenar una vez que salta.')],
   hint: [ln('radio', 'Detective, I pulled the 2005 incident report. That thing only stopped when it went off the catwalk.', 'Detective, saqué el informe del incidente de 2005. Esa cosa solo se detuvo cuando cayó de la pasarela.')],
   fell: [ln('you', 'Stay down.', 'Quédate abajo.'), ln('you', 'The master clock. Now.', 'El reloj maestro. Ya.')],
-  notYet: [ln('you', 'Not with that thing right behind me.', 'No con esa cosa detrás de mí.')],
+  notYet: [ln('you', 'Not with that thing right behind me.', 'No con esa cosa detrás de mí.'), ln('you', 'I have to lose it first. The bridge… the broken railing.', 'Primero tengo que perderla. El puente… el barandal roto.')],
+  bridge: [ln('radio', 'The bridge over the Commons has a broken railing. Second floor, taped off.', 'El puente sobre el atrio tiene el barandal roto. Segundo piso, con cinta.')],
+  gap: [ln('you', 'If it jumps at me here, it goes right over.', 'Si me salta aquí, se va de largo.')],
   tv1: [ln('dollie', 'Oh! You found my last show!', '¡Oh! ¡Encontraste mi último programa!')],
   tv2: [ln('dollie', 'Nobody watches the last one.', 'Nadie ve el último.')],
   smash: [ln('dollie', 'Now you never will.', 'Y ahora nunca lo verás.')],
@@ -7919,7 +7921,7 @@ function lbOn(x, y, z, yaw) { Object.assign(PL, { x, y, z, yaw, pitch: 0, vx: 0,
 function lbCard(title) { const c = $('card'); c.firstElementChild.textContent = lb_('kick'); c.lastElementChild.textContent = title; c.classList.remove('hidden'); c.style.opacity = 1; }
 function lbUncard() { $('card').classList.add('hidden'); $('fade').style.opacity = 0; $('fade').style.background = ''; }
 function lbJackCatch() { LB.outs++; LB.jOuts++; LB.step = 'jcaught'; LB.t = 0; PL.move = 0; const J = LB.J; J.ph = 'pop'; J.t = 0; jackSet(CAST.jack, 1, 1, 1); $('fade').style.opacity = 1; lbCard(lb_('curtain')); sfxJackPop(); sfxSlam(); }
-function lbJackBreak() { const J = LB.J, F = CAST.jack; J.ph = 'broken'; J.t = 0; LB.jackGone = true; jackSet(F, 1, .15, 1); F.body.rotation.x = 1.5; F.root.rotation.set(0, J.ry, 1.35); F.root.position.set(J.x, J.y + .3, J.z); sfxJackCrash(); LB.step = 'office'; LB.t = 0; say(LBL.fell, () => setObj('asClock')); }
+function lbJackBreak() { const J = LB.J, F = CAST.jack; J.ph = 'broken'; J.t = 0; LB.jackGone = true; jackSet(F, 1, .15, 1); F.body.rotation.x = 1.5; F.root.rotation.set(0, J.ry, 1.35); F.root.position.set(J.x, J.y + .3, J.z); sfxJackCrash(); LB.step = 'office'; LB.t = 0; setObj('asClock'); say(LBL.fell); }
 function lbJackMove(dt, v) { // along the trail, or straight at you when he can see you on the same floor
   const J = LB.J, T = LB.trail; let s = v * dt, mx = 0, mz = 0;
   const see = Math.abs(PL.y - J.y) < .6 && Math.hypot(PL.x - J.x, PL.z - J.z) < 12 && lbLOS(J.x, J.y + 1.2, J.z, PL.x, PL.y + 1.2, PL.z);
@@ -7929,24 +7931,27 @@ function lbJackMove(dt, v) { // along the trail, or straight at you when he can 
   const m = Math.hypot(mx, mz); if (m > 1e-4) { const hp0 = J.hp; J.hp += m / .9; if (Math.floor(J.hp) !== Math.floor(hp0)) sfxHop(); const want = Math.atan2(mx, mz); J.ry += Math.atan2(Math.sin(want - J.ry), Math.cos(want - J.ry)) * Math.min(1, dt * 8); }
   if (Math.random() < dt * 5) lbDoors(J.x, J.y, J.z);
 }
+const lbAtGap = () => Math.abs(PL.y - 4.2) < .5 && PL.x > 59.9 && PL.x < 63.1 && PL.z > 43.9 && PL.z < 45.8; /* back to the broken railing on the bridge */
 function lbJack(dt) {
   const J = LB.J, F = CAST.jack; if (LB.cum.length !== LB.trail.length) lbCum();
   J.t += dt; const dP = Math.hypot(PL.x - J.x, PL.z - J.z), near = dP < 1 && Math.abs(PL.y - J.y) < 1.5;
   let hop = 0;
   switch (J.ph) {
-    case 'burst': if (J.t >= TUNE_LEN) { J.t = 0; J.note = 0; } jackTune(J, dt, .3); if (J.t > 3.4 && Math.hypot(PL.x - 111.5, PL.z - 72.7) < 3.2) { J.pt = (J.pt || 0) - dt; if (J.pt <= 0) { J.pt = 1.3; sfxPound(); } break; } if (J.t > 3.4) { J.ph = 'in'; J.t = -.4; J.note = 0; LB.step = 'jack'; lbDoorOpen(); sfxSlam(); if (!LB.trail.length) lbTrail([[PL.x, PL.y, PL.z]]); LB.trail.unshift([111.5, 0, 72.7]); lbCum(); J.i = 0; Object.assign(J, { x: 111.5, y: 0, z: 72.7 }); say(LBL.out); } break;
+    case 'burst': if (J.t >= TUNE_LEN) { J.t = 0; J.note = 0; } jackTune(J, dt, .3); if (J.t > 3.4 && Math.hypot(PL.x - 111.5, PL.z - 72.7) < 3.2) { J.pt = (J.pt || 0) - dt; if (J.pt <= 0) { J.pt = 1.3; sfxPound(); } break; } if (J.t > 3.4) { J.ph = 'in'; J.t = -.4; J.note = 0; LB.step = 'jack'; lbDoorOpen(); sfxSlam(); setObj('lbJack'); if (!LB.trail.length) lbTrail([[PL.x, PL.y, PL.z]]); LB.trail.unshift([111.5, 0, 72.7]); lbCum(); J.i = 0; Object.assign(J, { x: 111.5, y: 0, z: 72.7 }); say(LBL.out); } break;
     case 'in': jackSet(F, 0, 1, 0); if (J.t > .5) { J.ph = 'tune'; J.t = 0; J.note = 0; J.i = lbNearest(J.x, J.y, J.z, J.i); } break;
     case 'tune': {
       const far = lbLeft(J.i, J.x, J.y, J.z) > 14 && !lbSees(J.x, J.y, J.z);
-      lbJackMove(dt, (far ? 7.5 : 2.9) * LB.speed); if (J.ph !== 'tune') break;
+      const hold = lbAtGap() && dP < 4.2 && Math.abs(PL.y - J.y) < 1; /* at the gap he sizes you up and lets his song finish */
+      if (hold) { const want = Math.atan2(PL.x - J.x, PL.z - J.z); J.ry += Math.atan2(Math.sin(want - J.ry), Math.cos(want - J.ry)) * Math.min(1, dt * 6); } else lbJackMove(dt, (far ? 7.5 : 2.9) * LB.speed); if (J.ph !== 'tune') break;
       hop = .22 * Math.abs(Math.sin(Math.PI * J.hp));
       if (near) { lbJackCatch(); break; }
-      if (jackTune(J, dt, 1)) { if (dP < 7.5 && Math.abs(PL.y - J.y) < 1.6 && lbLOS(J.x, J.y + 1.2, J.z, PL.x, PL.y + 1.2, PL.z)) { J.ph = 'silence'; J.t = 0; J.aim = { x: PL.x, y: PL.y, z: PL.z }; } else { J.note = 0; J.t = -.4; } }
+      if (jackTune(J, dt, 1)) { if (dP < 7.5 && Math.abs(PL.y - J.y) < 1.6 && lbLOS(J.x, J.y + 1.2, J.z, PL.x, PL.y + 1.2, PL.z)) { J.ph = 'silence'; J.t = 0; J.gap = lbAtGap(); J.aim = { x: J.gap ? clamp(PL.x, 60.5, 62.5) : PL.x, y: PL.y, z: PL.z }; } else { J.note = 0; J.t = -.4; } }
       break; }
-    case 'silence': if (J.t > 1) { J.ph = 'pop'; J.t = 0; sfxJackPop(); const ax = J.aim.x - J.x, az = J.aim.z - J.z, d = Math.hypot(ax, az) || 1; J.lx = ax / d; J.lz = az / d; J.len = Math.min(9, d + 2.4); J.run = 0; J.ry = Math.atan2(J.lx, J.lz); } break;
+    case 'silence': if (J.t > 1) { J.ph = 'pop'; J.t = 0; sfxJackPop(); const ax = J.aim.x - J.x, az = J.aim.z - J.z, d = Math.hypot(ax, az) || 1; J.lx = ax / d; J.lz = az / d; J.len = Math.min(9, d + 2.4); J.run = 0; J.ry = Math.atan2(J.lx, J.lz); J.turn = J.gap ? d : -1; if (J.gap) J.len = d + 3.2; } break; /* at the gap: to where you were, then on over the edge */
     case 'pop': jackSet(F, 1, Math.min(1, J.t / .18), 1); if (J.t > .22) { J.ph = 'lunge'; J.t = 0; } break;
     case 'lunge': {
-      const s = Math.min(12 * dt, J.len - J.run), nx = J.x + J.lx * s, nz = J.z + J.lz * s; jackSet(F, 1, 1, 1);
+      if (J.turn >= 0 && J.run >= J.turn - 1e-6) { J.turn = -1; J.lx = 0; J.lz = -1; J.ry = Math.PI; } /* he can't stop: on through the gap */
+      const s = Math.min(12 * dt, J.turn >= 0 ? Math.min(J.len, J.turn) - J.run || 1e-3 : J.len - J.run), nx = J.x + J.lx * s, nz = J.z + J.lz * s; jackSet(F, 1, 1, 1);
       if (lbBlocked(nx, J.y, nz, .3)) { J.ph = 'slump'; J.t = 0; sfxThud(.5); break; }
       J.x = nx; J.z = nz; J.run += s;
       const g = groundAt(J.x, J.z, J.y + .5); if (g < J.y - 2.5) { J.ph = 'fall'; J.t = 0; J.vx = J.lx * 6; J.vz = J.lz * 6; J.vy = 1.5; break; } if (g > -1e8) J.y = g;
@@ -7957,6 +7962,12 @@ function lbJack(dt) {
     case 'fall': J.vy -= 9.8 * dt; J.x += J.vx * dt; J.z += J.vz * dt; J.y += J.vy * dt; F.root.rotation.x += dt * 2.2; { const g = groundAt(J.x, J.z, J.y + .3); if (g > -1e8 && J.y <= g) { J.y = g; lbJackBreak(); } } break;
   }
   if (J.ph !== 'broken') { F.root.position.set(J.x, J.y + hop, J.z); if (J.ph !== 'fall') F.root.rotation.set(0, J.ry, 0); }
+}
+function lbJackHints() { /* Hints on: the railing at 20 s or the first catch, the whole trick at 60 s or the second */
+  if (SET.hints === false || SAY.cur) return; const C = LB.cue, n = LB.jOuts || 0, t = LB.jT || 0;
+  if (!C.hint1 && (t > 20 || n >= 1)) { C.hint1 = 1; sfxSquelch(); say([...LBL.hint, ...LBL.bridge]); return; }
+  if (!C.gapSeen && lbAtGap()) { C.gapSeen = 1; say(LBL.gap); return; }
+  if (!C.how && (t > 60 || n >= 2)) { C.how = 1; toast(lb_('jackHow')); UI.toastT = 11; }
 }
 function lbDoorOpen() { if (LB.door2) LB.door2.rotation.y = -1.55; }
 
@@ -8128,8 +8139,9 @@ function updateLastBell(dt) {
       lbCrumb(); lbJack(dt);
       if (!LB.cp && PL.zone && PL.zone.type === 'atrium') LB.cp = 1;
       if (!LB.cue.notYet && PL.zone && PL.zone.id === 139) { LB.cue.notYet = 1; say(LBL.notYet); }
+      LB.jT = (LB.jT || 0) + dt; lbJackHints();
       break;
-    case 'jcaught': if (LB.t > 1.8) { lbUncard(); lbCheckpoint(); PL.move = 1; LB.step = 'jack'; LB.t = 0; if (LB.jOuts === 2) say(LBL.hint); } break;
+    case 'jcaught': if (LB.t > 1.8) { lbUncard(); lbCheckpoint(); PL.move = 1; LB.step = 'jack'; LB.t = 0; if (SET.hints === false && LB.jOuts === 2) say(LBL.hint); lbJackHints(); } break;
     case 'office': break;
     case 'dollie': {
       const t = LB.t; lbScreen(t); lbGlare(dt);
@@ -8174,14 +8186,14 @@ function lbStart() { // the auditorium behind you goes quiet; something is windi
 function lbReset(step) { // test hook: put the chapter in a known state
   sayStop(); lbUncard(); lbEndHide(); lbNight(); PL.move = 1; FL.on = true; FL.mul = 1; LIGHT_MUL = 1;
   LB.trail = []; LB.cum = [0];
-  Object.assign(LB, { step, t: 0, cue: {}, ringing: false, bellK: 0, ending: null, endShown: false, cdBroken: false, jackGone: false, cp: 0, speed: 1, dSpeed: 1 }); lbLamps(0);
+  Object.assign(LB, { step, t: 0, jT: 0, cue: {}, ringing: false, bellK: 0, ending: null, endShown: false, cdBroken: false, jackGone: false, cp: 0, speed: 1, dSpeed: 1 }); lbLamps(0);
   const F = CAST.jack; F.root.visible = true; F.root.scale.setScalar(1); LB.Dol.root.visible = false; LB.Dol.root.scale.setScalar(LB.Dol.root.scale.x); LB.Dol.root.rotation.set(0, 0, 0); LB.Dol.F.head.rotation.z = .22;
   LB.halves.forEach(h => h.visible = false); LB.disc.visible = step !== 'wait'; drawOff(LB.tv); LB.tv.on = false; LB.tv.light.base = 0;
   LB.work.light.base = step === 'wait' ? 0 : 2.4; LB.work.bulb.visible = step !== 'wait'; if (LB.door2) LB.door2.rotation.y = step === 'wait' ? 0 : -1.55;
   if (step === 'wait') { if (AS.crowdOff) { AS.crowdOff = false; } lbJackPlace(111.5, -.3, 71.0, Math.PI); jackPose(F, 0); jackSet(F, 1, 0, 1); LB.J.ph = 'off'; return; }
   lbStart(); LB.step = step;
-  if (step === 'jack') { lbCheckpoint(); LB.step = 'jack'; setObj('asClock'); return; }
-  if (step === 'bridge') { LB.cp = 1; lbOn(61.5, 4.2, 44.7, Math.PI); lbJackPlace(61.5, 4.2, 47.6, Math.PI); LB.J.ph = 'tune'; lbTrail([[61.5, 4.2, 47.6], [61.5, 4.2, 44.7]]); LB.step = 'jack'; setObj('asClock'); return; }
+  if (step === 'jack') { lbCheckpoint(); LB.step = 'jack'; setObj('lbJack'); return; }
+  if (step === 'bridge') { LB.cp = 1; lbOn(61.5, 4.2, 44.7, Math.PI); lbJackPlace(61.5, 4.2, 47.6, Math.PI); LB.J.ph = 'tune'; lbTrail([[61.5, 4.2, 47.6], [61.5, 4.2, 44.7]]); LB.step = 'jack'; setObj('lbJack'); return; }
   LB.jackGone = true; LB.J.ph = 'broken'; F.root.position.set(61.5, .3, 41.8); F.root.rotation.set(0, 0, 1.35); jackSet(F, 1, .15, 1); F.body.rotation.x = 1.5;
   lbOn(14, 0, 32.6, 0); LB.step = 'office'; setObj('asClock');
   if (step === 'office') return;
@@ -9030,6 +9042,7 @@ const GD_GOALS = { // where each goal is; place: on the map from the start; nudg
     r_('Detective, the master clock. Are you there yet?', 'Detective, el reloj maestro. ¿Ya llegó?'),
     r_('It’s in the Main Office, first floor, by the front doors.', 'Está en la Dirección, primer piso, por la entrada.'),
     r_('It’s on your map. Look for the gold mark.', 'Está en su mapa. Busque la marca dorada.')] },
+  lbJack: { place: true, nudge: false, at: [1, 61.5, 44.6], name: ['Broken railing · bridge over the Commons', 'Barandal roto · puente sobre el atrio'], lines: [] }, // the chase: the hints come from the chapter itself
   lbBell: { place: true, nudge: false, zone: () => zones.find(z => z.name === 'Main Office'), name: ['Master clock · Main Office', 'Reloj maestro · Dirección'], lines: [] },
 };
 const GD_RULES = [ // the rules you've already run into: met in their chapter, or caught by them
@@ -9039,7 +9052,7 @@ const GD_RULES = [ // the rules you've already run into: met in their chapter, o
   { ok: () => (DT.outs || 0) > 0 || DT.step === 'done', en: 'Frowny: he only moves when you’re not looking at him.', es: 'Frowny: solo se mueve cuando no lo estás viendo.' },
   { ok: () => (AS.outs || 0) > 0 || AS.step === 'done', en: 'Never sign Principal Crane’s attendance sheet.', es: 'Nunca firmes la lista de asistencia de la directora Crane.' },
   { ok: () => (DR.outs || 0) > 0 || DR.step === 'done' || !!DR.posterRead, en: 'Lockdown: only follow announcements that begin with the chime.', es: 'Encierro: solo obedece los avisos que empiezan con el tono.' },
-  { ok: () => (LB.outs || 0) > 0 || !!LB.jackGone, en: 'Jack: when his music stops, step aside.', es: 'Jack: cuando para su música, quítate de donde estás.' },
+  { ok: () => (LB.outs || 0) > 0 || !!LB.jackGone, en: 'Jack: he can’t stop once he jumps. Back to the broken railing on the bridge; when his music stops, step aside.', es: 'Jack: no puede frenar una vez que salta. De espaldas al barandal roto del puente; cuando pare su música, hazte a un lado.' },
 ];
 const GUIDE = { k: null, t: 0, level: 0, lit: false, best: Infinity, log: [], cache: {} };
 
