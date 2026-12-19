@@ -7377,8 +7377,8 @@ function drawTake(c, t) { const g = c.cx; if (t < .6 || t > 2.8) noiseFill(g); e
 // A Handbook page → be in the hall when the tardy bell rings → Room 000 → Smiley leads you round a hall that never ends →
 // Frowny takes her and hunts you; Teddy's lullaby lures you into a dark room → the clock that isn't stuck at 8:00 is the way out.
 const DTS = {
-  en: { page: 'Read the page', sent: 'Get sent to Detention', follow: 'Follow Smiley', clock: 'Find the clock that isn’t stuck', clockHint: 'Every clock here says eight. Listen: one of them is still ticking.', door: 'Open the door', locked: 'Locked.', aud: 'Go to the auditorium', card: 'DETENTION', cardK: 'Ashgrove Academy · Student Handbook', board: 'I will not leave before the bell.' },
-  es: { page: 'Leer la hoja', sent: 'Haz que te manden a detención', follow: 'Sigue a Smiley', clock: 'Encuentra el reloj que no está detenido', clockHint: 'Todos los relojes marcan las ocho. Escucha: uno sigue haciendo tic tac.', door: 'Abrir la puerta', locked: 'Cerrada.', aud: 'Ve al auditorio', card: 'DETENCIÓN', cardK: 'Academia Ashgrove · Reglamento', board: 'No me iré antes de la campana.' },
+  en: { page: 'Read the page', sent: 'Get sent to Detention', follow: 'Follow Smiley', clock: 'Find the clock that isn’t stuck', clockHint: 'Every clock here says eight. Listen: one of them is still ticking.', clockHint2: 'Look up at the clocks over the doors. The one that’s ticking has a red second hand. Open the door under it.', sawClock: 'That clock’s moving. 8:01. This is the door.', door: 'Open the door', locked: 'Locked.', aud: 'Go to the auditorium', card: 'DETENTION', cardK: 'Ashgrove Academy · Student Handbook', board: 'I will not leave before the bell.' },
+  es: { page: 'Leer la hoja', sent: 'Haz que te manden a detención', follow: 'Sigue a Smiley', clock: 'Encuentra el reloj que no está detenido', clockHint: 'Todos los relojes marcan las ocho. Escucha: uno sigue haciendo tic tac.', clockHint2: 'Mira los relojes sobre las puertas. El que hace tic tac tiene segundero rojo. Abre la puerta de abajo.', sawClock: 'Ese reloj se mueve. Las 8:01. Es esta puerta.', door: 'Abrir la puerta', locked: 'Cerrada.', aud: 'Ve al auditorio', card: 'DETENCIÓN', cardK: 'Academia Ashgrove · Reglamento', board: 'No me iré antes de la campana.' },
 };
 const dt_ = k => (DTS[SET.lang] || DTS.en)[k];
 function dtObjText(k) { return ['sent', 'follow', 'clock', 'aud'].includes(k) ? dt_(k) : asObjText(k); }
@@ -7395,6 +7395,7 @@ const DTL = {
   wait: [ln('smiley', 'Come on. Stay close.', 'Ándale. No te alejes.')],
   kill: [ln('smiley', 'No. Not him.', 'No. Él no.'), ln('frowny', 'Nobody leaves. Not again.', 'Nadie se va. Otra vez no.'), ln('smiley', 'Run!', '¡Corre!')],
   back: [ln('frowny', 'Back to your seat.', 'Regresa a tu lugar.')],
+  saw: [ln('you', DTS.en.sawClock, DTS.es.sawClock)],
   out: [ln('radio', 'Detective? You dropped off the air for twenty minutes. Where were you?', '¿Detective? Desapareció del radio veinte minutos. ¿Dónde estaba?'),
     ln('you', 'Detention. They’re all in there. A girl tried to get me out…', 'En detención. Ahí están todos. Una niña trató de sacarme…'),
     ln('radio', 'The PA just came on by itself. It’s calling an assembly.', 'El altavoz se prendió solo. Está llamando a una asamblea.'),
@@ -7403,6 +7404,7 @@ const DTL = {
 const DX = 300, DP = 36; // Detention sits east of the school; its hall repeats every 36 m
 const DT = { step: 'wait', t: 0, T: 0, X: DX, loop: 0, outs: 0, k: 0, dark: 0, flick: 0, cue: {}, exit: -1, lure: -1, huntLoops: 0, exitAt: 2, grace: 0, hideT: 0, aheadT: 0, trap: 0, whT: 20,
   fr: { x: 0, z: 1.8, rot: 0 }, sm: { x: 0, z: 0, rot: 0, i: 0, walked: 0, waitT: 0 }, names: [], doors: [], back: null, page: null, testRoom: null, testHall: null, mus: {} };
+const DT_EASY = { frowny: 2.2, grace: 4, aheadCd: 14, hint1: 30, hint2: 75, sawR: 4.5 }; /* Frowny walks slower than you; the way out ticks from the start */
 const HALLISH = new Set(['corridor', 'hall', 'gallery', 'atrium', 'lobby', 'stair']);
 const DZ = { hall: { id: 'det', type: 'detention', group: 'det', floor: 'concrete', area: ['Detention', 'Detención'], sub: ['Ashgrove · 1999', 'Ashgrove · 1999'] },
   room: { id: 'det0', type: 'detention', group: 'det', floor: 'concrete', area: ['Room 000', 'Salón 000'], sub: ['Detention', 'Detención'] },
@@ -7504,7 +7506,8 @@ function setLure(i) {
   DT.lure = i; const T = CAST.teddy.root; T.visible = i >= 0; if (i >= 0) { T.position.set(slotX(i) + 1.2, .745, 7.0); T.rotation.y = Math.PI; }
 }
 function setExit(i) { DT.exit = i; for (const d of DT.doors) { drawClock(d.clock.c, d.i === i ? 1 : 0, d.i === i ? 0 : null); d.clock.t.needsUpdate = true; } }
-DT.setLure = setLure; DT.setExit = setExit; DT.onLoop = dtOnLoop; DT.clockTime = i => (DT.exit === i ? '8:01' : '8:00');
+function dtPickExit() { if (DT.exit >= 0) return; const c = [0, 1, 2, 3].filter(i => i !== DT.lure); setExit(c[Math.floor(Math.random() * c.length)]); }
+DT.text = k => dt_(k); DT.setLure = setLure; DT.setExit = setExit; DT.onLoop = dtOnLoop; DT.clockTime = i => (DT.exit === i ? '8:01' : '8:00');
 
 // ---------------------------------------------------------------- moving between the school and Detention
 function dtPutAtDesk() { PL.x = DX + 18.8; PL.y = 0; PL.z = -3.0; PL.yaw = Math.PI / 2; PL.pitch = -.05; PL.vx = PL.vz = PL.vy = 0; PL.camY = PL.y + CFG.EYE; }
@@ -7566,20 +7569,20 @@ function updateDetention(dt) {
       turnTo(S, Fr.x, Fr.z, dt); figAt(sm, S, dt, 0); figAt(fr, Fr, dt, 0);
       if (DT.t > .8 && !DT.cue.k1) { DT.cue.k1 = 1; say(DTL.kill, () => { DT.cue.kd = 1; }); }
       if (DT.cue.kd && !DT.cue.k2) { DT.cue.k2 = 1; DT.dark = 1.4; sfxScream(); sfxSlam(); CAST.smiley.root.visible = false; Fr.x = S.x + 4; }
-      if (DT.cue.k2 && DT.dark <= 0) { DT.step = 'hunt'; DT.t = 0; DT.grace = 1.2; DT.huntLoops = 0; DT.exitAt = 2; setObj('clock'); }
+      if (DT.cue.k2 && DT.dark <= 0) { DT.step = 'hunt'; DT.t = 0; DT.grace = DT_EASY.grace; DT.huntLoops = 0; DT.exitAt = 2; DT.clockT = 0; DT.clockHintDone = DT.clockHint2Done = DT.sawDone = false; dtPickExit(); setObj('clock'); }
       break;
     case 'hunt': {
       DT.grace -= dt; DT.aheadT -= dt; const inRoom = PL.z < -.1, ddx = PL.x - Fr.x, d = Math.hypot(ddx, PL.z - Fr.z); let v = 0;
       if (DT.trap) { DT.trap -= dt; if (DT.trap <= 0) dtCaught(); figAt(fr, Fr, dt, 0); break; }
       if (PL.z > 3.9 && DT.lure >= 0 && Math.abs(PL.x - slotX(DT.lure)) < 3.2) { DT.trap = .7; const L = DT.lure; for (const l of DT.doors[L].leaves) l.rotation.y = 0; DT.lureL[L].base = 0; sfxSlam(); Object.assign(Fr, { x: PL.x + .9, z: PL.z + .4 }); turnTo(Fr, PL.x, PL.z, 1); break; } // Teddy's room: a trap
       if (inRoom) { DT.hideT += dt; if (DT.hideT > 10) { DT.hideT = 0; DT.flick = 1; sfxGlitch(); Object.assign(Fr, { x: PL.x - Math.sin(PL.yaw) * -1.6, z: clamp(PL.z + Math.cos(PL.yaw) * 1.6, -9.5, -.4) }); } } else DT.hideT = 0;
-      if (!inRoom && d > 22 && DT.aheadT <= 0) { DT.aheadT = 6; DT.flick = .8; sfxGlitch(); const fx = -Math.sin(PL.yaw), dir = Math.abs(fx) > .2 ? Math.sign(fx) : (Math.random() < .5 ? 1 : -1); Object.assign(Fr, { x: PL.x + dir * 14, z: 1.8 }); } // he's in front of you now, down the hall
-      if (DT.grace <= 0 && (!inRoom || Fr.z < -.1)) v = stepTo(Fr, inRoom ? PL.x : PL.x, inRoom ? PL.z : clamp(PL.z, .45, 3.15), 3.4, dt); else turnTo(Fr, PL.x, PL.z, dt);
+      if (!inRoom && d > 22 && DT.aheadT <= 0) { DT.aheadT = DT_EASY.aheadCd; DT.flick = .8; sfxGlitch(); const fx = -Math.sin(PL.yaw), dir = Math.abs(fx) > .2 ? Math.sign(fx) : (Math.random() < .5 ? 1 : -1); Object.assign(Fr, { x: PL.x + dir * 14, z: 1.8 }); } // he's in front of you now, down the hall
+      if (DT.grace <= 0 && (!inRoom || Fr.z < -.1)) v = stepTo(Fr, PL.x, inRoom ? PL.z : clamp(PL.z, .45, 3.15), DT_EASY.frowny, dt); else turnTo(Fr, PL.x, PL.z, dt);
       figAt(fr, Fr, dt, v);
       if (d < 1.1) dtCaught();
       break;
     }
-    case 'caught': if (DT.t > 1.8) { dtPutAtDesk(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; Object.assign(Fr, { x: X + 33, z: 1.8 }); setLure(-1); setExit(-1); DT.huntLoops = 0; DT.exitAt = 2; DT.grace = 1.5; DT.hideT = 0; DT.trap = 0; DT.step = 'hunt'; DT.t = 0; } break;
+    case 'caught': if (DT.t > 1.8) { dtPutAtDesk(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; Object.assign(Fr, { x: X + 33, z: 1.8 }); setLure(-1); DT.huntLoops = 0; DT.exitAt = 2; DT.grace = DT_EASY.grace; DT.hideT = 0; DT.trap = 0; DT.sawDone = false; dtPickExit(); DT.step = 'hunt'; DT.t = 0; } break;
     case 'exit':
       $('fade').style.opacity = DT.t < .9 ? Math.min(1, DT.t / .5).toFixed(3) : Math.max(0, 1 - (DT.t - 1.2) / .8).toFixed(3);
       if (DT.t > .9 && !DT.cue.tp) { DT.cue.tp = 1; const b = DT.back || { x: 50.6, y: 8.4, z: 43.5, yaw: 0 }; Object.assign(PL, { x: b.x, y: b.y, z: b.z, yaw: b.yaw, pitch: 0, vx: 0, vz: 0, vy: 0 }); PL.camY = PL.y + CFG.EYE; CAST.frowny.root.visible = false; setLure(-1); setExit(-1); sfxSchoolBell(1.5); }
@@ -7593,8 +7596,9 @@ function updateDetention(dt) {
     if (DT.lure >= 0 && !DT.trap) { const lx = slotX(DT.lure), dd = Math.min(...[-1, 0, 1].map(k => Math.hypot(PL.x - lx - k * DP, PL.z - 5))); lullaby(DT.mus, dt, .09 * clamp(1 - dd / 22, 0, 1)); }
     if (DT.exit >= 0) { const c = DT.doors[DT.exit].clock; drawClock(c.c, 1, Math.floor(clock.t) % 60); c.t.needsUpdate = true; DT.tick = (DT.tick || 0) - dt;
       const ex = slotX(DT.exit), k = [-1, 0, 1].reduce((b, q) => Math.abs(PL.x - ex - q * DP) < Math.abs(PL.x - ex - b * DP) ? q : b, 0), nx = ex + k * DP, ax = Math.abs(PL.x - nx); // the nearest repeat of the hall
-      if (DT.tick <= 0) { DT.tick = 1; const vol = ax < 18 ? .07 * Math.pow(1 - ax / 18, .7) : 0; if (DT.tickLog) DT.tickLog.push({ ax, vol }); if (vol > 0) { if (AU.ctx) tone(AU.ctx.currentTime, .03, 2400, 2200, 'square', vol, .2, sndAt(nx, 2.6, 3.7)); cc('tick', nx, 2.6, 3.7); } } } // the one clock that ticks: heard from 18 m, from where it is
-    if (DT.step === 'hunt') { DT.clockT = (DT.clockT || 0) + dt; if (!DT.clockHintDone && DT.clockT > 90 && SET.hints !== false) { DT.clockHintDone = true; toast(dt_('clockHint')); UI.toastT = 7; } } else if (DT.step === 'caught') { DT.clockT = 0; DT.clockHintDone = false; } // stuck a while: a nudge
+      if (DT.tick <= 0) { DT.tick = 1; const vol = .1 * Math.pow(Math.max(0, 1 - ax / 26), .6); if (DT.tickLog) DT.tickLog.push({ ax, vol }); if (vol > 0) { if (AU.ctx) tone(AU.ctx.currentTime, .03, 2400, 2200, 'square', vol, .2, sndAt(nx, 2.6, 3.7)); cc('tick', nx, 2.6, 3.7); } }
+      if (DT.step === 'hunt' && !DT.sawDone && !DT.trap && ax < DT_EASY.sawR && PL.z > .2 && PL.z < 3.5 && !SAY.cur) { DT.sawDone = true; say(DTL.saw); } } // the one clock that ticks: heard from 18 m, from where it is
+    if (DT.step === 'hunt') { DT.clockT = (DT.clockT || 0) + dt; if (SET.hints !== false) { if (!DT.clockHintDone && DT.clockT > DT_EASY.hint1) { DT.clockHintDone = true; toast(dt_('clockHint')); UI.toastT = 7; } else if (DT.clockHintDone && !DT.clockHint2Done && DT.clockT > DT_EASY.hint2) { DT.clockHint2Done = true; toast(dt_('clockHint2')); UI.toastT = 9; } } } /* stuck a while: a nudge, then a plainer one; the timer keeps running when you're caught */
     if (DT.step === 'hunt') { DT.whT -= dt; if (DT.whT <= 0) { DT.whT = RV.f(22, 34); whistleAt(.02, 2); } } // the second officer, somewhere in the halls
   }
 }
