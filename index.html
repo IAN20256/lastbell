@@ -7842,12 +7842,12 @@ function asReset(step) { // test hook: put the chapter in a known state
 for (let x = 60; x < 63; x++) noRail.add(ek('h', 1, x, 44)); // the bridge's broken railing (this runs before the architecture is built)
 
 const LBS = {
-  en: { jackObj: 'Get rid of Jack: the broken railing on the bridge', jackHow: 'Stand with your back to the broken railing on the bridge. Jack waits for his song to end. When the music stops, step aside.', bell: 'Ring the last bell at the master clock', playLast: 'Play the last CD', ring: 'Ring the last bell', curtain: 'CURTAIN', tuned: 'STAY TUNED', kick: 'Ashgrove Academy · The Last Bell',
+  en: { dolHow: 'Face Dollie with your flashlight on while you hold the bell: in the light she can barely move.', jackObj: 'Get rid of Jack: the broken railing on the bridge', jackHow: 'Stand with your back to the broken railing on the bridge. Jack waits for his song to end. When the music stops, step aside.', bell: 'Ring the last bell at the master clock', playLast: 'Play the last CD', ring: 'Ring the last bell', curtain: 'CURTAIN', tuned: 'STAY TUNED', kick: 'Ashgrove Academy · The Last Bell',
     endK: 'Ending', dismissed: 'DISMISSED', closed: 'CASE CLOSED', end: 'THE END', again: 'Play again', caught: 'Times caught',
     dTxt: 'You rang the last bell, and the school year finally ended. The dead can rest at last. The possessed, the two officers among them, woke up as themselves and walked out with you at dawn.',
     cTxt: 'You rang the last bell and filed the full report. Ashgrove is demolished, and the Handbook is entered into evidence.',
     file: 'Case file · Ashgrove Academy', ev: 'Evidence', named: 'Named in the report', who: 'the student who walked out before the bell, and came back last night to ring it' },
-  es: { jackObj: 'Deshazte de Jack: el barandal roto del puente', jackHow: 'Párate de espaldas al barandal roto del puente. Jack espera a que acabe su canción. Cuando pare la música, hazte a un lado.', bell: 'Toca la última campana en el reloj maestro', playLast: 'Poner el último CD', ring: 'Tocar la última campana', curtain: 'TELÓN', tuned: 'NO CAMBIES DE CANAL', kick: 'Academia Ashgrove · La última campana',
+  es: { dolHow: 'Mira a Dollie con la linterna encendida mientras mantienes la campana: con la luz casi no se puede mover.', jackObj: 'Deshazte de Jack: el barandal roto del puente', jackHow: 'Párate de espaldas al barandal roto del puente. Jack espera a que acabe su canción. Cuando pare la música, hazte a un lado.', bell: 'Toca la última campana en el reloj maestro', playLast: 'Poner el último CD', ring: 'Tocar la última campana', curtain: 'TELÓN', tuned: 'NO CAMBIES DE CANAL', kick: 'Academia Ashgrove · La última campana',
     endK: 'Final', dismissed: 'PUEDEN RETIRARSE', closed: 'CASO CERRADO', end: 'FIN', again: 'Jugar de nuevo', caught: 'Veces atrapado',
     dTxt: 'Tocaste la última campana y el año escolar por fin terminó. Los muertos por fin pueden descansar. Los poseídos, entre ellos los dos policías, despertaron siendo ellos mismos y salieron contigo al amanecer.',
     cTxt: 'Tocaste la última campana y entregaste el informe completo. Ashgrove es demolida y el Reglamento queda como prueba.',
@@ -7867,6 +7867,8 @@ const LBL = {
   tv1: [ln('dollie', 'Oh! You found my last show!', '¡Oh! ¡Encontraste mi último programa!')],
   tv2: [ln('dollie', 'Nobody watches the last one.', 'Nadie ve el último.')],
   smash: [ln('dollie', 'Now you never will.', 'Y ahora nunca lo verás.')],
+  lit: [ln('you', 'She stops in the light. Like she’s on camera.', 'Se detiene con la luz. Como si estuviera en cámara.')],
+  think: [ln('you', '“Smile for the camera”… She wants to be on camera. My light?', '“Sonríe a la cámara”… Quiere estar en cámara. ¿Mi linterna?')],
   hunt: [ln('dollie', 'Good morning, Ashgrove!', '¡Buenos días, Ashgrove!'), ln('dollie', 'Be in class before the bell!', '¡En clase antes de la campana!'), ln('dollie', 'Smile for the camera!', '¡Sonríe a la cámara!'), ln('dollie', 'Stay tuned!', '¡No cambies de canal!')],
   pa: [ln('crane', 'That is the last bell of the year.', 'Esa es la última campana del año.'), ln('crane', 'Class dismissed. Have a good summer, everyone.', 'Pueden retirarse. Que tengan un buen verano.')],
   dawn: [ln('radio', 'Detective? It’s morning. Are you there?', '¿Detective? Ya amaneció. ¿Está ahí?'), ln('officerA', 'Detective… what time is it? How did we get out here?', 'Detective… ¿qué hora es? ¿Cómo salimos?'), ln('radio', 'Are those our officers? Stay right there. I’m sending everyone.', '¿Esos son nuestros oficiales? Quédese ahí. Mando a todos.')],
@@ -7963,6 +7965,12 @@ function lbJack(dt) {
   }
   if (J.ph !== 'broken') { F.root.position.set(J.x, J.y + hop, J.z); if (J.ph !== 'fall') F.root.rotation.set(0, J.ry, 0); }
 }
+function lbDolHints() { /* her rule, said aloud when you first catch her in the light; nudged after a catch or 25 s; the whole trick after two or 50 s */
+  if (SET.hints === false || SAY.cur) return; const C = LB.cue, n = LB.dOuts || 0, t = LB.dT || 0, Q = LB.Dol;
+  if (!C.litSaid && Q && Q.lit && Q.t > 0) { C.litSaid = 1; say(LBL.lit); return; }
+  if (!C.litSaid && !C.think && (n >= 1 || t > 25)) { C.think = 1; say(LBL.think); return; }
+  if (!C.dolHow && (n >= 2 || t > 50)) { C.dolHow = 1; toast(lb_('dolHow')); UI.toastT = 11; }
+}
 function lbJackHints() { /* Hints on: the railing at 20 s or the first catch, the whole trick at 60 s or the second */
   if (SET.hints === false || SAY.cur) return; const C = LB.cue, n = LB.jOuts || 0, t = LB.jT || 0;
   if (!C.hint1 && (t > 20 || n >= 1)) { C.hint1 = 1; sfxSquelch(); say([...LBL.hint, ...LBL.bridge]); return; }
@@ -8007,9 +8015,15 @@ function buildDollie() {
   const b = new THREE.Box3().setFromObject(F.root); F.root.scale.setScalar(1.87 / (b.max.y - b.min.y)); F.root.visible = false;
   return { F, root: F.root, x: 0, y: 0, z: 0, ph: 'off', t: 0, i: 0, step: 0, stuck: 0, trailT: 0, voiceT: 4, ry: 0, h: 1.87 };
 }
+function lbDolLit() { /* your flashlight on her: she freezes like she's on camera */
+  const Q = LB.Dol; if (!Q || !Q.root.visible || !FL.on || FL.uv) return false; const cp = camera.position, f = FL.dir, dx = Q.x - cp.x, dy = Q.y + 1.2 - cp.y, dz = Q.z - cp.z, d = Math.hypot(dx, dy, dz);
+  if (d < .3) return true; if (d > 16 || (dx * f.x + dy * f.y + dz * f.z) / d < .93) return false; return lbLOS(cp.x, cp.y, cp.z, Q.x, Q.y + 1.2, Q.z);
+}
+LB.text = k => lb_(k);
 function lbDolMove(dt) { // jerky, like stop-motion: she only moves eight times a second
   const Q = LB.Dol, T = LB.trail; Q.step += dt; if (Q.step < .125) return; const st = Q.step; Q.step = 0;
   let s = 2.5 * LB.dSpeed * st; const far = lbLeft(Q.i, Q.x, Q.y, Q.z) > 12 && !lbSees(Q.x, Q.y, Q.z); if (far) s = 6 * LB.dSpeed * st;
+  Q.lit = lbDolLit(); if (Q.lit) { s = .62 * LB.dSpeed * st; LB.dolLit = true; } /* in the light she only creeps */
   const x0 = Q.x, z0 = Q.z, see = Q.trailT <= 0 && Math.abs(PL.y - Q.y) < .6 && lbLOS(Q.x, Q.y + 1.2, Q.z, PL.x, PL.y + 1.2, PL.z);
   if (see) { const dx = PL.x - Q.x, dz = PL.z - Q.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(s, d) / d, [x, z] = lbSlide(Q.x, Q.z, Q.x + dx * k, Q.z + dz * k, Q.y, .3); Q.x = x; Q.z = z; } Q.i = Math.max(Q.i, T.length - 1);
     Q.stuck = Math.hypot(Q.x - x0, Q.z - z0) < s * .4 ? Q.stuck + st : 0; if (Q.stuck > .6) { Q.trailT = 2.5; Q.stuck = 0; Q.i = lbNearest(Q.x, Q.y, Q.z, 0); } }
@@ -8081,7 +8095,7 @@ function buildLastBell() {
   scene.add(new THREE.Mesh(Q.build(), MAT.prop)); COL_NOAO = true; addCol(C.x - .07, C.y - .34, C.z - .26, C.x + .07, C.y + .34, C.z + .26); COL_NOAO = false;
   const face = new THREE.Mesh(new THREE.CircleGeometry(.17, 32), new THREE.MeshStandardMaterial({ map: clockFace(), roughness: .5 })); face.position.set(C.x - .065, C.y + .08, C.z); face.rotation.y = -Math.PI / 2; scene.add(face);
   LB.lamps = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(.011, 8, 6), new THREE.MeshBasicMaterial({ color: 0x2a1210 })); m.position.set(C.x - .085, C.y - .24, C.z - .06 + i * .04); scene.add(m); return m; });
-  ACTS.push({ x: C.x - .1, y: C.y, z: C.z, r: 1.9, on: () => (LB.step === 'office' || LB.step === 'hunt') && !LB.ringing, label: () => lb_('ring'), use: () => { if (LB.step === 'office') lbBreakout(); else LB.ringing = true; } });
+  ACTS.push({ x: C.x - .1, y: C.y, z: C.z, r: 1.9, on: () => (LB.step === 'office' || LB.step === 'hunt') && !LB.ringing, any: () => LB.step === 'hunt', label: () => lb_('ring'), /* with Dollie coming you can ring it facing her */ use: () => { if (LB.step === 'office') lbBreakout(); else LB.ringing = true; } });
   LB.Dol = buildDollie();
   // the two officers, as themselves, for the morning
   const om = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
@@ -8162,9 +8176,10 @@ function updateLastBell(dt) {
       if (!LB.ringing) LB.bellK = Math.max(0, LB.bellK - dt * 4);
       lbLamps(LB.bellK);
       if (LB.bellK >= 1) { lbRing(); break; }
-      if (Q.t > 0 && Math.hypot(PL.x - Q.x, PL.z - Q.z) < .8 && Math.abs(PL.y - Q.y) < 1.5) { LB.outs++; LB.step = 'dcaught'; LB.t = 0; PL.move = 0; LB.ringing = false; LB.bellK = 0; $('fade').style.opacity = 1; lbCard(lb_('tuned')); sfxGlitch(); sfxSlam(); }
+      LB.dT = (LB.dT || 0) + dt; lbDolHints();
+      if (Q.t > 0 && Math.hypot(PL.x - Q.x, PL.z - Q.z) < .8 && Math.abs(PL.y - Q.y) < 1.5) { LB.outs++; LB.dOuts = (LB.dOuts || 0) + 1; LB.step = 'dcaught'; LB.t = 0; PL.move = 0; LB.ringing = false; LB.bellK = 0; $('fade').style.opacity = 1; lbCard(lb_('tuned')); sfxGlitch(); sfxSlam(); }
       break; }
-    case 'dcaught': if (LB.t > 1.8) { lbUncard(); lbOn(12, 0, 50, 0); PL.move = 1; lbDolPlace(LB.tvSpot[0], LB.tvSpot[1], Math.PI / 2); LB.Dol.t = -.4; lbTrail([[LB.tvSpot[0], 0, LB.tvSpot[1]], [13.6, 0, 31.2], [14, 0, 33.6], [14, 0, 36], [12.6, 0, 48], [12, 0, 50]]); LB.step = 'hunt'; LB.t = 0; } break;
+    case 'dcaught': if (LB.t > 1.8) { lbUncard(); lbOn(18.9, 0, 30.2, Math.PI / 2); PL.move = 1; FL.on = true; lbDolPlace(LB.tvSpot[0], LB.tvSpot[1], Math.PI / 2); LB.Dol.t = -.6; lbTrail([[LB.tvSpot[0], 0, LB.tvSpot[1]], [18.9, 0, 30.2]]); LB.step = 'hunt'; LB.t = 0; } break; /* back at the clock, facing her: try again straight away */
     case 'ring': {
       const t = LB.t, Q = LB.Dol;
       if (Q.root.visible && t < 1.6) { const k = sstep(0, 1.4, t); Q.root.scale.y = Q.root.scale.x * lerp(1, .22, k); Q.root.rotation.x = -k * .5; Q.F.head.rotation.z = .22 + k * .8; }
@@ -8186,7 +8201,7 @@ function lbStart() { // the auditorium behind you goes quiet; something is windi
 function lbReset(step) { // test hook: put the chapter in a known state
   sayStop(); lbUncard(); lbEndHide(); lbNight(); PL.move = 1; FL.on = true; FL.mul = 1; LIGHT_MUL = 1;
   LB.trail = []; LB.cum = [0];
-  Object.assign(LB, { step, t: 0, jT: 0, cue: {}, ringing: false, bellK: 0, ending: null, endShown: false, cdBroken: false, jackGone: false, cp: 0, speed: 1, dSpeed: 1 }); lbLamps(0);
+  Object.assign(LB, { step, t: 0, jT: 0, dT: 0, dOuts: 0, dolLit: false, cue: {}, ringing: false, bellK: 0, ending: null, endShown: false, cdBroken: false, jackGone: false, cp: 0, speed: 1, dSpeed: 1 }); lbLamps(0);
   const F = CAST.jack; F.root.visible = true; F.root.scale.setScalar(1); LB.Dol.root.visible = false; LB.Dol.root.scale.setScalar(LB.Dol.root.scale.x); LB.Dol.root.rotation.set(0, 0, 0); LB.Dol.F.head.rotation.z = .22;
   LB.halves.forEach(h => h.visible = false); LB.disc.visible = step !== 'wait'; drawOff(LB.tv); LB.tv.on = false; LB.tv.light.base = 0;
   LB.work.light.base = step === 'wait' ? 0 : 2.4; LB.work.bulb.visible = step !== 'wait'; if (LB.door2) LB.door2.rotation.y = step === 'wait' ? 0 : -1.55;
@@ -9052,6 +9067,7 @@ const GD_RULES = [ // the rules you've already run into: met in their chapter, o
   { ok: () => (DT.outs || 0) > 0 || DT.step === 'done', en: 'Frowny: he only moves when you’re not looking at him.', es: 'Frowny: solo se mueve cuando no lo estás viendo.' },
   { ok: () => (AS.outs || 0) > 0 || AS.step === 'done', en: 'Never sign Principal Crane’s attendance sheet.', es: 'Nunca firmes la lista de asistencia de la directora Crane.' },
   { ok: () => (DR.outs || 0) > 0 || DR.step === 'done' || !!DR.posterRead, en: 'Lockdown: only follow announcements that begin with the chime.', es: 'Encierro: solo obedece los avisos que empiezan con el tono.' },
+  { ok: () => (LB.dOuts || 0) > 0 || !!LB.dolLit, en: 'Dollie: in your flashlight she can barely move. Keep it on her while you hold the bell.', es: 'Dollie: con tu linterna casi no se puede mover. Mantenla sobre ella mientras tocas la campana.' },
   { ok: () => (LB.outs || 0) > 0 || !!LB.jackGone, en: 'Jack: he can’t stop once he jumps. Back to the broken railing on the bridge; when his music stops, step aside.', es: 'Jack: no puede frenar una vez que salta. De espaldas al barandal roto del puente; cuando pare su música, hazte a un lado.' },
 ];
 const GUIDE = { k: null, t: 0, level: 0, lit: false, best: Infinity, log: [], cache: {} };
@@ -10902,7 +10918,7 @@ function nearestAct() {
     const dx = a.x - cp.x, dy = a.y - cp.y, dz = a.z - cp.z, d = Math.hypot(dx, dy, dz);
     if (d > a.r || d < .01) continue;
     const dot = (dx * _af.x + dy * _af.y + dz * _af.z) / d;
-    if (dot < (d < .9 ? .55 : .8)) continue; // close things get a wider aim cone
+    if (dot < (d < .9 ? .55 : .8) && !(a.any && a.any())) continue; /* close things get a wider aim cone; some need no aim at all */
     const s = d * (2.2 - dot); if (s < bs) { bs = s; best = a; }
   }
   return best;
@@ -11398,7 +11414,7 @@ window.__dbg = {
   DOL, dolReset: () => dolReset(), dolDoor: id => dolDoor(id),
   TN, tnEvent: k => tnEvent(k), tnReset, updateTension, tnQuiet,
   SV, svLoad: () => svLoad(), svSave: () => svSave(svMilestone(), true), svMilestone: () => svMilestone(), svApply: S => svApply(S), svClear: () => svClear(), svContinue: () => svContinue(), AQ, autoQuality: dt => autoQuality(dt), PAD, pollPad: dt => pollPad(dt),
-  GD: GUIDE, gdReset: () => gdReset(), guideGoal: () => guideGoal(), setObj: k => setObj(k), applyLang: () => applyLang(), SET, MAPV, mapPx: (x, z, L) => gdMapPx(x, z, L), pinXZ: () => { const G = guideGoal(); return G ? gdPinXZ(G) : null; }, pause: () => pause(), resume: () => resume(), openSettings: f => openSettings(f), closeSettings: () => closeSettings(), openMap: () => openMap(),
+  GD: GUIDE, gdReset: () => gdReset(), guideGoal: () => guideGoal(), guideRules: () => GD_RULES.filter(r => r.ok()), setObj: k => setObj(k), applyLang: () => applyLang(), SET, MAPV, mapPx: (x, z, L) => gdMapPx(x, z, L), pinXZ: () => { const G = guideGoal(); return G ? gdPinXZ(G) : null; }, pause: () => pause(), resume: () => resume(), openSettings: f => openSettings(f), closeSettings: () => closeSettings(), openMap: () => openMap(),
   AU, get flash() { return flash; }, CAST, zoneAt, actObj: () => nearestAct(), frames: () => renderer.info.render.frame, MUS, musUpdate: dt => updateMusic(dt), musSting: k => musSting(k), musLoad: f => musLoad(f), musSeqNow: () => musSequence(), musFiles: MUS_FILES, musLoop: MUS_LOOP, CREDITS, creditsClose, applyLang, LOOK, MAT, TEX, REAL, STAM, BN, bnFire: k => bnFire(k), roomIR: c => roomIR(c), verbClass: z => verbClass(z), EYE, eyeStep: (dt, L) => eyeStep(dt, L), eyeLight: () => eyeLight(), FIGS, figPose: (F, dt, sp) => figPose(F, dt, sp), BODY, CARS, RAINW, GLINT, HZ, renderer: () => renderer, winPoint: w => P2(w.run, (w.u0 + w.u1) / 2, w.inSd * (WT + .8)), setState: s => { STATE = s; }, say: (l, d) => say(l, d), syncSettings: () => syncSettings(), camPos: () => camera.position, awNearHall: (L, x, z, r) => awNearHall(L, x, z, r), lbPan: (x, z) => lbPan(x, z), sndAt: (x, y, z) => sndAt(x, y, z), HIDE, hideSpots: () => hideSpots(), hideAllowed: k => hideAllowed(k), hideEnter: s => hideEnter(s), hideExit: () => hideExit(), BAT, CC, cc: (k, x, y, z) => cc(k, x, y, z), tnClosed: d => tnClosed(d), zoneBoxes: () => zoneBoxes(),
   DRD: DREAD, drdReset: () => drdReset(), drdAmb: k => drdAmb(k), drdFollow: o => drdFollow(o), drdStorm: on => drdStorm(on), drdStrike: o => drdStrike(o), drdBoards: () => drdBoards(), drdThreat: () => ({ k: DREAD.th.k, d: DREAD.th.d }), drdPreRender: () => drdPreRender(), drdPostRender: () => drdPostRender(),
   DR, drReset: s => drReset(s), drStart: () => drStart(), drSeen: () => drSeen(), drSpots: zid => { drCorner(zid); return drSpots(zid); },
