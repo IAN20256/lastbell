@@ -43,6 +43,8 @@ button.primary{background:var(--acc);border-color:var(--acc);color:#160b04;font-
 #loading .t{font-family:'Special Elite','Courier New',monospace;letter-spacing:.28em;color:var(--dim);font-size:13px;text-transform:uppercase;text-align:center;padding:0 20px}
 #bar{width:min(320px,70vw);height:2px;background:#1b1b1b;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+#bar.wait i{width:35%;animation:ldwait 1.3s ease-in-out infinite}
+@keyframes ldwait{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 #ldstep{font:12px ui-monospace,monospace;color:var(--faint)}
 #title{position:fixed;inset:0;z-index:20;display:flex;align-items:center;padding:0 max(6vw,calc(var(--sl) + 22px));background:linear-gradient(90deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.62) 40%,rgba(0,0,0,0) 72%)}
 #title .col{max-width:540px;display:flex;flex-direction:column;gap:12px}
@@ -201,6 +203,7 @@ input[type=range]{width:150px;accent-color:var(--acc)}
   <div class="row"><span data-t="amb"></span><span class="rv"><input type="range" id="sAmb" min="0" max="1" step="0.05"><b id="sAmbv"></b></span></div>
   <div class="row"><span data-t="mus"></span><span class="rv"><input type="range" id="sMus" min="0" max="1" step="0.05"><b id="sMusv"></b></span></div>
   <div class="row"><span data-t="s3d"></span><div class="seg" id="s3D"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
+  <div class="row"><span data-t="calm"></span><div class="seg" id="sCalm"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
   <div class="row"><span data-t="bob"></span><div class="seg" id="sBob"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
   <div class="row"><span data-t="subs"></span><div class="seg" id="sSub"><button data-v="n" data-t="subN"></button><button data-v="l" data-t="subL"></button><button data-v="xl" data-t="subXL"></button></div></div>
   <div class="row"><span data-t="cc"></span><div class="seg" id="sCC"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
@@ -216,7 +219,7 @@ input[type=range]{width:150px;accent-color:var(--acc)}
   <div class="head"><div class="seg" id="mL"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div><span class="mt" data-t="map"></span><button id="bMapX" aria-label="Close">✕</button></div>
   <canvas id="mapC"></canvas>
 </div></div>
-<div id="loading"><div class="t" data-t="loading"></div><div id="bar"><i></i></div><div id="ldstep"></div></div>
+<div id="loading"><div class="t" data-t="loading"></div><div id="bar" class="wait"><i></i></div><div id="ldstep">Downloading the game · Descargando el juego…</div></div>
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -2848,7 +2851,7 @@ const QUALITY = {
   high: { pr: 1.6, lights: 4, shadows: true,  dust: true,  bump: true,  haze: true,  refl: true },
 };
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-const SET = { q: IS_TOUCH ? 'med' : 'high', bright: 1, sens: 1, fov: 72, invert: false, lang: (navigator.language || 'en').startsWith('es') ? 'es' : 'en', fps: false, hints: true, vol: 1, voi: 1, amb: 1, s3d: true, bob: true, sub: 'n', cc: false, batt: false, mus: 1 };
+const SET = { q: IS_TOUCH ? 'med' : 'high', bright: 1, sens: 1, fov: 72, invert: false, lang: (navigator.language || 'en').startsWith('es') ? 'es' : 'en', fps: false, hints: true, vol: 1, voi: 1, amb: 1, s3d: true, bob: true, sub: 'n', cc: false, batt: false, mus: 1, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('lastbell.settings') || '{}')); } catch (e) {}
 const saveSet = () => { try { localStorage.setItem('lastbell.settings', JSON.stringify(SET)); } catch (e) {} };
 function tx(name, o = {}) { const k = name + JSON.stringify(o); if (!TXC[k]) TXC[k] = mkTex(TEX[name], o); return TXC[k]; }
@@ -3068,6 +3071,8 @@ function flickVal(c, t) {
   return 1;
 }
 const LIGHTK = 4.2;
+/* reduce flashing: lightning, flicker and strobing lights turn into slow, soft changes */
+const calm = () => SET.calm === true;
 let LIGHT_MUL = 1; // school-wide flicker when a bell rings
 function updateLights(t) {
   const cp = camera.position, cand = [];
@@ -5928,7 +5933,7 @@ function updateMonitor(dt) {
 function updateFirstBell(dt) {
   if (!FB.mon || INTRO.on || WORLD.cur !== 'school') return;
   FB.t += dt;
-  LIGHT_MUL = 1; if (FB.flick > 0) { FB.flick -= dt; LIGHT_MUL = hash1(Math.floor(clock.t * 24)) > .45 ? 1.7 : .04; }
+  LIGHT_MUL = 1; if (FB.flick > 0) { FB.flick -= dt; LIGHT_MUL = calm() ? .55 + .3 * Math.sin(clock.t * 1.6) : hash1(Math.floor(clock.t * 24)) > .45 ? 1.7 : .04; }
   // UV trail glow follows the beam
   const u = FB.printMat.uniforms; u.uOn.value = FL.on && FL.uv ? 1 : 0; u.uP.value.copy(FL.pos); u.uD.value.copy(FL.dir); u.uCos.value = Math.cos(flash.angle * .92);
   if (FB.led) FB.led.visible = FB.step === 'arrive' && (clock.t % 1.2) < .35;
@@ -6335,7 +6340,7 @@ function updateSecondBell(dt) {
   if (!CCTV.mat || INTRO.on || WORLD.cur !== 'school') return;
   if (SB.t0 < 0) SB.t0 = clock.t;
   SB.t += dt; const U = CCTV.mat.uniforms; SB.stamp = sbStamp(cctvMode());
-  SB.glitch = Math.max(0, (SB.glitch || 0) - dt); U.uGl.value = SB.glitch > 0 ? 1 : 0;
+  SB.glitch = Math.max(0, (SB.glitch || 0) - dt); U.uGl.value = SB.glitch > 0 && !calm() ? 1 : 0;
   SB.leds[1].visible = (clock.t % 1.4) < .7; SB.camLed.visible = (clock.t % 2) < .25;
   if (SB.seat) { const s = SB.seat; s.t += dt; const k = sstep(0, .7, s.t); PL.x = lerp(s.x0, SB_STAND[0], k); PL.z = lerp(s.z0, SB_STAND[1], k); PL.yaw = s.y0 + Math.atan2(Math.sin(-s.y0), Math.cos(-s.y0)) * k; PL.pitch = lerp(s.p0, -.17, k); if (s.t > .7) SB.seat = null; }
   switch (SB.step) {
@@ -6771,13 +6776,14 @@ function buildThirdBell() {
 // ============================================================ CHAPTER 5 · FOURTH BELL
 // The bell tower: small prints up to the belfry → a backpack and a CD → the bell tolls by itself → the second officer climbs after you.
 const TFS = {
-  en: { bag: 'Look at the backpack', cd: 'Take the CD', down: 'Get down from the tower', students: 'Find the missing students', nopass: 'NO HALL PASS' },
-  es: { bag: 'Revisar la mochila', cd: 'Tomar el CD', down: 'Baja de la torre', students: 'Encuentra a los alumnos desaparecidos', nopass: 'SIN PASE' },
+  en: { bag: 'Look at the backpack', cd: 'Take the CD', down: 'Get down from the tower', how: 'Don’t stay in the tower. Down the stairs, out onto the roof, then run east to the gallery door. Keep running: she’s slower than you.', students: 'Find the missing students', nopass: 'NO HALL PASS' },
+  es: { bag: 'Revisar la mochila', cd: 'Tomar el CD', down: 'Baja de la torre', how: 'No te quedes en la torre. Baja las escaleras, sal a la azotea y corre al este hasta la puerta de la galería. No pares: ella es más lenta que tú.', students: 'Encuentra a los alumnos desaparecidos', nopass: 'SIN PASE' },
 };
 const tf_ = k => (TFS[SET.lang] || TFS.en)[k] ?? TFS.en[k];
 const TFL = {
   bag: [{ who: 'you', en: 'A kid’s backpack. Like the one on the camera.', es: 'La mochila de un niño. Como la de la cámara.' }],
   cd: [{ who: 'you', en: 'A CD. “LEFT EARLY.” In a kid’s handwriting.', es: 'Un CD. «ME FUI ANTES». Con letra de niño.' }],
+  hint: [{ who: 'radio', en: 'Detective, don’t wait in there. Out the roof door, then east along the roof to the gallery door. Run!', es: 'Detective, no se quede ahí. Salga por la puerta de la azotea y corra al este, hasta la puerta de la galería. ¡Corra!' }],
   look: [{ who: 'you', en: 'Down there. She’s looking up at me.', es: 'Allá abajo. Me está mirando.' }],
   safe: [{ who: 'you', en: 'The second officer. She’s one of them now.', es: 'La segunda oficial. Ya es una de ellos.' },
     { who: 'radio', en: 'Copy. Stay away from her. Did you find anything up there?', es: 'Copiado. Aléjese de ella. ¿Encontró algo allá arriba?' }],
@@ -6945,11 +6951,21 @@ function tfCaught() {
 }
 function tfSafe() { TF.step = 'safe'; TF.t = 0; const rd = tfDoor(); if (rd) lockDoors([rd], true); }
 function tfResetOfficer() { Object.assign(TF.off, { x: TF_START[0], y: 0, z: TF_START[2], rot: Math.PI }); TF.off.F.root.visible = true; tfLookUp(); }
+/* easier: on the roof she is slower than you can run (4.8), so running straight for the door always works */
+const TF_EASY = { hunt: 4.4 };
+function tfHints() { /* Hints on: after the first time she gets you, Rosa tells you where to run; after the second, the whole plan */
+  if (SET.hints === false || SAY.cur || TF.step !== 'chase') return; const C = TF.hc || (TF.hc = {});
+  if (!C.h1 && TF.outs >= 1 && TF.tt > 2.5) { C.h1 = 1; sfxSquelch(); say(TFL.hint); return; }
+  if (!C.h2 && TF.outs >= 2 && TF.tt > 2.5) { C.h2 = 1; toast(tf_('how')); UI.toastT = 11; }
+}
 function updateFourthBell(dt) {
   if (!TF.off || INTRO.on || WORLD.cur !== 'school') return;
   TF.t += dt; TF.tt += dt; const O = TF.off;
   if (OUTDYN.swing) OUTDYN.swing *= Math.exp(-dt * .3);
   if (TF.shake > 0) { TF.shake -= dt; if (PL.zone && PL.zone.type === 'belfry') { PL.pitch += (Math.random() - .5) * .014; PL.yaw += (Math.random() - .5) * .008; } }
+  { const chased = TF.step === 'chase' || TF.step === 'look2' || TF.step === 'jump' || TF.step === 'hunt'; /* being chased over the roof: you run for twelve seconds, not seven */
+    if (chased) { STAM.adrTest = 1; TF.adrSet = true; } else if (TF.adrSet) { STAM.adrTest = 0; TF.adrSet = false; } }
+  tfHints();
   switch (TF.step) {
     case 'wait': if (TB.step === 'done') { TF.step = 'climb'; TF.t = 0; O.F.root.visible = true; offPlace(); tfCourt(true); } break;
     case 'climb': { // she walks the courtyard like a hall monitor, sweeping her light; up here you can hear her whistle
@@ -6985,7 +7001,7 @@ function updateFourthBell(dt) {
     }
     case 'hunt': {
       if (inGallery2()) { tfSafe(); break; }
-      const sp = offWalk(PL.x, PL.z, 5.2, dt); offPose('run', dt, sp); offAim(PL.x, PL.y + 1.1, PL.z); offPlace();
+      const sp = offWalk(PL.x, PL.z, TF_EASY.hunt, dt); offPose('run', dt, sp); offAim(PL.x, PL.y + 1.1, PL.z); offPlace();
       const sph = Math.floor(O.F.ph / Math.PI); if (sph !== TF.stepPh) { TF.stepPh = sph; sfxOffStep(); }
       if ((Math.hypot(PL.x - O.x, PL.z - O.z) < 1.3 && Math.abs(PL.y - O.y) < 1.5) || (PL.y < 6 && !inGallery2())) tfCaught();
       break;
@@ -7008,7 +7024,7 @@ function updateFourthBell(dt) {
   offLight();
 }
 function tfReset(step = 'climb') { // test hook: put the chapter in a known state
-  sayStop(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; TF.cue = {}; TF.t = 0; TF.tt = 0;
+  sayStop(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; TF.cue = {}; TF.hc = {}; TF.t = 0; TF.tt = 0;
   const rd = tfDoor(); if (rd) { rd.locked = false; rd.msg = null; }
   tfCourt(step !== 'done' && step !== 'wait');
   if (step === 'hunt') { TF.step = 'hunt'; TF.looked = true; setObj('down'); Object.assign(TF.off, { x: 12, y: 8.4, z: 46, rot: Math.PI / 2 }); TF.off.F.root.visible = true; offPlace(); }
@@ -7591,7 +7607,7 @@ function updateDetention(dt) {
   }
   if (PL.x > 250) { // inside Detention
     if (PL.z > -.05 && PL.z < 3.65 && DT.step !== 'exit' && DT.step !== 'caught') { if (PL.x - X >= DP) dtShift(-DP); else if (PL.x - X < 0) dtShift(DP); }
-    if (DT.flick > 0) { DT.flick -= dt; LIGHT_MUL = Math.random() < .5 ? .15 : 1; }
+    if (DT.flick > 0) { DT.flick -= dt; LIGHT_MUL = calm() ? .5 + .3 * Math.sin(clock.t * 1.6) : Math.random() < .5 ? .15 : 1; }
     if (DT.dark > 0) { DT.dark -= dt; LIGHT_MUL = .02; DT.fixM.color.setHex(0x111111); } else DT.fixM.color.setHex(0xfff1cf);
     if (DT.lure >= 0 && !DT.trap) { const lx = slotX(DT.lure), dd = Math.min(...[-1, 0, 1].map(k => Math.hypot(PL.x - lx - k * DP, PL.z - 5))); lullaby(DT.mus, dt, .09 * clamp(1 - dd / 22, 0, 1)); }
     DT.tickAx = 99; /* how far you are from the clock that's still ticking: the music ducks near it */
@@ -9058,6 +9074,7 @@ const GD_GOALS = { // where each goal is; place: on the map from the start; nudg
     r_('Detective, the master clock. Are you there yet?', 'Detective, el reloj maestro. ¿Ya llegó?'),
     r_('It’s in the Main Office, first floor, by the front doors.', 'Está en la Dirección, primer piso, por la entrada.'),
     r_('It’s on your map. Look for the gold mark.', 'Está en su mapa. Busque la marca dorada.')] },
+  down: { place: true, nudge: false, at: [2, 48.6, 46], name: ['Gallery door · east end of the roof', 'Puerta de la galería · extremo este de la azotea'], lines: [] }, // the chase: the hints come from the chapter itself
   lbJack: { place: true, nudge: false, at: [1, 61.5, 44.6], name: ['Broken railing · bridge over the Commons', 'Barandal roto · puente sobre el atrio'], lines: [] }, // the chase: the hints come from the chapter itself
   lbBell: { place: true, nudge: false, zone: () => zones.find(z => z.name === 'Main Office'), name: ['Master clock · Main Office', 'Reloj maestro · Dirección'], lines: [] },
 };
@@ -9300,8 +9317,8 @@ function drdStorm(on) { const S = DREAD.st; if (!on) drdStrikeEnd(); S.on = !!on
 function drdExposure() { const z = PL.zone; if (!z) return .5; if (z.outside) return 1; const w = (TYPES[z.type] || {}).win; return w === 'none' ? .18 : w === 'high' ? .5 : .7; }
 function drdStrike(o = {}) {
   const S = DREAD.st; if (!S.on || S.pulses.length) return false;
-  const near = o.near !== undefined ? o.near : RV.r(), n = o.pulses || (RV.chance(.55) ? 2 : RV.chance(.5) ? 3 : 1), A = 1 - .55 * near, t = clock.t;
-  S.pulses.push({ t, d: RV.f(.06, .09), a: A }); if (n > 1) S.pulses.push({ t: t + RV.f(.15, .19), d: RV.f(.045, .07), a: A * .65 }); if (n > 2) S.pulses.push({ t: t + RV.f(.3, .38), d: RV.f(.1, .16), a: A * .85 });
+  const near = o.near !== undefined ? o.near : RV.r(), n = calm() ? 1 : (o.pulses || (RV.chance(.55) ? 2 : RV.chance(.5) ? 3 : 1)), A = (1 - .55 * near) * (calm() ? .4 : 1), t = clock.t;
+  S.pulses.push({ t, d: calm() ? .3 : RV.f(.06, .09), a: A }); if (n > 1) S.pulses.push({ t: t + RV.f(.15, .19), d: RV.f(.045, .07), a: A * .65 }); if (n > 2) S.pulses.push({ t: t + RV.f(.3, .38), d: RV.f(.1, .16), a: A * .85 });
   S.thunder.push(t + .5 + near * 4.5, near); drdLog('strike');
   const ph = awPhase(), want = o.fig !== undefined ? o.fig : DREAD.auto && AW.auto && ph.P >= 2 && n >= 2 && near < .55 && ph.explore && RV.chance(.4);
   if (want && !AW.cur && !AW.hunter && !AW.caught) drdStrikeFig(ph.P, o.mode, o.type);
@@ -9378,8 +9395,8 @@ function drdStormUpdate(dt, ph, school) {
   for (let i = 0; i < S.thunder.length; i += 2) if (S.thunder[i] <= clock.t) { drdThunder(S.thunder[i + 1], school); drdLog('thunder'); S.thunder.splice(i, 2); i -= 2; }
   let fl = 0, pi = -1;
   if (S.pulses.length) {
-    for (let i = 0; i < S.pulses.length; i++) { const p = S.pulses[i], tau = clock.t - p.t; if (tau < 0) continue; const v = tau <= p.d ? p.a : p.a * Math.exp(-(tau - p.d) * 35); if (v > fl) { fl = v; pi = i; } }
-    const last = S.pulses[S.pulses.length - 1]; if (clock.t - last.t > last.d + .25) { drdStrikeEnd(); fl = 0; pi = -1; }
+    for (let i = 0; i < S.pulses.length; i++) { const p = S.pulses[i], tau = clock.t - p.t; if (tau < 0) continue; const v = tau <= p.d ? (calm() ? p.a * (tau / p.d) : p.a) : p.a * Math.exp(-(tau - p.d) * (calm() ? 5 : 35)); if (v > fl) { fl = v; pi = i; } }
+    const last = S.pulses[S.pulses.length - 1]; if (clock.t - last.t > last.d + (calm() ? 1.2 : .25)) { drdStrikeEnd(); fl = 0; pi = -1; }
   }
   S.fl = school ? fl : 0; S.pi = S.fl > .3 ? pi : -1; S.e = drdExposure();
   ENV.shaftK = S.fl > 0 ? DREAD.sh0 + S.fl * 1.3 * S.e : DREAD.sh0;
@@ -10908,7 +10925,7 @@ function applyLang() {
   $('hintT').textContent = IS_TOUCH ? T_('hintT') : T_('hintD');
   $('hintP').textContent = IS_TOUCH ? T_('hintT') : T_('hintD');
 }
-function setProgress(p, i) { $('bar').firstElementChild.style.width = Math.round(p * 100) + '%'; $('ldstep').textContent = T_('steps')[i] || ''; }
+function setProgress(p, i) { $('bar').classList.remove('wait'); $('bar').firstElementChild.style.width = Math.round(p * 100) + '%'; $('ldstep').textContent = T_('steps')[i] || ''; }
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.style.opacity = 1; UI.toastT = 2.2; }
 function zoneLabel(z) {
@@ -10999,7 +11016,7 @@ function openMap() {
 }
 function closeMap() { show('mapView', false); if (UI.mapFrom === 'pause') { STATE = 'pause'; show('pause', true); } else { STATE = 'pause'; resume(); } }
 function syncSettings() {
-  for (const [id, v] of [['sQ', SET.q], ['sI', SET.invert ? '1' : '0'], ['sL', SET.lang], ['sF', SET.fps ? '1' : '0'], ['sH', SET.hints === false ? '0' : '1'], ['s3D', SET.s3d === false ? '0' : '1'], ['sBob', SET.bob === false ? '0' : '1'], ['sSub', SET.sub || 'n'], ['sCC', SET.cc ? '1' : '0'], ['sBat', SET.batt ? '1' : '0']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  for (const [id, v] of [['sQ', SET.q], ['sI', SET.invert ? '1' : '0'], ['sL', SET.lang], ['sF', SET.fps ? '1' : '0'], ['sH', SET.hints === false ? '0' : '1'], ['s3D', SET.s3d === false ? '0' : '1'], ['sBob', SET.bob === false ? '0' : '1'], ['sCalm', SET.calm ? '1' : '0'], ['sSub', SET.sub || 'n'], ['sCC', SET.cc ? '1' : '0'], ['sBat', SET.batt ? '1' : '0']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('sB').value = SET.bright; $('sS').value = $('sS2').value = SET.sens; $('sV').value = SET.fov;
   $('sSv').textContent = $('sS2v').textContent = (+SET.sens).toFixed(2).replace(/0$/, '') + '×'; $('sVv').textContent = SET.fov + '°'; $('sBv').textContent = Math.round(SET.bright * 100) + '%';
   for (const k of ['vol', 'voi', 'amb', 'mus']) { const id = 's' + k[0].toUpperCase() + k.slice(1); $(id).value = SET[k] ?? 1; $(id + 'v').textContent = Math.round((SET[k] ?? 1) * 100) + '%'; }
@@ -11026,6 +11043,7 @@ function bindUI() {
   seg('sH', v => { SET.hints = v === '1'; });
   seg('s3D', v => { SET.s3d = v === '1'; });
   seg('sBob', v => { SET.bob = v === '1'; });
+  seg('sCalm', v => { SET.calm = v === '1'; });
   seg('sSub', v => { SET.sub = v; });
   seg('sCC', v => { SET.cc = v === '1'; if (!SET.cc) CC.reset(); });
   seg('sBat', v => { SET.batt = v === '1'; if (SET.batt && BAT.lvl <= 0) BAT.lvl = 1; });
@@ -11202,8 +11220,8 @@ function drawMap() {
 // so Continue always puts you back at a calm moment: the chapters you finished stay finished, the discs you watched
 // stay watched, the rules you learned stay in your case notes. Your spot is kept while you're in a hall or lobby.
 const SVK = 'lastbell.save.v1';
-Object.assign(STR.en, { mus: 'Music', vol: 'Volume', voi: 'Voices', amb: 'Ambience', s3d: '3D sound (headphones)', bob: 'Head movement', subs: 'Subtitles', subN: 'Normal', subL: 'Large', subXL: 'Larger', cc: 'Sound captions', batt: 'Flashlight battery (hard)', hide: 'Hide', getOut: 'Get out', takeBat: 'Take the batteries', batLow: 'The flashlight is dying.', batNew: 'New batteries.' });
-Object.assign(STR.es, { mus: 'Música', vol: 'Volumen', voi: 'Voces', amb: 'Ambiente', s3d: 'Sonido 3D (audífonos)', bob: 'Movimiento de cabeza', subs: 'Subtítulos', subN: 'Normal', subL: 'Grandes', subXL: 'Más grandes', cc: 'Subtítulos de sonidos', batt: 'Batería de linterna (difícil)', hide: 'Esconderse', getOut: 'Salir', takeBat: 'Tomar las pilas', batLow: 'La linterna se está muriendo.', batNew: 'Pilas nuevas.' });
+Object.assign(STR.en, { mus: 'Music', vol: 'Volume', voi: 'Voices', amb: 'Ambience', s3d: '3D sound (headphones)', bob: 'Head movement', calm: 'Reduce flashing (lightning, flickering)', subs: 'Subtitles', subN: 'Normal', subL: 'Large', subXL: 'Larger', cc: 'Sound captions', batt: 'Flashlight battery (hard)', hide: 'Hide', getOut: 'Get out', takeBat: 'Take the batteries', batLow: 'The flashlight is dying.', batNew: 'New batteries.' });
+Object.assign(STR.es, { mus: 'Música', vol: 'Volumen', voi: 'Voces', amb: 'Ambiente', s3d: 'Sonido 3D (audífonos)', bob: 'Movimiento de cabeza', calm: 'Reducir destellos (relámpagos, parpadeos)', subs: 'Subtítulos', subN: 'Normal', subL: 'Grandes', subXL: 'Más grandes', cc: 'Subtítulos de sonidos', batt: 'Batería de linterna (difícil)', hide: 'Esconderse', getOut: 'Salir', takeBat: 'Tomar las pilas', batLow: 'La linterna se está muriendo.', batNew: 'Pilas nuevas.' });
 Object.assign(STR.en, { cont: 'Continue', newGame: 'New game', svNote: 'Starting a new game replaces your saved progress.', saved: 'Progress saved',
   chs: ['', '', '', 'Chapter 3 · Second Bell', 'Chapter 4 · Third Bell', 'Chapter 5 · Fourth Bell', 'Chapter 6 · Detention', 'Chapter 7 · Assembly', 'Chapter 8 · The Last Bell'],
   pad: 'Controller: A use · X light · Y UV · B crouch · LB run · RB map · Start pause', padT: 'Controller connected',
@@ -11432,7 +11450,7 @@ window.__dbg = {
   DR, drReset: s => drReset(s), drStart: () => drStart(), drSeen: () => drSeen(), drSpots: zid => { drCorner(zid); return drSpots(zid); },
   TF, tfReset: s => tfReset(s), TB, tbReset: s => tbReset(s), tbPuff: (x, y, z, r) => tbPuff(new THREE.Vector3(x, y, z), r, null),
   SB, CCTV, sbReset: s => sbReset(s), cctvView: i => { CCTV.dbg = i; }, sbWatching: () => sbWatching(), hold: on => { STATE = on ? 'pause' : 'play'; },
-  FB, uv: () => toggleUV(), flashColor: () => flash.color.getHexString(), fbReset: s => fbReset(s),
+  lightMul: () => LIGHT_MUL, FB, uv: () => toggleUV(), flashColor: () => flash.color.getHexString(), fbReset: s => fbReset(s),
   HOUSE, HATL, housePersonal: id => housePersonal(id),
   state: () => STATE, PL, IN, LIVE, zones, doors, FIX, LEAVES, SPECIAL, DET, LU, VM, CFG, ENV, FL, WINDOWS, MOON, RFL, OUTDYN, zoneAt, COLN: () => COL.length, COLS: () => COL, scene: () => scene, PROPS, THREE, cam: () => camera, ATTRACT,
   select: () => openSelect(), focus: i => luFocus(i), overview: () => luOverview(), zoom: z => { LU.zoom = z; syncZoomBtn(); }, rotate: (i, a) => { LU.rot[i] = a; }, choose: i => chooseDet(i),
