@@ -34,6 +34,7 @@ html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;overscrol
 #grain{opacity:.075;mix-blend-mode:overlay;z-index:4;animation:grain .55s steps(5) infinite}
 @keyframes grain{0%{background-position:0 0}20%{background-position:-73px 41px}40%{background-position:57px -88px}60%{background-position:-31px -19px}80%{background-position:91px 63px}}
 #fade{background:#000;opacity:0;z-index:5}
+#jsfx{z-index:5;opacity:0}#jsfx i{position:absolute;inset:0;opacity:0}#jsfx .r{background:radial-gradient(ellipse 70% 65% at 50% 50%,rgba(90,0,0,0) 30%,rgba(70,0,2,.6) 66%,rgba(8,0,0,.97) 100%)}#jsfx .w{background:#f4efe6}#jsfx .k{background:#000}.jsOn #area,.jsOn #cross,.jsOn #prompt,.jsOn #obj{visibility:hidden}
 .hidden{display:none!important}
 button{font:inherit;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);padding:11px 18px;border-radius:2px;cursor:pointer;letter-spacing:.06em}
 button:hover{border-color:rgba(232,226,212,.45)}
@@ -143,7 +144,7 @@ body.crOn > *:not(#c):not(#credits) { visibility: hidden !important; } /* the cr
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
-<div id="hideV" class="fx"></div><div id="vig" class="fx"></div><div id="dread" class="fx"></div><div id="grain" class="fx"></div><div id="fade" class="fx"></div>
+<div id="hideV" class="fx"></div><div id="vig" class="fx"></div><div id="dread" class="fx"></div><div id="grain" class="fx"></div><div id="fade" class="fx"></div><div id="jsfx" class="fx"><i class="r"></i><i class="w"></i><i class="k"></i></div>
 <div id="hud" class="hidden">
   <div id="area"><div class="a1"></div><div class="a2"></div></div>
   <div id="cross"></div><div id="prompt"></div><div id="toast"></div><div id="fps"></div>
@@ -204,6 +205,7 @@ body.crOn > *:not(#c):not(#credits) { visibility: hidden !important; } /* the cr
   <div class="row"><span data-t="amb"></span><span class="rv"><input type="range" id="sAmb" min="0" max="1" step="0.05"><b id="sAmbv"></b></span></div>
   <div class="row"><span data-t="mus"></span><span class="rv"><input type="range" id="sMus" min="0" max="1" step="0.05"><b id="sMusv"></b></span></div>
   <div class="row"><span data-t="s3d"></span><div class="seg" id="s3D"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
+  <div class="row"><span data-t="jump"></span><div class="seg" id="sJump"><button data-v="full" data-t="jFull"></button><button data-v="soft" data-t="jSoft"></button></div></div>
   <div class="row"><span data-t="calm"></span><div class="seg" id="sCalm"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
   <div class="row"><span data-t="bob"></span><div class="seg" id="sBob"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
   <div class="row"><span data-t="subs"></span><div class="seg" id="sSub"><button data-v="n" data-t="subN"></button><button data-v="l" data-t="subL"></button><button data-v="xl" data-t="subXL"></button></div></div>
@@ -2852,7 +2854,7 @@ const QUALITY = {
   high: { pr: 1.6, lights: 4, shadows: true,  dust: true,  bump: true,  haze: true,  refl: true },
 };
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-const SET = { q: IS_TOUCH ? 'med' : 'high', bright: 1, sens: 1, fov: 72, invert: false, lang: (navigator.language || 'en').startsWith('es') ? 'es' : 'en', fps: false, hints: true, vol: 1, voi: 1, amb: 1, s3d: true, bob: true, sub: 'n', cc: false, batt: false, mus: 1, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) };
+const SET = { q: IS_TOUCH ? 'med' : 'high', bright: 1, sens: 1, fov: 72, invert: false, lang: (navigator.language || 'en').startsWith('es') ? 'es' : 'en', fps: false, hints: true, vol: 1, voi: 1, amb: 1, s3d: true, bob: true, sub: 'n', cc: false, batt: false, mus: 1, jump: 'full', calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('lastbell.settings') || '{}')); } catch (e) {}
 const saveSet = () => { try { localStorage.setItem('lastbell.settings', JSON.stringify(SET)); } catch (e) {} };
 function tx(name, o = {}) { const k = name + JSON.stringify(o); if (!TXC[k]) TXC[k] = mkTex(TEX[name], o); return TXC[k]; }
@@ -3102,6 +3104,7 @@ function updateFlashlight(dt, t) {
   FL.dir.lerp(_fw, 1 - Math.exp(-dt * 13)).normalize();
   _rt.set(Math.cos(camera.rotation.y), 0, -Math.sin(camera.rotation.y));
   FL.pos.copy(camera.position).addScaledVector(_rt, .17).add(_v3.set(0, -.14, 0)).addScaledVector(_fw, .1);
+  if (JS.cur && JS.cur.aim && JS.cur.R.visible) { FL.pos.copy(camera.position).add(_v3.set(.04, -.09, 0)); FL.dir.copy(JS.cur.aim).sub(FL.pos).normalize(); } // a jumpscare: the beam right on its face
   flash.position.copy(FL.pos); flashTarget.position.copy(FL.pos).addScaledVector(FL.dir, 8);
   // occasional battery stutter
   if (FL.glitch <= 0 && RV.chance(dt * .02)) FL.glitch = RV.f(.15, .6);
@@ -5891,6 +5894,7 @@ function fbSpawnMonitor() {
   sfxSchoolBell(1.8); setObj('hide');
 }
 function fbCaught() {
+  if (jsGate('monitor', fbCaught, [], FB.monPos)) return;
   FB.catches++; FB.step = 'caught'; FB.t = 0; FB.monState = 'off'; PL.move = 0; sfxCaught();
   const card = $('card'); card.firstElementChild.textContent = ''; card.lastElementChild.textContent = fb_('tardy'); card.classList.remove('hidden'); card.style.opacity = 1;
 }
@@ -6651,6 +6655,7 @@ function tbGone(instant) { // the officer falls away into powder
   if (instant) { TB.cutU.value = -99; TB.off.root.visible = false; TB.pile.visible = true; }
 }
 function tbCaught() {
+  if (jsGate('coach', tbCaught, [], TB.coach)) return;
   TB.outs++; TB.step = 'caught'; TB.t = 0; whistleOff(); PL.move = 0; poseCoach('point'); coachFace(PL.x, PL.z, 1); coachPlace(); sfxBlast(); say(TBL.out);
   const card = $('card'); card.firstElementChild.textContent = ''; card.lastElementChild.textContent = tb_('out'); card.classList.remove('hidden'); card.style.opacity = 1;
 }
@@ -6947,6 +6952,7 @@ function tfStartToll() { TF.step = 'toll'; TF.t = 0; TF.tt = 0; TF.cue = {}; tfT
 function tfLookUp() { TF.looked = true; offPose('up', 0); offAim(5, 16, 46); }
 function tfHunt() { TF.step = 'hunt'; TF.t = 0; sfxWhistleNear(1.2); }
 function tfCaught() {
+  if (jsGate('officer', tfCaught, [], TF.off)) return;
   TF.outs++; TF.step = 'caught'; TF.t = 0; PL.move = 0; sfxWhistleNear(2.2); $('fade').style.opacity = 1; // a hard cut: her light in your eyes, then nothing
   const card = $('card'); card.firstElementChild.textContent = ''; card.lastElementChild.textContent = tf_('nopass'); card.classList.remove('hidden'); card.style.opacity = 1;
 }
@@ -7030,7 +7036,7 @@ function tfReset(step = 'climb') { // test hook: put the chapter in a known stat
   tfCourt(step !== 'done' && step !== 'wait');
   if (step === 'hunt') { TF.step = 'hunt'; TF.looked = true; setObj('down'); Object.assign(TF.off, { x: 12, y: 8.4, z: 46, rot: Math.PI / 2 }); TF.off.F.root.visible = true; offPlace(); }
   else if (step === 'chase') { TF.step = 'chase'; TF.looked = true; setObj('down'); tfResetOfficer(); tfRoute(); TF.tolls = 3; }
-  else if (step === 'caught') { TF.off.F.root.visible = true; tfCaught(); }
+  else if (step === 'caught') { TF.off.F.root.visible = true; JS.passing = true; tfCaught(); JS.passing = false; }
   else { TF.step = step; if (step === 'climb') { Object.assign(TF.off, { x: TF_START[0], y: 0, z: TF_START[2], rot: Math.PI }); TF.off.F.root.visible = true; offPlace(); TF.looked = false; TF.hasCD = false; TF.sawBag = false; TF.tolls = 0; TF.belT = 0; TF.cdT = 0; TF.cdDone = false; TF.disc.visible = true; } }
 }
 
@@ -7632,7 +7638,7 @@ function dtPutAtDesk() { PL.x = DX + 18.8; PL.y = 0; PL.z = -3.0; PL.yaw = Math.
 function dtEnter() { dtPutAtDesk(); dtBoard(); const me = DT.names.find(n => n.me), i = DT.names.indexOf(me), name = det_().name.toUpperCase(), g = DT.cardG; g.fillStyle = '#ece6d6'; g.fillRect((i % 4) * 128, Math.floor(i / 4) * 40, 128, 40); g.fillStyle = '#1c1a18'; g.fillText(name, (i % 4) * 128 + 64, Math.floor(i / 4) * 40 + 26); me.text = name; DT.cardM.map.needsUpdate = true; }
 function smileyStart() { Object.assign(DT.sm, { x: DX + 16.8, z: -3.0, rot: Math.PI / 2, i: 0, walked: 0, waitT: 0 }); CAST.smiley.root.visible = true; }
 function dtExit() { DT.step = 'exit'; DT.t = 0; DT.cue = {}; PL.move = 0; sfxDoor(true); }
-function dtCaught() { DT.outs++; DT.step = 'caught'; DT.t = 0; PL.move = 0; $('fade').style.opacity = 1; sfxSlam(); const c = $('card'); c.firstElementChild.textContent = dt_('cardK'); c.lastElementChild.textContent = dt_('card'); c.classList.remove('hidden'); c.style.opacity = 1; say(DTL.back); }
+function dtCaught() { if (jsGate('frowny', dtCaught, [], DT.fr)) return; DT.outs++; DT.step = 'caught'; DT.t = 0; PL.move = 0; $('fade').style.opacity = 1; sfxSlam(); const c = $('card'); c.firstElementChild.textContent = dt_('cardK'); c.lastElementChild.textContent = dt_('card'); c.classList.remove('hidden'); c.style.opacity = 1; say(DTL.back); }
 function dtShift(dx) { PL.x += dx; DT.fr.x += dx; DT.sm.x += dx; DT.loop++; dtOnLoop(); }
 function dtOnLoop() {
   if (DT.step !== 'hunt') return; DT.huntLoops++;
@@ -7893,6 +7899,11 @@ function asAccept() { AS.step = 'accept'; AS.t = 0; AS.cue = {}; PL.move = 0; sf
 function asRefuse() { AS.step = 'refuse'; AS.t = 0; AS.cue = {}; say(ASL.no, () => { if (AS.step === 'refuse') asRise(); }); }
 function asRise() { AS.step = 'rise'; AS.t = 0; AS.calmT = 5; lockDoors(AUD_DOORS(), true); crowdSit(); AS.crowd.lookK = 1; setObj('asOut'); sfxThud(.6); AS.lights[1].mode = AS.lights[2].mode = 'dying'; AS.lights[3].base = 1.2; }
 function asOnStage(x, z, yaw) { Object.assign(PL, { x, y: -.3, z, yaw, pitch: 0, vx: 0, vz: 0, vy: 0 }); PL.camY = PL.y + CFG.EYE; }
+function asCaught() { // one of them rises out of the rows and has you
+  if (jsGate('student', asCaught, [], asNearest())) return;
+  AS.outs++; AS.step = 'caught'; AS.t = 0; PL.move = 0; AS.pushing = false; $('fade').style.opacity = 1; asCard(as_('seatK'), as_('seat')); sfxSlam();
+}
+function asNearest() { const C = AS.crowd; if (!C) return null; let bi = -1, bd = 1e9; for (let i = 0; i < C.n; i++) if (C.st[i] === 2) { const d = (C.px[i] - PL.x) ** 2 + (C.pz[i] - PL.z) ** 2; if (d < bd) { bd = d; bi = i; } } return bi >= 0 ? { x: C.px[bi], z: C.pz[bi] } : null; }
 function asCard(kick, title) { const c = $('card'); c.firstElementChild.textContent = kick; c.lastElementChild.textContent = title; c.classList.remove('hidden'); c.style.opacity = 1; }
 function asUncard() { $('card').classList.add('hidden'); $('fade').style.opacity = 0; }
 function updateAssembly(dt) {
@@ -7917,7 +7928,7 @@ function updateAssembly(dt) {
           if (AS.boxK >= 1) { AS.boxDone = true; AS.pushing = false; jackPose(CAST.jack, 0); buildHash(); } } }
       crowdMove(dt); crowdPose();
       AS.calmT -= dt; if (AS.calmT <= 0 && !SAY.cur) { AS.calmT = 6; say([ASL.calm[AS.calmI++ % ASL.calm.length]]); }
-      if (crowdNear()) { AS.outs++; AS.step = 'caught'; AS.t = 0; PL.move = 0; AS.pushing = false; $('fade').style.opacity = 1; asCard(as_('seatK'), as_('seat')); sfxSlam(); }
+      if (crowdNear()) asCaught();
       break;
     }
     case 'caught': if (AS.t > 1.8) { asUncard(); asOnStage(...AS_RESPAWN); PL.move = 1; AS.step = 'rise'; AS.t = 0; crowdSit(); C.lookK = 1; } break;
@@ -8056,7 +8067,11 @@ function lbCheckpoint() { // after a catch: back a little, with him a dozen metr
 function lbOn(x, y, z, yaw) { Object.assign(PL, { x, y, z, yaw, pitch: 0, vx: 0, vz: 0, vy: 0 }); PL.camY = PL.y + CFG.EYE; }
 function lbCard(title) { const c = $('card'); c.firstElementChild.textContent = lb_('kick'); c.lastElementChild.textContent = title; c.classList.remove('hidden'); c.style.opacity = 1; }
 function lbUncard() { $('card').classList.add('hidden'); $('fade').style.opacity = 0; $('fade').style.background = ''; }
-function lbJackCatch() { LB.outs++; LB.jOuts++; LB.step = 'jcaught'; LB.t = 0; PL.move = 0; const J = LB.J; J.ph = 'pop'; J.t = 0; jackSet(CAST.jack, 1, 1, 1); $('fade').style.opacity = 1; lbCard(lb_('curtain')); sfxJackPop(); sfxSlam(); }
+function lbDolCatch() { // she has you: out of the TV for good, and in your face
+  if (jsGate('dollie', lbDolCatch, [], LB.Dol)) return;
+  LB.outs++; LB.dOuts = (LB.dOuts || 0) + 1; LB.step = 'dcaught'; LB.t = 0; PL.move = 0; LB.ringing = false; LB.bellK = 0; $('fade').style.opacity = 1; lbCard(lb_('tuned')); sfxGlitch(); sfxSlam();
+}
+function lbJackCatch() { if (jsGate('jack', lbJackCatch, [], LB.J)) return; LB.outs++; LB.jOuts++; LB.step = 'jcaught'; LB.t = 0; PL.move = 0; const J = LB.J; J.ph = 'pop'; J.t = 0; jackSet(CAST.jack, 1, 1, 1); $('fade').style.opacity = 1; lbCard(lb_('curtain')); sfxJackPop(); sfxSlam(); }
 function lbJackBreak() { const J = LB.J, F = CAST.jack; J.ph = 'broken'; J.t = 0; LB.jackGone = true; jackSet(F, 1, .15, 1); F.body.rotation.x = 1.5; F.root.rotation.set(0, J.ry, 1.35); F.root.position.set(J.x, J.y + .3, J.z); sfxJackCrash(); LB.step = 'office'; LB.t = 0; setObj('asClock'); say(LBL.fell); }
 function lbJackMove(dt, v) { // along the trail, or straight at you when he can see you on the same floor
   const J = LB.J, T = LB.trail; let s = v * dt, mx = 0, mz = 0;
@@ -8407,7 +8422,7 @@ function updateLastBell(dt) {
       lbLamps(LB.bellK);
       if (LB.bellK >= 1) { lbRing(); break; }
       LB.dT = (LB.dT || 0) + dt; lbDolHints();
-      if (Q.t > 0 && Math.hypot(PL.x - Q.x, PL.z - Q.z) < .8 && Math.abs(PL.y - Q.y) < 1.5) { LB.outs++; LB.dOuts = (LB.dOuts || 0) + 1; LB.step = 'dcaught'; LB.t = 0; PL.move = 0; LB.ringing = false; LB.bellK = 0; $('fade').style.opacity = 1; lbCard(lb_('tuned')); sfxGlitch(); sfxSlam(); }
+      if (Q.t > 0 && Math.hypot(PL.x - Q.x, PL.z - Q.z) < .8 && Math.abs(PL.y - Q.y) < 1.5) lbDolCatch();
       break; }
     case 'dcaught': if (LB.t > 1.8) { lbUncard(); lbOn(18.9, 0, 30.2, Math.PI / 2); PL.move = 1; FL.on = true; lbDolPlace(LB.tvSpot[0], LB.tvSpot[1], Math.PI / 2); LB.Dol.t = -.6; lbTrail([[LB.tvSpot[0], 0, LB.tvSpot[1]], [18.9, 0, 30.2]]); LB.step = 'hunt'; LB.t = 0; } break; /* back at the clock, facing her: try again straight away */
     case 'ring': {
@@ -8682,7 +8697,7 @@ function awGlimpseUpdate(dt) {
       if (C.kind === 'teddy') lullaby(C.mus, dt, .09 * lbVol(p.x, p.y, p.z, 22));
       else if (C.type === 'monitor') FB.parts.head.rotation.x += ((vis ? -.05 : .42) - FB.parts.head.rotation.x) * Math.min(1, dt * 2.5); // he lifts his head when you look at him
       else if (C.type === 'officer') { if (TF.off.F.root.visible) offAim(PL.x, PL.y + 1.5, PL.z); }
-      if (C.kind === 'stand' && d < 3.5) { sfxGlitch(); awEnd(); break; } // right up close, the light dies and there's no one there
+      if (C.kind === 'stand' && d < 3.5) { const ty = C.type, rt = C.root; if (jsLungeOK()) { awEnd(); if (jsStart(ty, { root: rt, tag: 'glimpse' })) { JS.lunges++; break; } } sfxGlitch(); awEnd(); break; } // right up close: the light dies and there's no one there; or it comes at you
       if (C.unseen > .15 || (d < 2.2 && !vis) || (C.t > (C.kind === 'teddy' ? 40 : 14) && !vis) || d > 34) awEnd();
       break; }
     case 'door': { const J = C.J; J.t += dt; if (J.t < TUNE_LEN) jackTune(J, dt, .55);
@@ -8793,6 +8808,7 @@ function awHunt(dt) { // hidden (h27): blind to you, unless it watched you get i
 }
 function awCatch(type) {
   if (HIDE.in) { if (!HIDE.seen) return; hideExit(true); }
+  if (jsGate(type, awCatch, [type], AW.hunter)) return;
   AW.outs++; PL.move = 0; AW.caught = { t: 0, type }; awHunterEnd(); $('fade').style.opacity = 1;
   const c = $('card'); c.firstElementChild.textContent = type === 'frowny' ? dt_('cardK') : aw_('kick'); c.lastElementChild.textContent = type === 'monitor' ? fb_('tardy') : type === 'coach' ? tb_('out') : type === 'officer' ? tf_('nopass') : dt_('card'); c.classList.remove('hidden'); c.style.opacity = 1;
   if (type === 'monitor') sfxCaught(); else if (type === 'coach') sfxBlast(); else sfxSlam(); if (type === 'frowny') say(DTL.back);
@@ -8813,7 +8829,7 @@ function updateAwake(dt) {
   if (!AW.wasExplore) { AW.wasExplore = true; AW.trail.length = 0; } // a new stretch of quiet: a new trail
   { const T = AW.trail, l = T[T.length - 1]; if (!l || Math.hypot(PL.x - l[0], PL.y - l[1], PL.z - l[2]) > .6) { T.push([PL.x, PL.y, PL.z]); if (T.length > 400) T.splice(0, T.length - 400); } }
   if (AW.cur) { awGlimpseUpdate(dt); awLampFlick(); }
-  else if (AW.auto) { AW.next -= dt; if (AW.next <= 0) AW.next = awPick(ph.P) ? RV.f(55, 95) : 4; }
+  else if (AW.auto) { AW.next -= dt; if (AW.next <= 0) AW.next = awPick(ph.P) ? RV.f(40, 75) : 4; }
   if (ph.walk) {
     if (!AW.wasWalk) { AW.wasWalk = true; AW.hT = Math.max(AW.hT, RV.f(6, 10)); }
     if (AW.hunter) { if (awFloor() !== AW.hunter.L) awHunterEnd(RV.f(15, 25)); else if (AW.hunter.t > 150) awHunterEnd(RV.f(40, 70)); else awHunt(dt); }
@@ -9031,6 +9047,7 @@ function drRattle(t) { const lf = leavesOf(DR.room.door)[0]; lf.target = t > 0 ?
 // ---------------------------------------------------------------- caught, and back to the hall to try again
 function drCatch(why) {
   if (DR.step === 'caught' || DR.step === 'rest') return;
+  if (jsGate('officer', drCatch, [why], DR.H)) return;
   DR.step = 'caught'; DR.t = 0; DR.why = why; DR.outs++; PL.move = 0; DR.sayFn = null; sayStop(); DR.trap = ''; DR.glow = 0;
   const c = $('card'); c.firstElementChild.textContent = dr_('cardK'); c.lastElementChild.textContent = dr_(why === 'out' ? 'out' : 'room');
   if (DR.H) { TF.off.F.root.visible = true; if (DR.room && why !== 'out') { const d = DR.room.door; drRattle(0); doorPush(d, DR.H.x, DR.H.z); } offAim(PL.x, PL.y + 1.2, PL.z); }
@@ -9375,7 +9392,7 @@ const DRDS = {
   es: { boards: ['OJOS AL PIZARRÓN', '{SUR} — RETARDO', 'NADIE SE VA ANTES', '3:07', 'SIÉNTESE, DETECTIVE', 'QUÉDESE DESPUÉS DE CLASE', 'DETENCIÓN: {SUR}', 'VEMOS TU LINTERNA', 'NO TE DES LA VUELTA', 'SONÓ POR TI'] },
 };
 const DRD_TALLY = 1, DRD_CIRCLE = 3; // the board message with a tally under it, the one with a ring around it
-const DRD_AMB = { locker: 0, door: 0, ball: 0, run: 0, chair: 0, book: 2, pa: 2, whistle: 4 }; // the chapter after which each can be heard
+const DRD_AMB = { locker: 0, door: 0, ball: 0, run: 0, chair: 0, knock: 1, book: 2, pa: 2, cry: 2, giggle: 3, whistle: 4, scream: 4 }; // the chapter after which each can be heard
 const DREAD = {
   auto: true, log: [], sh0: ENV.shaftK, h0: 0, add: 0,
   amb: { next: 40, last: '', bookT: 0, paT: 0 },
@@ -9417,6 +9434,7 @@ function drdFar(dmin, dmax, dy) { const a = RV.f(0, Math.PI * 2), d = RV.f(dmin,
 function drdAmbAt(kind) { // where each one is: down a hall, in the gym, on the floor above, a room away
   if (kind === 'ball') { const G = drdGym(); return G ? { x: G[0], y: PL.y + 1, z: G[1] } : drdFar(30, 45, 0); }
   if (kind === 'run' || kind === 'chair') return drdFar(kind === 'run' ? 2 : 1, kind === 'run' ? 6 : 5, drdAbove() ? 3.6 : 0);
+  if (kind === 'knock') return drdFar(3, 6, 0); if (kind === 'giggle') return drdFar(5, 9, 0); if (kind === 'cry') return drdFar(26, 40, drdAbove() ? 3.6 : 0); if (kind === 'scream') return drdFar(45, 70, 0);
   if (kind === 'book') return drdFar(4, 7, -.9); if (kind === 'locker') return drdFar(22, 38, 0); if (kind === 'door') return drdFar(18, 34, 0);
   return null;
 }
@@ -9430,7 +9448,7 @@ function drdAmbUpdate(dt, ph, quiet) {
   const A = DREAD.amb; A.bookT -= dt; A.paT -= dt;
   if (!DREAD.auto || !quiet || TN.ev) return;
   A.next -= dt; if (A.next > 0) return;
-  A.next = RV.f(25, 60); drdAmb(null, ph.P);
+  A.next = RV.f(18, 45); drdAmb(null, ph.P);
 }
 function drdBreath(t, dur, f, vol) { // someone breathing into a microphone: in through the nose, out
   const ctx = AU.ctx, s = ctx.createBufferSource(); s.buffer = AU.noise; s.loop = true;
@@ -9477,6 +9495,28 @@ const DRD_SFX = {
     const te = t0 + 4.8; nburst(te, .06, 220, .8, .1, .5); nburst(te + .02, .02, 2600, 3, .06, .3);
   },
   whistle() { whistleAt(.02, RV.chance(.5) ? 1 : 2); }, // the officer, somewhere in the halls
+  knock(q) { // three knocks from inside a hall locker near you; then, after a while, one more
+    const t = AU.ctx.currentTime, p = sndAt(q.x, q.y, q.z), v = RV.f(.16, .24);
+    for (const [o, a] of [[0, 1], [.32, .9], [.64, 1.05], [2.4, .7]]) { nburst(t + o, .09, 520, 1.4, v * a, .5, p); tone(t + o, .12, 180, 120, 'triangle', v * .35 * a, .5, p); nburst(t + o + .01, .2, 1500, 6, v * .12 * a, .6, p); }
+  },
+  cry(q) { // a child crying, far away, through the walls
+    const ctx = AU.ctx, t0 = ctx.currentTime, p = sndAt(q.x, q.y, q.z), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; const g = ctx.createGain(); g.gain.value = 1; lp.connect(g); out(g, .05, 1.2, p);
+    let t = t0; for (let i = 0; i < 4; i++) { const d = RV.f(.5, .9), f = RV.f(430, 520), o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.12, t + d * .3); o.frequency.linearRampToValueAtTime(f * .78, t + d);
+      const vb = ctx.createOscillator(), vg = ctx.createGain(); vb.frequency.value = 6; vg.gain.value = 14; vb.connect(vg); vg.connect(o.frequency);
+      const e = ctx.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + .08); e.gain.linearRampToValueAtTime(0, t + d); o.connect(e); e.connect(lp); o.start(t); vb.start(t); o.stop(t + d + .05); vb.stop(t + d + .05);
+      t += d + RV.f(.15, .5); }
+  },
+  giggle(q) { // a child's giggle, just behind a door near you
+    const t = AU.ctx.currentTime, p = sndAt(q.x, q.y, q.z), v = .05;
+    for (let i = 0; i < 6; i++) tone(t + i * .1, .08, 900 - i * 25 + RV.f(-20, 20), 820 - i * 30, 'triangle', v * (1 - i * .1), .7, p);
+  },
+  scream(q) { // a scream, very far off, cut short
+    const ctx = AU.ctx, t = ctx.currentTime, p = sndAt(q.x, q.y, q.z), o = ctx.createOscillator(), o2 = ctx.createOscillator(); o.type = o2.type = 'sawtooth';
+    o.frequency.setValueAtTime(620, t); o.frequency.linearRampToValueAtTime(860, t + .5); o2.frequency.setValueAtTime(633, t); o2.frequency.linearRampToValueAtTime(880, t + .5);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 2; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .15); g.gain.setValueAtTime(1, t + .62); g.gain.linearRampToValueAtTime(0, t + .66); // cut off
+    o.connect(bp); o2.connect(bp); bp.connect(lp); lp.connect(g); out(g, .045, 1.4, p); o.start(t); o2.start(t); o.stop(t + .7); o2.stop(t + .7);
+  },
 };
 
 // ---------------------------------------------------------------- someone walking behind you
@@ -9763,7 +9803,7 @@ const TN = {
   amb: 1, lm: 1, fl: 1, // what the rest of the game reads: ambience level, light level, flashlight level
   nodes: null, breathT: 0, pant: 0, last: '',
 };
-const TN_EV = ['blackout', 'whisper', 'slam', 'musicbox', 'nothing', 'projector', 'opendoor', 'fountain'];
+const TN_EV = ['blackout', 'whisper', 'slam', 'musicbox', 'nothing', 'projector', 'opendoor', 'fountain', 'behind', 'behind'];
 function tnLog(s) { TN.log.push(s); if (TN.log.length > 400) TN.log.splice(0, 200); }
 function tnNodes() { // the chord under everything, and the pressure you feel more than hear
   if (TN.nodes || !AU.ctx) return TN.nodes; const ctx = AU.ctx;
@@ -9791,7 +9831,7 @@ function tnReset() { // nothing scheduled, everything back to normal (new game, 
 function tnEvent(kind) { // the held breath: everything goes silent, then (after a few seconds) `kind` happens
   if (TN.ev) return false;
   const P = awPhase().P;
-  if (!kind) { const list = TN_EV.filter(k => k !== TN.last && (k !== 'musicbox' || P >= 2) && tnCan(k)); kind = list[Math.floor(Math.random() * list.length)]; }
+  if (!kind) { const list = TN_EV.filter(k => k !== TN.last && !(k === 'behind' && P < 2) && (k !== 'musicbox' || P >= 2) && tnCan(k)); kind = list[Math.floor(Math.random() * list.length)]; }
   TN.last = kind; TN.ev = { kind, t: 0, hold: RV.f(3.2, 6), ph: 'hush', lights: null, done: false };
   tnLog('ev:' + kind); cc('hush'); return kind;
 }
@@ -9799,7 +9839,7 @@ function updateTension(dt) {
   const N = tnNodes(), threat = DREAD.th.k || 0, school = WORLD.cur === 'school' && PL.x < 250 && !INTRO.on && STATE === 'play';
   const quiet = school && tnQuiet(true), calm = school && tnQuiet(false);
   // the build: slow while it's quiet, gone the moment something actually happens
-  if (quiet && !TN.ev) TN.build = Math.min(1, TN.build + dt / 95 * (FL.on ? 1 : 1.6));
+  if (quiet && !TN.ev) TN.build = Math.min(1, TN.build + dt / 80 * (FL.on ? 1 : 1.6));
   else if (!school) TN.build = Math.max(0, TN.build - dt / 10);
   const dark = school && !FL.on ? .18 : 0;
   const want = school ? clamp(Math.max(threat, TN.build * .7 + dark, TN.ev ? .85 : 0), 0, 1) : 0;
@@ -9807,7 +9847,7 @@ function updateTension(dt) {
   // the held breath
   TN.cd -= dt;
   if (!TN.ev && quiet && TN.auto && TN.cd <= 0 && TN.build > .75 && RV.chance(dt * .08)) tnEvent();
-  let amb = 1, lm = 1 - .22 * TN.k, fl = 1, ring = 0;
+  let amb = 1, lm = 1 - .3 * TN.k, fl = 1, ring = 0;
   const E = TN.ev;
   if (E) {
     E.t += dt;
@@ -9820,6 +9860,7 @@ function updateTension(dt) {
       amb = E.kind === 'nothing' ? .08 + .92 * clamp(E.t / 6, 0, 1) : .25 + .75 * clamp((E.t - 2) / 5, 0, 1);
       if (E.kind === 'blackout') { const r = tnBlackout(E, dt); amb = r.amb; fl = r.fl; lm = Math.min(lm, r.lm); }
       if (E.kind === 'opendoor') tnDoorStep(E, dt);
+      if (E.kind === 'behind') { tnBehindStep(E, dt); if (!E.got) amb = Math.min(amb, .2); }
       if (E.t > (E.kind === 'blackout' ? 16 : 8)) tnEnd();
     }
   }
@@ -9835,7 +9876,7 @@ function updateTension(dt) {
 }
 function tnEnd() {
   const E = TN.ev; if (!E) return; if (E.kind === 'blackout') tnLightsBack(true); if (E.proj) tnProjOff(E);
-  TN.ev = null; TN.build = 0; TN.cd = RV.f(70, 140); tnLog('end');
+  TN.ev = null; TN.build = 0; TN.cd = RV.f(50, 105); tnLog('end');
 }
 function tnHit(E) {
   if (!AU.ctx) return; const t = AU.ctx.currentTime;
@@ -9846,6 +9887,7 @@ function tnHit(E) {
   if (E.kind === 'whisper') { tnWhisper(t, shoulder()); TN.pant = .8; }
   else if (E.kind === 'slam') { const q = drdFar(3, 6, 0); cc('slam', q.x, q.y, q.z); tnSlam(t); TN.pant = 1; }
   else if (E.kind === 'musicbox') { const q = drdFar(8, 14, -.6); cc('musicbox', q.x, q.y, q.z); tnMusicBox(t, sndAt(q.x, q.y, q.z)); }
+  else if (E.kind === 'behind') { E.yaw0 = PL.yaw; E.bT = 0; E.got = false; cc('behind', PL.x + Math.sin(PL.yaw) * .4, PL.y + 1.6, PL.z + Math.cos(PL.yaw) * .4); TN.pant = .6; }
   else if (E.kind === 'blackout') { E.lights = tnLightsAhead(); if (!E.lights.length) { E.kind = 'whisper'; tnWhisper(t, shoulder()); } else cc('lightsOut'); }
 }
 
@@ -9873,10 +9915,11 @@ function tnBlackout(E, dt) {
   let fl = 1;
   if (T > last - .3 && T < dark + 1.4) fl = hash1(Math.floor(T * 24)) > .55 ? .08 : .5; // your light chokes too
   else if (T >= dark + 1.4 && T < back) fl = .55 + .45 * clamp((T - dark - 1.4) / 1.2, 0, 1);
+  if (!E.faceT && T >= dark + 1.35) { E.faceT = 1; if (jsCan(true) && RV.chance(.4)) { const ty = jsPickType(); if (ty && jsStart(ty, { tag: 'blackout' })) { E.faced = true; tnLog('face:' + ty); } } } // or, as your light comes back, it's right in front of you
   if (T >= back && !E.done) { // they come back nearest first, and someone is standing under the last one
     E.done = true; E.backT = T; for (let i = 0; i < L.length; i++) L[L.length - 1 - i].back = T + i * .09;
     const ph = awPhase(), types = ['monitor', 'coach', 'officer', 'frowny', 'smiley', 'jack'].filter(k => ph.P >= AW_WAKE[k] && awAvailable(k));
-    if (types.length && RV.chance(.75) && !AW.cur && !AW.hunter) { const ty = types[Math.floor(Math.random() * types.length)]; if (awGlimpse(ty, 'stand', true)) tnLog('fig:' + ty); }
+    if (!E.faced && types.length && RV.chance(.75) && !AW.cur && !AW.hunter) { const ty = types[Math.floor(Math.random() * types.length)]; if (awGlimpse(ty, 'stand', true)) tnLog('fig:' + ty); }
     if (AU.ctx) nburst(AU.ctx.currentTime, .5, 120, .7, .12, .4, 0, 'lowpass');
   }
   if (E.done) for (const o of L) if (o.off && T >= o.back) { o.off = false; o.c.ko = hash1(Math.floor(T * 31 + o.c.ph)) > .4 ? 1 : .1; if (T > o.back + .5) delete o.c.ko; }
@@ -9998,11 +10041,13 @@ const CCS = {
   en: { steps: 'footsteps', after: 'one more step', hb: 'your heartbeat', squeak: 'a marker squeaking', thunder: 'thunder', thunderNear: 'thunder, close', rain: 'rain',
     locker: 'a locker slams somewhere', door: 'a door shuts far away', ball: 'a ball bouncing in the gym', run: 'someone running', chair: 'a chair scraping', book: 'a book drops',
     pa: 'the PA clicks on — breathing', whistle: 'a whistle', hush: 'everything goes quiet', whisper: 'a whisper', slam: 'a door slams', musicbox: 'a music box, winding down',
+    behind: 'breathing, right behind you', jscream: 'a scream', knock: 'knocking from inside a locker', cry: 'a child crying, far away', giggle: 'a child giggles', scream: 'a scream, far away',
     lightsOut: 'the lights go out, one by one', projector: 'a projector clicks on', creak: 'a door creaks open', fountain: 'a water fountain running', bell: 'the bell rings', lamp: 'a light buzzes on',
     hideLk: 'a locker door', d_ahead: 'ahead', d_behind: 'behind you', d_left: 'to your left', d_right: 'to your right', d_above: 'above you', d_below: 'below you' },
   es: { steps: 'pasos', after: 'un paso más', hb: 'tu corazón late', squeak: 'un plumón rechina', thunder: 'trueno', thunderNear: 'trueno, muy cerca', rain: 'lluvia',
     locker: 'un casillero se azota a lo lejos', door: 'una puerta se cierra a lo lejos', ball: 'un balón rebota en el gimnasio', run: 'alguien corre', chair: 'una silla se arrastra', book: 'un libro cae',
     pa: 'se enciende el altavoz — alguien respira', whistle: 'un silbato', hush: 'todo se queda en silencio', whisper: 'un susurro', slam: 'un portazo', musicbox: 'una cajita de música, cada vez más lenta',
+    behind: 'alguien respira justo detrás de ti', jscream: 'un grito', knock: 'golpes desde dentro de un casillero', cry: 'un niño llora, a lo lejos', giggle: 'una risita de niño', scream: 'un grito, a lo lejos',
     lightsOut: 'las luces se apagan, una por una', projector: 'un proyector se enciende', creak: 'una puerta se abre rechinando', fountain: 'un bebedero corre', bell: 'suena la campana', lamp: 'una lámpara zumba al encenderse',
     hideLk: 'la puerta de un casillero', d_ahead: 'adelante', d_behind: 'detrás de ti', d_left: 'a tu izquierda', d_right: 'a tu derecha', d_above: 'arriba', d_below: 'abajo' },
 };
@@ -10010,7 +10055,7 @@ const _moV = new THREE.Vector3();
 
 // ---------------------------------------------------------------- every frame
 function updateMore(dt) {
-  moListener();
+  moListener(); jsTick(dt);
   hideUpdate(dt);
   batUpdate(dt);
   ccUpdate();
@@ -10323,6 +10368,164 @@ function musWatch() { // the scares, as they happen
   for (const k in now) { if (now[k] && !F[k]) musSting('spotted'); F[k] = now[k]; }
   const L = DREAD.bd.byZone && DREAD.bd.byZone.get(PL.zone); if (L) { camera.getWorldDirection(_drdV);
     for (const b of L) { if (!b.msg || b.msg.p < 1 || b.msg.seen) continue; const s = drdBoardSee(b, camera.position, _drdV); if (s.center > .8 && s.d < 9) { b.msg.seen = true; musSting('board'); } } }
+}
+
+
+// ============================================================ JUMPSCARES: the face, right in yours
+// The game's own people do it, with their own models: whoever catches you whips you round and comes at your face, screaming;
+// a figure at the end of the hall you walk right up to; a face in the dark as your flashlight comes back after a blackout;
+// the breathing behind you, when you turn round. While it happens the world holds still. Settings > Jumpscares: Full or
+// Softer (no white flash, less shake, quieter). "Reduce flashing" also takes the white flash and the strobe out.
+const JS = { cur: null, cool: 40, n: 0, lunges: 0, passing: false, log: [], el: null, test: false };
+const JS_TYPES = ['monitor', 'coach', 'officer', 'frowny', 'smiley', 'jack', 'student', 'teddy']; // the ones that can come at you out of nowhere (Dollie stays in her TVs until the end)
+const JS_CFG = { // how far it starts, how close it gets, the scream's pitch, how big it shakes you
+  monitor: { d0: 1.5, d1: .34, f: 430 }, coach: { d0: 1.6, d1: .36, f: 350 }, officer: { d0: 1.6, d1: .36, f: 390 },
+  frowny: { d0: 1.4, d1: .3, f: 290 }, smiley: { d0: 1.4, d1: .3, f: 760, dy: .11 }, // her long curls pull the head's box down student: { d0: 1.4, d1: .3, f: 690 },
+  jack: { d0: 1.8, d1: .4, f: 600 }, teddy: { d0: .9, d1: .15, f: 520 }, dollie: { d0: 1.5, d1: .32, f: 900 },
+};
+function jsLog(s) { JS.log.push(s); if (JS.log.length > 200) JS.log.splice(0, 100); }
+function jsSoft() { return SET.jump === 'soft'; }
+function jsCan(tn) { // a scare out of nowhere: not too often, never on top of something else (tn: one the held breath earned, so a shorter wait)
+  return !JS.cur && JS.cool <= (tn ? 20 : 0) && STATE === 'play' && !INTRO.on && WORLD.cur === 'school' && !CDS.playing && !AW.caught && $('card').classList.contains('hidden') && !(CREDITS && CREDITS.el);
+}
+function jsPickType() { const P = awPhase().P, L = JS_TYPES.filter(k => P >= (AW_WAKE[k] ?? 9) && awAvailable(k)); return L.length ? L[Math.floor(Math.random() * L.length)] : null; }
+function jsTick(dt) { if (JS.cool > 0) JS.cool -= dt; }
+function jsFig(type, root) { // the model, borrowed (given back exactly as it was afterwards)
+  if (type === 'dollie') { const Q = LB.Dol; if (!Q || !Q.root) return null; return { root: Q.root, head: Q.F && Q.F.head, save: awSnap([Q.root]) }; }
+  if (type === 'student' && root && CAST.miss) { const S = CAST.miss.find(s => s.root === root); if (S) return { root: S.root, head: S.F && S.F.head, save: awSnap([S.root]) }; }
+  const f = awFig(type); if (!f) return null;
+  const head = type === 'monitor' ? FB.parts && FB.parts.head : type === 'jack' ? CAST.jack.head : f.F && f.F.head;
+  return { root: f.root, head, save: f.save };
+}
+const _jsB = new THREE.Box3(), _jsV = new THREE.Vector3(), _jsF = new THREE.Vector3(), _jsO = new THREE.Vector3(), _jsY = new THREE.Vector3(0, 1, 0);
+// opts: from {x,z} (whip round to face it), then (called once the screen is black: a catch shows its card), root (which student)
+function jsStart(type, opts = {}) {
+  if (JS.cur || STATE !== 'play') return false;
+  const f = jsFig(type, opts.root); if (!f) return false; const R = f.root, cfg = JS_CFG[type] || JS_CFG.student;
+  // where you end up looking: at whoever got you, or straight ahead
+  let yaw = PL.yaw; if (opts.from) { const dx = opts.from.x - camera.position.x, dz = opts.from.z - camera.position.z; if (Math.hypot(dx, dz) > .05) yaw = Math.atan2(-dx, -dz); }
+  // the pose: standing, facing you; Jack out of his box
+  if (type === 'jack') jackSet(CAST.jack, 1, 1, 1);
+  else if (type === 'monitor') { figPose(FB.parts, 0, 0); if (FB.parts.head) FB.parts.head.rotation.set(-.05, 0, .1); }
+  else if (type === 'coach') poseCoach('point', 0);
+  else if (type === 'officer') offPose('patrol', 0, 0);
+  else if (type === 'dollie') { if (LB.Dol.F) { figPose(LB.Dol.F, 0, 0); if (LB.Dol.F.head) LB.Dol.F.head.rotation.set(0, 0, .14); } } // straight at you, her head on one side
+  else if (type !== 'teddy') { const S = type === 'student' ? (CAST.miss || []).find(s => s.root === R) : CAST[type]; if (S && S.F) { figPose(S.F, 0, 0); if (S.F.head) S.F.head.rotation.set(0, 0, 0); } }
+  R.position.set(0, 0, 0); R.rotation.set(0, yaw, 0); R.visible = true;
+  if (type === 'jack') CAST.jack.body.visible = true;
+  R.updateMatrixWorld(true);
+  // the middle of the face, from the root
+  if (f.head) { _jsB.setFromObject(f.head); _jsB.getCenter(_jsV); const cy = _jsV.y; f.head.getWorldPosition(_jsV); _jsV.y = cy; } // across: the head itself (a bow or a mop of curls would pull a box sideways); up: the box's middle
+  else { _jsB.setFromObject(R); _jsB.getCenter(_jsV); _jsV.y = _jsB.min.y + (_jsB.max.y - _jsB.min.y) * .72; }
+  _jsV.y += cfg.dy || 0; const off = _jsV.clone().sub(R.position).applyAxisAngle(_jsY, -yaw); // in the model's own frame, so a twitch turns round the face, not the feet
+  // don't start inside a wall: back off until the line to it is clear
+  const cp = camera.position, fx = -Math.sin(yaw), fz = -Math.cos(yaw); let d0 = cfg.d0; R.visible = !opts.from;
+  while (d0 > cfg.d1 + .25 && !lbLOS(cp.x, cp.y, cp.z, cp.x + fx * d0, cp.y, cp.z + fz * d0)) d0 -= .15;
+  const soft = jsSoft();
+  JS.cur = { type, t: 0, f, R, off, yaw, yaw0: PL.yaw, pitch0: PL.pitch, d0, d1: cfg.d1 * (soft ? 1.3 : 1), then: opts.then || null, move: PL.move, fl: FL.on, uv: FL.uv, soft, whip: !!opts.from,
+    lunge: soft ? .34 : .2, hold: soft ? .45 : .6, black: .32, tag: opts.tag || '', bx: (Math.random() - .5) * .04 };
+  PL.move = 0; FL.on = true; FL.uv = false; FL.dk = 1; JS.n++; jsLog('start:' + type + (opts.tag ? ':' + opts.tag : ''));
+  if (AW.cur && AW.cur.root === R) awEnd();
+  jsScream(type, soft); musSting('flash'); cc('jscream');
+  document.body.classList.add('jsOn'); jsFx(); jsPlace(0); return true;
+}
+function jsFx() { // the overlay: a red bruise round the edges, a white flash, then black
+  if (!JS.el) { JS.el = $('jsfx'); } const e = JS.el; if (!e) return; e.style.opacity = 1;
+  for (const c of e.children) c.style.opacity = 0;
+}
+function jsEye() { const e = PL.y + (PL.crouch > .5 ? CFG.EYE_CROUCH : CFG.EYE); return Math.abs(e - PL.camY) < 1.2 ? PL.camY : e; }
+function jsPlace(k) { // k: 0 far … 1 in your face (along where you look, not where the shake throws the camera)
+  const C = JS.cur, e = k * k * k, d = lerp(C.d0, C.d1, e), cpt = Math.cos(PL.pitch);
+  _jsF.set(-Math.sin(PL.yaw) * cpt, Math.sin(PL.pitch), -Math.cos(PL.yaw) * cpt);
+  const tx = PL.x + _jsF.x * d, ty = jsEye() + _jsF.y * d - .02, tz = PL.z + _jsF.z * d;
+  _jsO.copy(C.off).applyQuaternion(C.R.quaternion); C.R.position.set(tx - _jsO.x, ty - _jsO.y, tz - _jsO.z);
+  (C.aim || (C.aim = new THREE.Vector3())).set(tx, ty, tz); // your light swings onto it
+}
+function jsUpdate(dt) {
+  const C = JS.cur; if (!C) return; C.t += dt; const T = C.t, soft = C.soft, calm = SET.calm === true;
+  const tw = C.whip ? .14 : 0, tl = tw + C.lunge, th = tl + C.hold, tb = th + C.black;
+  // the camera: whipped round to it, then shaken
+  const w = C.whip ? sstep(0, tw, T) : 1, dy = Math.atan2(Math.sin(C.yaw - C.yaw0), Math.cos(C.yaw - C.yaw0));
+  PL.yaw = C.yaw0 + dy * w; PL.pitch = lerp(C.pitch0, .04, w);
+  const shk = (T < tw ? 0 : T < tl ? sstep(tw, tl, T) * .7 : T < th ? 1 : 1 - sstep(th, tb, T)) * (soft ? .25 : 1) * (SET.bob === false ? .35 : 1);
+  const n = Math.floor(clock.t * 40), jx = (hash1(n) - .5) * .07 * shk, jy = (hash1(n + 7.3) - .5) * .07 * shk, jr = (hash1(n + 3.1) - .5) * .1 * shk;
+  camera.position.set(PL.x + (hash1(n + 1.7) - .5) * .02 * shk, jsEye() + (hash1(n + 5.9) - .5) * .02 * shk, PL.z);
+  camera.rotation.set(PL.pitch + jy, PL.yaw + jx, jr, 'YXZ'); camera.updateMatrixWorld();
+  // the face
+  if (T < tw) { C.R.visible = false; }
+  else if (T < th) { C.R.visible = true; const tw2 = soft ? .3 : 1; C.R.rotation.set((hash1(n + 9.1) - .5) * .1 * tw2, C.yaw + (hash1(n + 4.4) - .5) * .18 * tw2, (hash1(n + 2.2) - .5) * .12 * tw2); jsPlace(T < tl ? (T - tw) / C.lunge : 1); }
+  // your light: steady as it comes, then strobing on the face
+  TN.fl = Math.max(TN.fl, .85); // enough light to see it, even mid-blackout
+  FL.on = true; FL.dk = T > tl && T < th && !calm && !soft ? (hash1(Math.floor(T * 22)) > .35 ? 1 : .2) : 1;
+  // the overlay
+  const e = JS.el; if (e) { const [r, wh, k] = e.children;
+    r.style.opacity = (T < tw ? 0 : T < th ? (soft ? .45 : .85) * sstep(tw, tl, T) : 0).toFixed(3);
+    wh.style.opacity = (!calm && !soft && T > tl - .01 && T < tl + .06 ? .6 : 0).toFixed(3);
+    k.style.opacity = (T < th ? 0 : sstep(th, th + .08, T)).toFixed(3); }
+  if (T >= tb) jsEnd();
+}
+function jsEnd() {
+  const C = JS.cur; if (!C) return; JS.cur = null; document.body.classList.remove('jsOn');
+  awUnsnap(C.f.save); FL.on = C.fl; FL.uv = C.uv; FL.dk = 1; PL.move = C.move;
+  PL.yaw = C.yaw; PL.pitch = .04; JS.cool = RV.f(45, 75); jsLog('end:' + C.type);
+  if (C.then) { JS.passing = true; try { C.then(); } finally { JS.passing = false; } }
+  const e = JS.el; if (e) { if (C.then) { e.style.opacity = 0; } else jsFadeIn(); }
+}
+function jsFadeIn() { // back from black, quickly
+  const e = JS.el; if (!e) return; const k = e.children[2]; let a = 1; const step = () => { if (JS.cur) return; a -= .08; if (a <= 0) { e.style.opacity = 0; k.style.opacity = 0; return; } k.style.opacity = a.toFixed(3); e.children[0].style.opacity = 0; requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+function jsAbort() { if (!JS.cur) return; const C = JS.cur; JS.cur = null; document.body.classList.remove('jsOn'); awUnsnap(C.f.save); FL.on = C.fl; FL.uv = C.uv; FL.dk = 1; PL.move = C.move; if (JS.el) JS.el.style.opacity = 0; jsLog('abort'); }
+// a catch goes through here first: the scare, then the chapter's own card (called again, with the gate open)
+function jsGate(type, fn, args, from) {
+  if (JS.passing || JS.test === 'off' || JS.cur || STATE !== 'play') return false;
+  if (!jsStart(type, { from, tag: 'catch', then: () => fn.apply(null, args) })) return false;
+  return true;
+}
+// someone at the end of the hall that you walked right up to: the first time always, then now and then
+function jsLungeOK() { return jsCan() && (JS.lunges === 0 || RV.chance(.4)); }
+
+// the scream: the hit, a shriek through a torn throat, a rasp; each of them with something of their own
+function jsScream(type, soft) {
+  if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime, v = soft ? .55 : 1, cfg = JS_CFG[type] || JS_CFG.student, f0 = cfg.f, dur = soft ? .85 : 1;
+  tone(t, .8, 120, 30, 'sine', .85 * v, .15); nburst(t, .5, 170, .7, .75 * v, .3); nburst(t, .1, 2800, .8, .3 * v, .15);
+  const sh = ctx.createWaveShaper(), N = 1024, cu = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i / (N - 1) * 2 - 1; cu[i] = Math.tanh(x * 3.2); } sh.curve = cu;
+  const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = Math.min(1100, f0 * 1.4); f1.Q.value = 1.6;
+  const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 2500; f2.Q.value = 2.4;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .025); g.gain.setValueAtTime(1, t + dur * .55); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  const pre = ctx.createGain(); pre.gain.value = .5; pre.connect(sh); sh.connect(f1); sh.connect(f2); f1.connect(g); f2.connect(g);
+  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = RV.f(26, 38); lg.gain.value = f0 * .05; lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + .05);
+  for (const [m, ty] of [[1, 'sawtooth'], [1.013, 'sawtooth'], [.983, 'square'], [1.5, 'sawtooth']]) {
+    const o = ctx.createOscillator(); o.type = ty; o.frequency.setValueAtTime(f0 * m * .85, t); o.frequency.exponentialRampToValueAtTime(f0 * m * 1.25, t + .22); o.frequency.exponentialRampToValueAtTime(f0 * m * .78, t + dur);
+    lg.connect(o.frequency); o.connect(pre); o.start(t); o.stop(t + dur + .05);
+  }
+  out(g, .2 * v, .25);
+  { const s = ctx.createBufferSource(); s.buffer = AU.noise; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600; const ng = ctx.createGain(); ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(1, t + .03); ng.gain.exponentialRampToValueAtTime(.001, t + dur * .9); s.connect(hp); hp.connect(ng); out(ng, .16 * v, .2); s.start(t, RV.f(0, 3), dur); }
+  if (type === 'jack') { tone(t, .3, 150, 620, 'triangle', .2 * v, .3); nburst(t, .07, 2600, 3, .26 * v, .2); }
+  else if (type === 'dollie' || type === 'smiley') for (let i = 0; i < 5; i++) { tone(t + i * .07, .06, 1300 + i * 140, 260, 'square', .05 * v, .1); nburst(t + i * .07, .05, 3200, .5, .12 * v, .1); } // her signal tearing
+  else if (type === 'teddy') for (const fq of [1568, 1661, 1760, 1865]) tone(t, 1.2, fq, fq * .94, 'sine', .05 * v, .6); // every note of the music box at once
+  else if (type === 'monitor' || type === 'coach') { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 2900; const m = ctx.createOscillator(), mg = ctx.createGain(); m.frequency.value = 42; mg.gain.value = 260; m.connect(mg); mg.connect(o.frequency); const wg = ctx.createGain(); wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(1, t + .02); wg.gain.exponentialRampToValueAtTime(.001, t + .7); o.connect(wg); out(wg, .045 * v, .3); o.start(t); m.start(t); o.stop(t + .75); m.stop(t + .75); } // the whistle, right in your ear
+  else if (type === 'officer') nburst(t, .6, 1800, .4, .2 * v, .1); // her radio, all static
+  else if (type === 'frowny') tone(t, dur, 95, 55, 'sawtooth', .22 * v, .2);
+}
+
+// ---------------------------------------------------------------- breathing at the back of your neck: turn round, and it's there
+function jsBreath(t, pan) { // in, then out, close and dry
+  const ctx = AU.ctx;
+  for (const [o, d, f, v] of [[0, .55, 900, .07], [.62, .6, 640, .055]]) {
+    const s = ctx.createBufferSource(); s.buffer = AU.noise; s.loop = true; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.setValueAtTime(f * .8, t + o); bp.frequency.linearRampToValueAtTime(f * 1.15, t + o + d);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t + o); g.gain.linearRampToValueAtTime(1, t + o + d * .65); g.gain.linearRampToValueAtTime(0, t + o + d);
+    s.connect(hp); hp.connect(bp); bp.connect(g); out(g, v, .05, pan); s.start(t + o, RV.f(0, 3), d + .1);
+  }
+}
+function tnBehindStep(E, dt) {
+  if (E.got) return; const d = Math.atan2(Math.sin(PL.yaw - E.yaw0), Math.cos(PL.yaw - E.yaw0));
+  if (Math.abs(d) > 1.9 && E.t > .3) { // you turned round
+    E.got = true; tnLog('behind:turn');
+    if (jsCan(true)) { const ty = jsPickType(); if (ty && jsStart(ty, { tag: 'behind' })) { tnLog('behind:' + ty); return; } }
+    sfxGlitch(); return; // nobody. This time
+  }
+  E.bT -= dt; if (E.bT <= 0 && E.t < 6.5 && AU.ctx) { E.bT = RV.f(1.3, 1.7); const x = PL.x + Math.sin(E.yaw0) * .35, z = PL.z + Math.cos(E.yaw0) * .35; jsBreath(AU.ctx.currentTime, sndAt(x, PL.y + 1.6, z)); }
 }
 
 // ============================================================ REALISM: tired legs, the building's own noises, the echo of each room,
@@ -11409,7 +11612,7 @@ function openMap() {
 }
 function closeMap() { show('mapView', false); if (UI.mapFrom === 'pause') { STATE = 'pause'; show('pause', true); } else { STATE = 'pause'; resume(); } }
 function syncSettings() {
-  for (const [id, v] of [['sQ', SET.q], ['sI', SET.invert ? '1' : '0'], ['sL', SET.lang], ['sF', SET.fps ? '1' : '0'], ['sH', SET.hints === false ? '0' : '1'], ['s3D', SET.s3d === false ? '0' : '1'], ['sBob', SET.bob === false ? '0' : '1'], ['sCalm', SET.calm ? '1' : '0'], ['sSub', SET.sub || 'n'], ['sCC', SET.cc ? '1' : '0'], ['sBat', SET.batt ? '1' : '0']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  for (const [id, v] of [['sQ', SET.q], ['sI', SET.invert ? '1' : '0'], ['sL', SET.lang], ['sF', SET.fps ? '1' : '0'], ['sH', SET.hints === false ? '0' : '1'], ['s3D', SET.s3d === false ? '0' : '1'], ['sBob', SET.bob === false ? '0' : '1'], ['sCalm', SET.calm ? '1' : '0'], ['sJump', SET.jump === 'soft' ? 'soft' : 'full'], ['sSub', SET.sub || 'n'], ['sCC', SET.cc ? '1' : '0'], ['sBat', SET.batt ? '1' : '0']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('sB').value = SET.bright; $('sS').value = $('sS2').value = SET.sens; $('sV').value = SET.fov;
   $('sSv').textContent = $('sS2v').textContent = (+SET.sens).toFixed(2).replace(/0$/, '') + '×'; $('sVv').textContent = SET.fov + '°'; $('sBv').textContent = Math.round(SET.bright * 100) + '%';
   for (const k of ['vol', 'voi', 'amb', 'mus']) { const id = 's' + k[0].toUpperCase() + k.slice(1); $(id).value = SET[k] ?? 1; $(id + 'v').textContent = Math.round((SET[k] ?? 1) * 100) + '%'; }
@@ -11437,6 +11640,7 @@ function bindUI() {
   seg('s3D', v => { SET.s3d = v === '1'; });
   seg('sBob', v => { SET.bob = v === '1'; });
   seg('sCalm', v => { SET.calm = v === '1'; });
+  seg('sJump', v => { SET.jump = v; });
   seg('sSub', v => { SET.sub = v; });
   seg('sCC', v => { SET.cc = v === '1'; if (!SET.cc) CC.reset(); });
   seg('sBat', v => { SET.batt = v === '1'; if (SET.batt && BAT.lvl <= 0) BAT.lvl = 1; });
@@ -11613,6 +11817,8 @@ function drawMap() {
 // so Continue always puts you back at a calm moment: the chapters you finished stay finished, the discs you watched
 // stay watched, the rules you learned stay in your case notes. Your spot is kept while you're in a hall or lobby.
 const SVK = 'lastbell.save.v1';
+Object.assign(STR.en, { jump: 'Jumpscares', jFull: 'Full', jSoft: 'Softer' });
+Object.assign(STR.es, { jump: 'Sustos', jFull: 'Completos', jSoft: 'Más suaves' });
 Object.assign(STR.en, { mus: 'Music', vol: 'Volume', voi: 'Voices', amb: 'Ambience', s3d: '3D sound (headphones)', bob: 'Head movement', calm: 'Reduce flashing (lightning, flickering)', subs: 'Subtitles', subN: 'Normal', subL: 'Large', subXL: 'Larger', cc: 'Sound captions', batt: 'Flashlight battery (hard)', hide: 'Hide', getOut: 'Get out', takeBat: 'Take the batteries', batLow: 'The flashlight is dying.', batNew: 'New batteries.' });
 Object.assign(STR.es, { mus: 'Música', vol: 'Volumen', voi: 'Voces', amb: 'Ambiente', s3d: 'Sonido 3D (audífonos)', bob: 'Movimiento de cabeza', calm: 'Reducir destellos (relámpagos, parpadeos)', subs: 'Subtítulos', subN: 'Normal', subL: 'Grandes', subXL: 'Más grandes', cc: 'Subtítulos de sonidos', batt: 'Batería de linterna (difícil)', hide: 'Esconderse', getOut: 'Salir', takeBat: 'Tomar las pilas', batLow: 'La linterna se está muriendo.', batNew: 'Pilas nuevas.' });
 Object.assign(STR.en, { cont: 'Continue', newGame: 'New game', svNote: 'Starting a new game replaces your saved progress.', saved: 'Progress saved',
@@ -11778,7 +11984,9 @@ function frame(now) {
   clock.t += dt; const t = clock.t;
   pollPad(dt); updateMusic(dt);
   const crc = !!(CREDITS.el && CREDITS.cam); // the credits drive the camera while they roll
+  if (JS.cur && STATE !== 'play' && STATE !== 'pause') jsAbort();
   if (crc) {}
+  else if (STATE === 'play' && JS.cur) { jsUpdate(dt); updateHUD(dt); } // a jumpscare: everything else holds still
   else if (STATE === 'play') { updateIntro(dt); updatePlayer(dt); introCam(); updateDoors(dt); updateHUD(dt); updateFirstBell(dt); updateSecondBell(dt); updateThirdBell(dt); updateFourthBell(dt); updateCDs(dt); updateDetention(dt); updateAssembly(dt); updateLastBell(dt); updateLeft(dt); updateAwake(dt); updateLockdown(dt); updateGuide(dt); updateDread(dt); updateTension(dt); updateMore(dt); updateReal(dt); updateLook(dt); updateSave(dt); autoQuality(dt); }
   else if (STATE === 'title') { updateAttract(dt); renderer.toneMappingExposure = 1.45 * SET.bright; if (DET.building && !DET.ready && (clock.frames & 1)) { clock.frames++; return; } }
   else if (STATE === 'map') { if ((clock.frames & 7) === 0) drawMap(); }
@@ -11789,7 +11997,7 @@ function frame(now) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   if (STATE === 'play' && !crc) renderer.toneMappingExposure = 1.0 * SET.bright * (.4 + .6 * TN.lm) * EYE.k; // the lights sag as the tension builds; your eyes adjust to what's left
   drdPreRender(); renderWorld(t);
-  if ((STATE === 'play' || STATE === 'pause') && !crc) { vmUpdate(dt); vmRender(); }
+  if ((STATE === 'play' || STATE === 'pause') && !crc && !JS.cur) { vmUpdate(dt); vmRender(); }
   drdPostRender();
   clock.frames++; clock.fpsT += dt;
   if (clock.fpsT > .5) { if (SET.fps) $('fps').textContent = Math.round(clock.frames / clock.fpsT) + ' fps · ' + renderer.info.render.calls + ' draws'; clock.frames = 0; clock.fpsT = 0; }
@@ -11843,7 +12051,7 @@ window.__dbg = {
   TN, tnEvent: k => tnEvent(k), tnReset, updateTension, tnQuiet,
   SV, svLoad: () => svLoad(), svSave: () => svSave(svMilestone(), true), svMilestone: () => svMilestone(), svApply: S => svApply(S), svClear: () => svClear(), svContinue: () => svContinue(), AQ, autoQuality: dt => autoQuality(dt), PAD, pollPad: dt => pollPad(dt),
   GD: GUIDE, gdReset: () => gdReset(), guideGoal: () => guideGoal(), guideRules: () => GD_RULES.filter(r => r.ok()), setObj: k => setObj(k), applyLang: () => applyLang(), SET, MAPV, mapPx: (x, z, L) => gdMapPx(x, z, L), pinXZ: () => { const G = guideGoal(); return G ? gdPinXZ(G) : null; }, pause: () => pause(), resume: () => resume(), openSettings: f => openSettings(f), closeSettings: () => closeSettings(), openMap: () => openMap(),
-  AU, get flash() { return flash; }, CAST, zoneAt, actObj: () => nearestAct(), frames: () => renderer.info.render.frame, MUS, musUpdate: dt => updateMusic(dt), musSting: k => musSting(k), musLoad: f => musLoad(f), musSeqNow: () => musSequence(), musFiles: MUS_FILES, musLoop: MUS_LOOP, musTrim: MUS_TRIM, CREDITS, creditsClose, creditsOpen: (f, o) => creditsOpen(f, o), crRecord: (e, r) => crRecord(e, r), RUN, svSaveM: (m, f) => svSave(m, f), musCredits: on => musCredits(on), applyLang, LOOK, MAT, TEX, REAL, STAM, BN, bnFire: k => bnFire(k), roomIR: c => roomIR(c), verbClass: z => verbClass(z), EYE, eyeStep: (dt, L) => eyeStep(dt, L), eyeLight: () => eyeLight(), FIGS, figPose: (F, dt, sp) => figPose(F, dt, sp), BODY, CARS, RAINW, GLINT, HZ, renderer: () => renderer, winPoint: w => P2(w.run, (w.u0 + w.u1) / 2, w.inSd * (WT + .8)), setState: s => { STATE = s; }, say: (l, d) => say(l, d), syncSettings: () => syncSettings(), camPos: () => camera.position, awNearHall: (L, x, z, r) => awNearHall(L, x, z, r), lbPan: (x, z) => lbPan(x, z), sndAt: (x, y, z) => sndAt(x, y, z), HIDE, hideSpots: () => hideSpots(), hideAllowed: k => hideAllowed(k), hideEnter: s => hideEnter(s), hideExit: () => hideExit(), BAT, CC, cc: (k, x, y, z) => cc(k, x, y, z), tnClosed: d => tnClosed(d), zoneBoxes: () => zoneBoxes(),
+  JS, jsStart: (k, o) => jsStart(k, o), jsCan: t => jsCan(t), AU, get flash() { return flash; }, CAST, zoneAt, actObj: () => nearestAct(), frames: () => renderer.info.render.frame, MUS, musUpdate: dt => updateMusic(dt), musSting: k => musSting(k), musLoad: f => musLoad(f), musSeqNow: () => musSequence(), musFiles: MUS_FILES, musLoop: MUS_LOOP, musTrim: MUS_TRIM, CREDITS, creditsClose, creditsOpen: (f, o) => creditsOpen(f, o), crRecord: (e, r) => crRecord(e, r), RUN, svSaveM: (m, f) => svSave(m, f), musCredits: on => musCredits(on), applyLang, LOOK, MAT, TEX, REAL, STAM, BN, bnFire: k => bnFire(k), roomIR: c => roomIR(c), verbClass: z => verbClass(z), EYE, eyeStep: (dt, L) => eyeStep(dt, L), eyeLight: () => eyeLight(), FIGS, figPose: (F, dt, sp) => figPose(F, dt, sp), BODY, CARS, RAINW, GLINT, HZ, renderer: () => renderer, winPoint: w => P2(w.run, (w.u0 + w.u1) / 2, w.inSd * (WT + .8)), setState: s => { STATE = s; }, say: (l, d) => say(l, d), syncSettings: () => syncSettings(), camPos: () => camera.position, awNearHall: (L, x, z, r) => awNearHall(L, x, z, r), lbPan: (x, z) => lbPan(x, z), sndAt: (x, y, z) => sndAt(x, y, z), HIDE, hideSpots: () => hideSpots(), hideAllowed: k => hideAllowed(k), hideEnter: s => hideEnter(s), hideExit: () => hideExit(), BAT, CC, cc: (k, x, y, z) => cc(k, x, y, z), tnClosed: d => tnClosed(d), zoneBoxes: () => zoneBoxes(),
   DRD: DREAD, drdReset: () => drdReset(), drdAmb: k => drdAmb(k), drdFollow: o => drdFollow(o), drdStorm: on => drdStorm(on), drdStrike: o => drdStrike(o), drdBoards: () => drdBoards(), drdThreat: () => ({ k: DREAD.th.k, d: DREAD.th.d }), drdPreRender: () => drdPreRender(), drdPostRender: () => drdPostRender(),
   DR, drReset: s => drReset(s), drStart: () => drStart(), drSeen: () => drSeen(), drSpots: zid => { drCorner(zid); return drSpots(zid); },
   TF, tfReset: s => tfReset(s), TB, tbReset: s => tbReset(s), tbPuff: (x, y, z, r) => tbPuff(new THREE.Vector3(x, y, z), r, null),
