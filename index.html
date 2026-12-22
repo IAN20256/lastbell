@@ -85,6 +85,7 @@ input[type=range]{width:150px;accent-color:var(--acc)}
 #talk .who{font-size:clamp(10px,1.3vh,17px);letter-spacing:.3em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
 #talk .txt{font-size:clamp(16px,2.15vh,30px);line-height:1.4}
 #talk .off{visibility:hidden}
+#talk[data-sk]{pointer-events:auto}#talk[data-sk]::after{content:attr(data-sk);position:absolute;right:12px;top:8px;font-size:11px;letter-spacing:.08em;opacity:.55}
 @media (pointer:coarse){#talk{width:min(560px,calc(100vw - 480px));min-width:250px;bottom:calc(var(--sb) + 10px);padding:8px 12px 9px}#talk .txt{font-size:14px}}
 #card{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;font-family:'Special Elite','Courier New',monospace;opacity:0;transition:opacity 1s;text-align:center}
 #card .k{font-size:13px;letter-spacing:.5em;text-transform:uppercase;color:var(--dim)}
@@ -6257,7 +6258,7 @@ function buildHouse() {
   LT(10.2, FL + 1.15, 9.55, { base: 1.6, range: 6, glow: 1, hs: .4, hk: .08 });
   LT(6.55, FL + 1.95, -.25, { base: 1.1, range: 6, col: [1, .78, .5], glow: 1, hs: .7, hk: .16 });
   LT(12.45, 2.45, .6, { base: 1.3, range: 8, col: [1, .8, .55], glow: 1, hs: .6, hk: .14 });
-  LT(8, 5.3, -15.75, { base: 4.5, range: 16, col: [1, .74, .42], glow: 1, hs: 1.3, hk: .2 });
+  HOUSE.street = LT(8, 5.3, -15.75, { base: 4.5, range: 16, col: [1, .74, .42], glow: 1, hs: 1.3, hk: .2 });
   // where the prologue puts you: on the couch, facing the TV (west)
   dressHouse();
   HOUSE.seat = { cam: [hX(3.68), FL + 1.1, hZ(2.7)], stand: [hX(2.82), hZ(2.7)], yaw: Math.PI / 2 };
@@ -7002,6 +7003,7 @@ function updateFlashlight(dt, t) {
   FL.dir.lerp(_fw, 1 - Math.exp(-dt * 13)).normalize();
   _rt.set(Math.cos(camera.rotation.y), 0, -Math.sin(camera.rotation.y));
   FL.pos.copy(camera.position).addScaledVector(_rt, .17).add(_v3.set(0, -.14, 0)).addScaledVector(_fw, .1);
+  if (SB.step === 'jump' && SB.kid && SB.kid.root.visible) { SB.kid.head.getWorldPosition(_v3); _v3.y += .1; FL.pos.copy(camera.position); FL.pos.y -= .1; FL.dir.copy(_v3).sub(FL.pos).normalize(); } // the kid from the camera: likewise
   if (JS.cur && JS.cur.aim && JS.cur.R.visible) { FL.pos.copy(camera.position).add(_v3.set(.04, -.09, 0)); FL.dir.copy(JS.cur.aim).sub(FL.pos).normalize(); } // a jumpscare: the beam right on its face
   flash.position.copy(FL.pos); flashTarget.position.copy(FL.pos).addScaledVector(FL.dir, 8);
   // occasional battery stutter
@@ -7040,6 +7042,7 @@ const WORLD = { cur: 'school', k: 0 };
 const isHouseName = s => typeof s === 'string' && (s.startsWith('h_') || s.startsWith('leaf_h_'));
 const HOUSE_X = -150; // everything west of this belongs to the house
 function setWorld(w) {
+  if (w !== WORLD.cur) { AQ.t = AQ.n = 0; AQ.warm = Math.max(AQ.warm, 3); } SGT.v++; // the school is far heavier than the house: judge the speed again from here
   WORLD.cur = w; const H = w === 'house';
   for (const m of STATIC) m.visible = isHouseName(m.userData.key) === H;
   for (const m of INST) m.visible = isHouseName(m.userData.name) === H;
@@ -7771,6 +7774,7 @@ function reflPass() {
   u.uHz.value.x = hz; u.tRefl.value = RFL.rt.texture; u.uReflM.value.copy(RFL.tm); u.uRefl.value.set(1, py, ENV.reflGain, ENV.reflDbg || 0);
 }
 function renderWorld(t = clock.t) {
+  sgtUpdate();
   if (!ENV.ready) { renderer.render(scene, camera); return; }
   envUpdate(t); reflPass(); cctvPass(); if (cctvDebug()) return;
   if (!QUALITY[SET.q].haze) { if (HZ.rt) { HZ.rt.depthTexture.dispose(); HZ.rt.dispose(); HZ.rt = null; } FX.uLin.value = 0; renderer.render(scene, camera); return; }
@@ -8101,13 +8105,13 @@ function headOps(H) {
   ops.push(U(P.ell([0, -2.0, 3.3], [L(5.35, 5.1), 5.4, 6.0]), 1.4));
   ops.push(U(P.ell([0, L(-5.8, -5.6), 3.8], [L(4.7, 4.15), L(3.6, 3.3), 5.25]), 1.3));
   ops.push(U(P.ell([0, -4.7, 6.85], [L(2.9, 2.7), 2.0, 2.95]), 1.0));
-  both(s => ops.push(U(P.ell([s * L(4.15, 4.1), -2.6, 4.75], [L(2.0, 2.05), 2.8, L(2.9, 3.0)]), 1.7)));
-  both(s => ops.push(U(P.ell([s * L(4.75, 4.6), L(-.2, 0) + sm * .3, L(5.9, 6.0)], [1.6, 1.15, 2.0], [0, s * .4, 0]), 1.5)));
+  both(s => ops.push(U(P.ell([s * L(4.1, 4.0), -2.6, 4.6], [L(2.0, 2.0), 3.1, L(3.0, 3.0)]), 2.3)));
+  both(s => ops.push(U(P.ell([s * L(4.75, 4.6), L(-.2, 0) + sm * .3, L(5.9, 6.0)], [1.45, 1.15, 2.0], [0, s * .4, 0]), 2.1)));
   // jaw line + chin
   const jw = L(1, .84), jy = L(1, .94);
   both(s => {
-    ops.push(U(P.rc([s * 5.3, -1.5, .6], [s * 4.95 * jw, -6.7 * jy, 1.25], .75, L(.85, .75)), 1.2));
-    ops.push(U(P.rc([s * 4.95 * jw, -6.7 * jy, 1.25], [s * L(1.7, 1.35), -9.3 * jy, 6.9], L(.85, .75), L(.95, .75)), 1.2));
+    ops.push(U(P.rc([s * 5.3, -1.5, .6], [s * 4.95 * jw, -6.7 * jy, 1.25], .75, L(.8, .7)), 2.1));
+    ops.push(U(P.rc([s * 4.95 * jw, -6.7 * jy, 1.25], [s * L(1.7, 1.35), -9.3 * jy, 6.9], L(.8, .7), L(.95, .75)), 1.9));
   });
   ops.push(U(P.ell([0, -8.5 * jy, L(7.1, 7.0)], [L(2.4, 1.85), L(1.75, 1.5), L(2.0, 1.8)]), 1.0));
   // neck
@@ -8125,17 +8129,17 @@ function headOps(H) {
   // nose
   const nz = L(1, .87), tz = L(10.7, 10.3), ty = L(-2.4, -2.25);
   ops.push(U(P.ell([0, -.9, 8.45], [1.25 * nz, 2.4, 1.35]), .8));
-  ops.push(U(P.rcS([0, 2.3, 8.75], [0, ty + .5, tz + .05], .5 * nz, .6 * nz, 1.25, 1, 1), .5));
-  ops.push(U(P.ell([0, ty, tz], [.92 * nz, .8 * nz, .8 * nz]), .45));
-  ops.push(U(P.ell([0, ty - .42, tz - .75], [1.35 * nz, .5 * nz, .9 * nz]), .5));
-  both(s => ops.push(U(P.ell([s * 1.15 * nz, ty - .45, 9.5], [.52 * nz, .5 * nz, .82 * nz], [0, s * .35, 0]), .55)));
+  ops.push(U(P.rcS([0, 2.3, 8.75], [0, ty + .5, tz - .02], .46 * nz, .52 * nz, 1.2, 1, 1), .6));
+  ops.push(U(P.ell([0, ty + .04, tz - .02], [.8 * nz, .74 * nz, .78 * nz]), .5));
+  ops.push(U(P.ell([0, ty - .42, tz - .75], [1.08 * nz, .44 * nz, .86 * nz]), .5));
+  both(s => ops.push(U(P.ell([s * 1.1 * nz, ty - .32, 9.45], [.5 * nz, .58 * nz, .74 * nz], [0, s * .35, 0]), .42)));
   ops.push(U(P.cap([0, ty - .45, tz - .4], [0, ty - .95, 9.22], .24 * nz), .35));
   // mouth
-  const lp = L(1, 1.16), my = -5.25 + sm * .05, lz = -.12 * f;
+  const mw = L(1, .86), lp = L(1, 1.12), my = -5.25 + sm * .05, lz = -.12 * f;
   ops.push(U(P.ell([0, my + .38, 9.4 + lz], [.82, .33 * lp, .48 * lp]), .38));
-  both(s => ops.push(U(P.ell([s * 1.2, my + .3 + sm * .16, 9.2 - sm * .05], [1.25 + sm * .12, .25 * lp, .44 * lp], [0, s * .42, s * .28 * sm]), .38)));
+  both(s => ops.push(U(P.ell([s * 1.2 * mw, my + .3 + sm * .1, 9.2 - sm * .05], [(1.25 + sm * .12) * mw, .25 * lp, .44 * lp], [0, s * .42, s * .28 * sm]), .38)));
   ops.push(U(P.ell([0, my - .4, 9.12 + lz], [1.25 + sm * .15, .4 * lp, .55 * lp]), .42));
-  both(s => ops.push(U(P.ell([s * 1.15, my - .33 + sm * .2, 8.95], [1.0 + sm * .12, .27 * lp, .42 * lp], [0, s * .45, s * .3 * sm]), .42)));
+  both(s => ops.push(U(P.ell([s * 1.15 * mw, my - .33 + sm * .13, 8.95], [(1.0 + sm * .12) * mw, .27 * lp, .42 * lp], [0, s * .45, s * .3 * sm]), .42)));
   ops.push(S(P.ell([0, -6.7, 9.25], [1.5, .3, .42]), .5));
   if (sm) both(s => ops.push(U(P.ell([s * 3.2, -1.7, 7.1], [1.7, 1.25, 1.35]), 1.5)));
   // ears
@@ -8145,9 +8149,9 @@ function headOps(H) {
   return ops;
 }
 function lipField(H) {
-  const f = H.fem ? 1 : 0, lp = 1 + .16 * f, sm = H.smile, my = -5.25 + sm * .05, lz = -.12 * f;
+  const f = H.fem ? 1 : 0, lp = 1 + .12 * f, mw = 1 - .14 * f, sm = H.smile, my = -5.25 + sm * .05, lz = -.12 * f;
   const parts = [P.ell([0, my + .38, 9.4 + lz], [.82, .33 * lp, .48 * lp]), P.ell([0, my - .4, 9.12 + lz], [1.25 + sm * .15, .4 * lp, .55 * lp])];
-  for (const s of [-1, 1]) parts.push(P.ell([s * 1.2, my + .3 + sm * .16, 9.2 - sm * .05], [1.25 + sm * .12, .25 * lp, .44 * lp], [0, s * .42, s * .28 * sm]), P.ell([s * 1.15, my - .33 + sm * .2, 8.95], [1.0 + sm * .12, .27 * lp, .42 * lp], [0, s * .45, s * .3 * sm]));
+  for (const s of [-1, 1]) parts.push(P.ell([s * 1.2 * mw, my + .3 + sm * .1, 9.2 - sm * .05], [(1.25 + sm * .12) * mw, .25 * lp, .44 * lp], [0, s * .42, s * .28 * sm]), P.ell([s * 1.15 * mw, my - .33 + sm * .13, 8.95], [(1.0 + sm * .12) * mw, .27 * lp, .42 * lp], [0, s * .45, s * .3 * sm]));
   return (x, y, z) => { let d = 9; for (const q of parts) d = Math.min(d, q.f(x, y, z)); return d; };
 }
 const g2 = (x, y, z, cx0, cy0, cz0, sx, sy, sz) => Math.exp(-(((x - cx0) / sx) ** 2 + ((y - cy0) / sy) ** 2 + ((z - cz0) / sz) ** 2));
@@ -8169,9 +8173,10 @@ function skinAttr(H, f) {
     mx(H.fem ? red : dark, ey * .22);
     mx(dark, g2(ax, y, z, E.x - .3, E.y - 1.25, E.z + 1, 1.3, .55, 1) * .2);
     // lips
-    const dl = lipF(x, y, z), lm = 1 - sstep(.0, .16, dl);
-    mx(lipC, lm * .85);
+    const my0 = -5.25 + H.smile * .4; const dl = lipF(x, y, z), lm = 1 - sstep(.05, H.fem ? .2 : .26, dl);
+    mx(lipC, lm * (H.fem ? .72 : .7));
     { const my = -5.25 + H.smile * .05 + H.smile * .4 * (ax / 2.5) ** 2, cw = 2.3 + H.smile * .2; mx(hx('#6a3a33'), (1 - sstep(.04, .2, Math.abs(y - my))) * sstep(cw, cw - .7, ax) * sstep(8.4, 9.1, z) * (1 - sstep(.05, .3, dl)) * .5); }
+    mx(dark, g2(ax, y, z, 2.6, -3.7, 8.4, .4, 1.1, 1) * .26 + g2(x, y, z, 0, -6.35, 9.2, 1.5, .34, .7) * .26 + g2(ax, y, z, 2.62, my0, 8.7, .3, .26, .7) * .4); // beside the nose, under the lip, the corners of the mouth
     // stubble / brows
     if (!H.fem) {
       const beard = sstep(-1.2, -2.6, y + ax * .12) * sstep(-12.2, -10, y) * sstep(-.5, 1.5, z) * (1 - lm) * (1 - g2(x, y, z, 0, -2.6, 10.6, 1.2, 1.2, 1.2));
@@ -8309,7 +8314,7 @@ function buildFace(H, f, mats) {
       const upper = i < up, t = upper ? .06 + .9 * (i + rng.f(-.4, .4)) / up : .2 + .76 * (i - up + rng.f(-.4, .4)) / lo, sc = clamp(t, 0, 1);
       const u = E.uM + (E.uL - E.uM) * sc, [vu, vl] = lidCurves(E, sc), v = upper ? vu - .03 : vl + .03;
       const R = E.re + E.tl * .7, root = eyePt(E, side, u, v, R);
-      const len = (upper ? (H.fem ? .78 : .52) : (H.fem ? .34 : .26)) * (.55 + .45 * Math.sin(Math.PI * Math.pow(sc, .75))) * rng.f(.8, 1.1);
+      const len = (upper ? (H.fem ? .56 : .34) : (H.fem ? .22 : .16)) * (.55 + .45 * Math.sin(Math.PI * Math.pow(sc, .75))) * rng.f(.8, 1.1);
       const rad = [Math.sin(u) * Math.cos(v) * side, Math.sin(v), Math.cos(u) * Math.cos(v)];
       const tup = [-Math.sin(u) * Math.sin(v) * side, Math.cos(v), -Math.cos(u) * Math.sin(v)], lat = [Math.cos(u) * side, 0, -Math.sin(u)];
       const sg = upper ? 1 : -1, fl = (sc - .45) * .5 + rng.f(-.12, .12), cu = rng.f(.8, 1.2), pts = [];
@@ -8622,7 +8627,7 @@ const DETS = [
     hair: '#2a1c13', hairTab: [[0, 27], [30, 26], [50, 20], [64, 12], [76, -9], [83, -13], [88, 2], [96, 6], [110, 0], [122, -18], [150, -27], [180, -31]],
     coat: '#2c3038', coat2: '#1d2026', pants: '#3a3d43', shoe: '#3b2418', belt: '#2a1a12', buttons: '#2b2420', badge: '#c9a24a', clip: '#c4c8cc', clipSide: -1 },
   { id: 'june', name: 'June K. Millard', age: 25, h: 1.75, kg: 60.12, dob: [12, 12, 2001], sex: 'f',
-    head: { fem: true, smile: 1, lidUp: .39, lidLo: .27, skin: '#ebc2ad', skinRed: '#da8a7e', lip: '#c2666e', skinDark: '#a27669', blush: .28, iris: '#4e6a35', iris2: '#b38b3f', brow: [[1.15, 2.95], [3.55, 3.55], [4.85, 3.12], .62, .4, .16] },
+    head: { fem: true, smile: 1, lidUp: .39, lidLo: .27, skin: '#dfb49e', skinRed: '#da8a7e', lip: '#c2666e', skinDark: '#a27669', blush: .28, iris: '#4e6a35', iris2: '#b38b3f', brow: [[1.15, 2.95], [3.55, 3.55], [4.85, 3.12], .62, .4, .16] },
     hair: '#5a321f', hairTab: [[0, 31], [30, 29], [50, 22], [64, 13], [76, -4], [83, -6], [88, 0], [96, 4], [110, 0], [122, -16], [150, -26], [180, -30]],
     coat: '#6e2430', coat2: '#4d1820', tights: '#141416', boot: '#18171a', buttons: '#c9a24a', badge: '#c8ccd0', clip: '#d4a94a', clipSide: 1 },
 ];
@@ -8636,14 +8641,14 @@ function hairHenry(D, rng) {
   const flow = (p, n) => { const [, el] = hairAng(...p), k = sstep(8, 36, el); return v3.norm(v3.add(v3.mul(tangentTo([.45, .05, 1], n), k), v3.mul(tangentTo([0, -1, -.3], n), 1 - k))); };
   const locks = [], hc = p => [HC[0], HC[1] - 2, HC[2]];
   const add = (L, w0, w1, th, ao) => locks.push(Object.assign(L, { w: L.pts.map((_, i, a) => lerp(w0, w1, Math.pow(i / (a.length - 1), 1.4))), th, col: (v => [v, v * rng.f(.97, 1.03), v * rng.f(.95, 1.02)])(rng.f(.8, 1.15)), ao, u0: rng.f(0, .5), uw: .5 }));
-  for (const R of hairRoots(cap, tab, rng, 420, (az, el) => el > 12)) {
+  for (const R of hairRoots(cap, tab, rng, 640, (az, el) => el > 12)) {
     const top = sstep(12, 45, R.el), len = rng.f(3.8, 6.8) * (.7 + .3 * top), lv = rng.r();
     const L = growLock({ root: R.p, cap, coll, flow, len, step: .35, lift: t => (.1 + .9 * top) * (.35 + .65 * lv) * Math.sin(Math.PI * Math.min(1, t * 1.1)), curl: rng.f(.4, 1.1), rng, wave: .28, waveLen: 3.8, layer: .05 + .3 * lv });
-    add(L, rng.f(.5, .8), .15, .14, .55 + .45 * lv);
+    add(L, rng.f(.28, .5), .1, .12, .55 + .45 * lv);
   }
-  for (const R of hairRoots(cap, tab, rng, 380, (az, el) => el <= 20)) {
+  for (const R of hairRoots(cap, tab, rng, 480, (az, el) => el <= 20)) {
     const L = growLock({ root: R.p, cap, coll, flow, len: rng.f(1.6, 2.8), step: .3, lift: () => .05, curl: rng.f(.3, .9), rng, layer: .05 });
-    add(L, rng.f(.45, .6), .15, .08, .75);
+    add(L, rng.f(.26, .42), .1, .07, .75);
   }
   return { cap, scalp, tab, locks, hc, flow, clip: { az: -68, el: 34 } };
 }
@@ -8720,7 +8725,7 @@ function hairJune(D, rng) {
     sheets.push(sheetFrames(S));
   }
   const flow = (p, n) => flowFor(p[0] > partX ? 1 : -1, false, 0)(p, n);
-  return { cap, scalp, tab, locks, sheets, hc, flow, clip: { az: 80, el: 22 }, body, spec: [.07, .05], sheetSpec: [.06, .045], capK: .32 };
+  return { cap, scalp, tab, locks, sheets, hc, flow, clip: { az: 80, el: 22 }, body, spec: [.04, .035], sheetSpec: [.026, .026], capK: .32 };
 }
 
 
@@ -9042,33 +9047,20 @@ function* personGen(D, aa) {
     head.add(clip); if (sheets) head.add(sheets); head.add(locks); }
   // ----- coat
   const keys = COAT_KEYS[D.id], coatM = clothMat(D.coat, M.twill), lining = new THREE.MeshStandardMaterial({ color: D.coat2, roughness: .55, side: THREE.DoubleSide });
-  const rows = torsoRings(keys, 112, .011, { seams: fem ? [Math.PI / 2, -Math.PI / 2, Math.PI, .62, -.62, 2.45, -2.45] : [Math.PI / 2, -Math.PI / 2, Math.PI, .78, -.78, 2.35, -2.35], hSeams: fem ? [1.06, .565] : [1.135, .615], wrinkle: .012, mod: (th, y) => 1 + (fem ? .022 : .026) * sstep(fem ? .98 : 1.05, .58, y) * (Math.sin(th * 7 + 1.3) + .5 * Math.sin(th * 13 + .4)) });
-  const coat = new THREE.Mesh(shellGeo(rows, .006, false), [coatM, lining]); grp.add(coat); yield;
-  // collar (stand collar, open at the front)
-  { const cz = keys[keys.length - 1].cz, K0 = keys[keys.length - 1], yb = fem ? [1.468, 1.482] : [1.583, 1.6], yt = fem ? [1.53, 1.548] : [1.662, 1.682], nC = 40, gap = .035, crow = [];
-    for (let r = 0; r <= 3; r++) { const row = []; for (let j = 0; j < nC; j++) { const th = gap + (TAU - 2 * gap) * j / (nC - 1), bk = (1 - Math.cos(th)) / 2, y0 = lerp(yb[0], yb[1], bk), y1 = lerp(yt[0], yt[1], bk), t = r / 3, y = lerp(y0, y1, t), s = lerp(1, fem ? .93 : .92, t) + .03 * sstep(.6, 1, t); row.push([Math.sin(th) * K0.a * s, y, cz + Math.cos(th) * (Math.cos(th) > 0 ? K0.f : K0.b) * s * 1.04]); } crow.push(row); }
-    grp.add(new THREE.Mesh(shellGeo(crow, .005, false), [coatM, lining])); }
-  // sleeves
-  const slM = coatM.clone(); slM.side = THREE.DoubleSide;
-  for (const sd of [-1, 1]) grp.add(new THREE.Mesh(sleeveGeo(R, sd, fem ? [.056, .05, .043] : [.061, .055, .049]), slM));
-  yield;
+  yield* tailorCoat(D, R, keys, grp, coatM, lining); // h42: the coat, its sleeves, cuffs and collar
   // placket, buttons, badge
   const btnM = D.buttons === '#c9a24a' || fem ? DM.metal(D.buttons) : new THREE.MeshStandardMaterial({ color: D.buttons, roughness: .25 }), bg = buttonGeo(fem ? .012 : .0135);
-  if (!fem) {
-    const prow = []; for (let y = 1.135; y <= 1.588; y += .01) { const s0 = surfAt(keys, 0.0001, y); prow.push([[-.014, y, s0.p[2] + .0035], [.014, y, s0.p[2] + .0035]]); }
-    grp.add(new THREE.Mesh(gridGeo(prow.map(r => r), { wrap: false }), coatM));
-  }
   for (const y of fem ? [1.405, 1.33, 1.255] : [1.445, 1.335, 1.225]) { const s0 = surfAt(keys, .0001, y), b = new THREE.Mesh(bg, btnM); placeOn(b, s0.p, s0.n, 0, fem ? .002 : .0055); grp.add(b); }
   { const s0 = surfAt(keys, fem ? .085 : .088, fem ? 1.335 : 1.42), b = new THREE.Mesh(badgeGeo(fem ? 'shield' : 'pent'), DM.metal(D.badge)); placeOn(b, s0.p, s0.n, 0, .002); b.rotateZ(fem ? 0 : -.08); grp.add(b); }
   // pockets with flaps (June)
   if (fem) for (const sd of [-1, 1]) {
-    const pr = []; for (let i = 0; i <= 4; i++) { const y = .87 + .055 * i / 4, K = ringAt(keys, y), row = []; for (let j = 0; j <= 8; j++) { const th = sd * (.42 + .42 * j / 8), p = ringPt(K, th, y); const n = v3.norm([p[0] / K.a / K.a, 0, (p[2] - K.cz) / K.f / K.f]); row.push(v3.add(p, v3.mul(n, .004 + .003 * (i / 4)))); } pr.push(sd > 0 ? row : row.reverse()); }
-    grp.add(new THREE.Mesh(shellGeo(pr, .004, false), [coatM, lining]));
+    const pr = []; for (let i = 0; i <= 4; i++) { const y = .87 + .055 * i / 4, K = ringAt(keys, y), row = []; for (let j = 0; j <= 8; j++) { const th = sd * (.42 + .42 * j / 8), p = ringPt(K, th, y), kf = tlrSkirt(D, th, y); p[0] *= kf; p[2] = (K.cz || 0) + (p[2] - (K.cz || 0)) * kf; const n = v3.norm([p[0] / K.a / K.a, 0, (p[2] - K.cz) / K.f / K.f]); row.push(v3.add(p, v3.mul(n, .002 + .003 * (i / 4)))); } pr.push(sd > 0 ? row : row.reverse()); }
+    grp.add(new THREE.Mesh(TLR.aux(shellGeo(pr, .004, false)), [TLR.top, lining]));
   }
   // ----- legs
   if (!fem) {
     const pantM = clothMat(D.pants, M.fine, { sheen: .4, side: THREE.DoubleSide });
-    for (const sd of [-1, 1]) grp.add(new THREE.Mesh(legGeo(R, sd, [.093, .084, .074, .071, .073], .08, .028), pantM));
+    for (const sd of [-1, 1]) grp.add(new THREE.Mesh(legGeo(R, sd, [.079, .08, .074, .071, .073], .08, .028), pantM));
     const pk = [{ y: .84, a: .135, f: .087, b: .1, e: 2.2 }, { y: .95, a: .156, f: .096, b: .112, e: 2.3 }, { y: 1.05, a: .154, f: .096, b: .1, e: 2.4 }, { y: 1.125, a: .149, f: .094, b: .095, e: 2.4 }];
     grp.add(new THREE.Mesh(gridGeo(torsoRings(pk, 48, .012), { wrap: false }), pantM));
     // belt + buckle
@@ -9131,7 +9123,7 @@ function buildLineup() {
   for (const sx of [-1, 1]) { const sw = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), new THREE.MeshStandardMaterial({ color: 0x5f6468, roughness: .9 })); sw.rotation.y = -sx * Math.PI / 2; sw.position.set(sx * 2.4, 2, 1.88); sc.add(sw); }
   const base = new THREE.Mesh(new THREE.BoxGeometry(4.8, .1, .02), new THREE.MeshStandardMaterial({ color: 0x1d1f21, roughness: .6 })); base.position.set(0, .05, -.61); sc.add(base);
   // lights: hard key from above the mirror, cool fill, overhead tube, rim
-  const key = new THREE.SpotLight(0xfff7ef, 52, 0, .55, .65, 1.4); key.position.set(2.7, 3.3, 3.0); key.target.position.set(0, 1.0, -.2);
+  const key = new THREE.SpotLight(0xfff7ef, 37, 0, .55, .65, 1.4); key.position.set(2.7, 3.3, 3.0); key.target.position.set(0, 1.0, -.2);
   key.castShadow = true; key.shadow.bias = -.00025; key.shadow.normalBias = .012; key.shadow.camera.near = 1.5; key.shadow.camera.far = 9; sc.add(key, key.target);
   const fill = new THREE.DirectionalLight(0xc6d6ff, .38); fill.position.set(-2.5, 1.6, 3); sc.add(fill);
   const top = new THREE.DirectionalLight(0xf4f7ff, .35); top.position.set(.2, 4, .6); sc.add(top);
@@ -9432,9 +9424,12 @@ function say(lines, done) { SAY.q = lines.filter(l => !l.only || l.only === det_
 function sayNext() {
   SAY.cur = SAY.q.shift() || null; SAY.t = 0; SAY.shown = -1;
   if (!SAY.cur) { $('talk').classList.add('hidden'); const d = SAY.done; SAY.done = null; if (d) d(); return; }
+  if (SAY.cur.fx) SAY.cur.fx();
   SAY.log.push({ who: SAY.cur.who, text: lineText(SAY.cur) });
-  $('talk').classList.remove('hidden');
+  $('talk').classList.remove('hidden'); if (sayCan()) $('talk').dataset.sk = IS_TOUCH ? it_('skT') : 'E ▸'; else delete $('talk').dataset.sk;
 }
+const sayCan = () => INTRO.on && INTRO.step !== 'drive' && INTRO.step !== 'left' && !!SAY.cur; // at home you can move the talk along
+function saySkip() { const n = lineText(SAY.cur).length; if (SAY.t < n / 34) { SAY.t = n / 34; SAY.shown = n - 1; } else sayNext(); } // first the whole line, then the next one
 function sayStop() { SAY.q = []; SAY.cur = null; SAY.done = null; $('talk').classList.add('hidden'); }
 const BLIP = { oldradio: [500, 'square', .022], tv: [300, 'triangle', .05], rosa: [540, 'sine', .07], radio: [620, 'square', .025], you: [400, 'sine', .07] };
 function updateSay(dt) {
@@ -9464,7 +9459,7 @@ function renderObj() {
 // ---------------------------------------------------------------- the TV and the phone (canvas screens), items, glints
 const TVS = { c: null, t: null, last: -1 }, PHS = { c: null, t: null, state: '' };
 function drawTV(t) {
-  const c = TVS.c, g = c.getContext('2d'), w = c.width, h = c.height;
+  const c = TVS.c, g = c.getContext('2d'), w = c.width, h = c.height; if (BG.auto && bgTV(g, w, h, t)) { TVS.t.needsUpdate = true; return; }
   const sky = g.createLinearGradient(0, 0, 0, h * .7); sky.addColorStop(0, '#05080f'); sky.addColorStop(1, '#172033'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
   const blink = (t * 1.6) % 2 < 1; // police lights wash the front of the school
   g.fillStyle = blink ? 'rgba(200,30,30,.22)' : 'rgba(30,60,220,.22)'; g.fillRect(0, h * .3, w, h * .5);
@@ -9480,7 +9475,7 @@ function drawTV(t) {
   const tk = it_('ticker'), tw = g.measureText(tk).width, off = (t * 60) % tw; for (let x = -off; x < w; x += tw) g.fillText(tk, x + 70, 272);
   g.fillStyle = '#0a1d4d'; g.fillRect(0, 256, 64, 32); hText(g, '11:52', 32, 272, 13, '#fff', 'center', 'Arial, sans-serif', 'bold');
   for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, y, w, 1); }
-  TVS.t.needsUpdate = true;
+  bgGlitch(g, w, h); TVS.t.needsUpdate = true;
 }
 function drawPhone(state) {
   const c = PHS.c, g = c.getContext('2d'), w = c.width, h = c.height; PHS.state = state; PHS.lang = SET.lang;
@@ -9530,11 +9525,11 @@ function buildHouseDynamic() {
   // what you can use
   const act = (o, r, on, label, use, dy = 0) => ACTS.push({ x: o.x, y: o.y + dy, z: o.z, r, on, label, use });
   act(ph.position, 2.2, () => INTRO.on && INTRO.step === 'ring', () => it_('aPhone'), answerPhone);
-  act(tv.position, 3.4, () => INTRO.on && INTRO.step !== 'news' && INTRO.step !== 'drive', () => it_(INTRO.tv ? 'aTvOff' : 'aTvOn'), () => { setTV(!INTRO.tv); sfxClick(); });
+  act(tv.position, 3.4, () => INTRO.on && INTRO.step !== 'news' && INTRO.step !== 'quiet' && INTRO.step !== 'drive', () => it_(INTRO.tv ? 'aTvOff' : 'aTvOn'), () => { setTV(!INTRO.tv); sfxClick(); });
   for (const [k, o, lab] of [['badge', badge, 'aBadge'], ['light', fl, 'aLight'], ['keys', keys, 'aKeys']]) act(o.position, 2.0, () => INTRO.on && INTRO.callDone && !INTRO.has[k], () => it_(lab), () => takeItem(k));
   act({ x: hX(13.0), y: 1.0, z: hZ(-1.1) }, 2.4, () => INTRO.on && INTRO.callDone && INTRO.step !== 'drive', () => it_('aCar'), useCar);
 }
-function setTV(on) { INTRO.tv = on; HOUSE.tvLight.base = on ? .6 : .0001; HOUSE.tvScreen.material.color.set(on ? 0xc9d3e6 : 0x000000); }
+function setTV(on) { INTRO.tv = on; BG.tv = ''; HOUSE.tvScreen.material.map = TVS.t; HOUSE.tvLight.base = on ? .6 : .0001; HOUSE.tvScreen.material.color.set(on ? 0xc9d3e6 : 0x000000); }
 
 // ---------------------------------------------------------------- sounds
 function sfxRing() {
@@ -9562,7 +9557,7 @@ function introStart() {
   housePersonal(id); HOUSE.badgeM.color.set(D.badge);
   Object.assign(INTRO, { on: true, step: 'news', t: 0, sit: 1, sitTo: 1, callDone: false, ringT: 0, fade: 1, has: { badge: false, light: false, keys: false } });
   for (const k of ['badge', 'light', 'keys']) INTRO.items[k].visible = true;
-  HOUSE.phone.visible = true; drawPhone('idle'); setTV(true);
+  bgReset(); HOUSE.phone.visible = true; drawPhone('idle'); setTV(true);
   const S = HOUSE.seat; PL.x = S.stand[0]; PL.z = S.stand[1]; PL.y = HOUSE.fl; PL.yaw = S.yaw; PL.pitch = -.04; PL.vx = PL.vz = PL.vy = 0; PL.camY = PL.y + CFG.EYE; PL.move = 0;
   FL.on = false; $('bLight').classList.remove('on'); VM.hide = true; VM.lift = 0;
   const fd = HOUSE.frontDoor; fd.d.locked = true; fd.d.msg = () => it_('notNow'); fd.ang = fd.target = 0; setLeafMatrix(fd);
@@ -9571,7 +9566,7 @@ function introStart() {
 }
 function answerPhone() {
   INTRO.step = 'call'; INTRO.t = 0; drawPhone('call'); HOUSE.phone.visible = false; setObj(null); sfxClick();
-  say(CALL, () => {
+  say(BG.auto ? CALL.concat(BG_ROLL) : CALL, () => {
     INTRO.callDone = true; INTRO.step = 'prep'; INTRO.t = 0; setObj('prep');
     const fd = HOUSE.frontDoor; fd.d.locked = false; fd.d.msg = null;
   });
@@ -9593,11 +9588,11 @@ function introSkip() {
   INTRO.step = 'drive'; INTRO.t = 1.25; INTRO.arrived = false; PL.move = 0; INTRO.sit = INTRO.sitTo = 0; setObj(null); $('fade').style.opacity = 1;
 }
 function introArrive() { // the switch happens behind the black card
-  spawn(); setWorld('school'); INTRO.sit = INTRO.sitTo = 0; FL.on = true; $('bLight').classList.add('on'); VM.hide = false; VM.lift = 1;
+  BG.lean = 0; bgFov(0); bgLamp(1); bgStudent(false); HOUSE.lamp.base = 2.4; HOUSE.lights[2].base = 3; spawn(); setWorld('school'); INTRO.sit = INTRO.sitTo = 0; FL.on = true; $('bLight').classList.add('on'); VM.hide = false; VM.lift = 1;
   const fd = HOUSE.frontDoor; fd.ang = fd.target = 0; setLeafMatrix(fd);
 }
 function updateIntro(dt) {
-  updateSay(dt);
+  updateSay(dt); bgUpdate(dt);
   if (INTRO.objT > 0) { INTRO.objT -= dt; if (INTRO.objT <= 0) { INTRO.obj = null; renderObj(); } }
   if (!INTRO.on) return;
   INTRO.t += dt;
@@ -9613,7 +9608,7 @@ function updateIntro(dt) {
   for (const [k, s] of Object.entries(INTRO.glints)) { const want = k === 'phone' ? INTRO.step === 'ring' : INTRO.callDone && !INTRO.has[k]; s.visible = want; if (want) s.material.opacity = .35 + .35 * pulse; }
   switch (INTRO.step) {
     case 'news': if (INTRO.newsT > 0) { INTRO.newsT -= dt; if (INTRO.newsT <= 0) say(NEWS, () => { INTRO.step = 'quiet'; INTRO.t = 0; }); } break;
-    case 'quiet': if (INTRO.t > 2.5) { INTRO.step = 'ring'; INTRO.t = 0; INTRO.ringT = 0; drawPhone('ring'); setObj('phone'); } break;
+    case 'quiet': if (INTRO.t > (BG.auto ? 6.4 : 2.5)) { INTRO.step = 'ring'; INTRO.t = 0; INTRO.ringT = 0; drawPhone('ring'); setObj('phone'); } break;
     case 'ring': {
       INTRO.ringT -= dt; if (INTRO.ringT <= 0) { INTRO.ringT = 2.6; sfxRing(); }
       if (PHS.lang !== SET.lang) drawPhone('ring');
@@ -9637,7 +9632,7 @@ const _seat = new THREE.Vector3();
 function introCam() {
   if (!INTRO.on || INTRO.sit <= 0) return;
   const S = HOUSE.seat, k = sstep(0, 1, INTRO.sit); _seat.set(S.cam[0], S.cam[1], S.cam[2]);
-  camera.position.lerp(_seat, k);
+  camera.position.lerp(_seat, k); if (BG.lean > 0) camera.position.lerp(_seat.set(HOUSE.tvPos.x + 1.75, HOUSE.tvPos.y + .1, HOUSE.tvPos.z), sstep(0, 1, BG.lean) * .85);
 }
 
 
@@ -9891,7 +9886,7 @@ function sbObjText(k) { return k === 'getout' || k === 'gym' ? sb_(k) : tbObjTex
 // ---------------------------------------------------------------- simple people for the cameras (officers, the student, your back)
 const FIGS = []; // every figure, so the realism pass can let them breathe and shift their weight
 function humanFig(o) {
-  const mat = o.mat, P = () => new PB(), mk = (pb, parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); if (pb) g.add(new THREE.Mesh(pb.isBufferGeometry ? pb : pb.build(), mat)); parent.add(g); return g; };
+  const mat = figCloth(o.mat), P = () => new PB(), mk = (pb, parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); if (pb) g.add(new THREE.Mesh(pb.isBufferGeometry ? pb : pb.build(), mat)); parent.add(g); return g; };
   if (o.fem === undefined) o.fem = o.hair === 'bun' || o.hair === 'bob' || o.hair === 'long'; o.seed = o.seed || (o.top % 97) / 7 + (o.s || 1) * 13;
   const root = new THREE.Group(), body = mk(null, root), sk = o.skin, sculpt = !!(o.noHead || o.face), shins = [], oB = o.face === 'dead' ? Object.assign({}, o, { skin: fcTint(o.skin, o.grey).multiplyScalar(.5).getHex() }) : o; // hands and neck as grey as the face
   const legs = [-1, 1].map(s => { const [th, sh] = hbLeg(s, o);
@@ -9901,6 +9896,8 @@ function humanFig(o) {
   if (o.collar || o.belt) tp.parts.push(hbLoft([[0, .574, -.016, .094, .066, o.collar || o.top, .8], [0, .596, -.018, .066, .06, o.collar || o.top, 1], [0, .625, -.026, .054, .055, o.collar || o.top, 1.08], [0, .624, -.026, .049, .05, o.collar || o.top, .5]], 18, { caps: false })); // a collar standing round the neck
   if (o.belt) { tp.parts.push(hbLoft([[0, .076, 0, o.fem ? .149 : .156, .109, o.belt, .8, 2.3], [0, .08, 0, o.fem ? .152 : .159, .112, o.belt, 1, 2.3], [0, .118, 0, o.fem ? .15 : .158, .111, o.belt, 1, 2.3], [0, .122, 0, o.fem ? .147 : .155, .108, o.belt, .8, 2.3]], 26, { caps: false }));
     tp.box(.07, .09, .05, -.125, .08, .085, o.belt).box(.055, .1, .045, .135, .08, .078, o.belt).box(.045, .15, .06, .166, .01, -.03, o.belt).box(.038, .026, .01, 0, .098, .112, 0x8a7a4a);
+    if (!o.bare) { const lt = new THREE.Color(o.top).multiplyScalar(1.45).getHex(); tp.box(.034, .19, .007, 0, .455, sz(0, .455) + .004, 0x08090c, -.03).box(.026, .024, .012, 0, .558, sz(0, .555) + .006, 0x08090c); // a clip-on tie
+      for (const x of [-1, 1]) tp.box(.062, .03, .006, x * .036, .572, sz(.03, .566) + .008, lt, -.55, x * .35, x * -.62).box(.1, .008, .042, x * .128, .553, -.012, lt, 0, 0, x * -.3).sph(.006, x * .092, .568, -.01, 0xb8a060, 6, 4); } // collar points, shoulder straps
     for (const y of [.18, .25, .32, .39, .46, .52]) tp.sph(.0048, .004, y, sz(0, y) + .001, 0x0a0c12, 6, 4); for (const x of [-.082, .082]) tp.box(.062, .058, .008, x, .4, sz(x, .4) + .002, new THREE.Color(o.top).multiplyScalar(.8).getHex(), 0, x > 0 ? .5 : -.5); for (const x of [-.13, .13]) tp.box(.055, .01, .05, x, .537, -.01, new THREE.Color(o.top).multiplyScalar(.7).getHex(), 0, 0, x > 0 ? -.42 : .42); } // buttons, pockets, shoulder straps
   if (o.badge) tp.box(.042, .052, .01, .075, .458, sz(.075, .458) + .005, o.badge, 0, .45).box(.06, .016, .008, -.075, .444, sz(.075, .444) + .005, 0xb8b8b8, 0, -.45);
   if (o.radio) tp.box(.045, .075, .026, .118, .53, .062, 0x0c0c0d, -.3).cyl(.003, .003, .1, 5, .13, .6, .05, 0x0c0c0d);
@@ -9916,7 +9913,7 @@ function humanFig(o) {
     if (o.cap) hp.sph(.108, 0, .165, -.006, o.cap, 14, 8).box(.17, .014, .11, 0, .16, .1, o.cap); }
   const head = mk(hp, neck, 0, sculpt ? .052 : .08, 0); if (!sculpt) head.children[0].scale.set(.92, 1.08, .96); // sculpt: its own is put on after (h33, h35)
   let eyes = null;
-  if (o.glow) { const g = mergeGeometries([new THREE.SphereGeometry(.009, 8, 6).translate(-.034, .126, .094), new THREE.SphereGeometry(.009, 8, 6).translate(.034, .126, .094)]); eyes = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff })); eyes.scale.set(.92, 1.08, .96); eyes.visible = false; head.add(eyes); }
+  if (o.glow) { const ex = FC.EX / .92, g = mergeGeometries([new THREE.SphereGeometry(.0082, 10, 8).translate(-ex, 0, 0), new THREE.SphereGeometry(.0082, 10, 8).translate(ex, 0, 0)]); eyes = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff })); eyes.position.set(0, FC.CY + FC.EY, .0915); eyes.scale.set(.92, 1.08, .96); eyes.visible = false; head.add(eyes); }
   root.scale.setScalar(o.s || 1);
   const F = { root, body, legs, shins: o.sit ? null : shins, arms, torso, neck, head, eyes, ph: 0, rot: 0, seed: Math.random() * 100, walkK: 0, swayZ: 0, poseT: -9, twT: 0, twNext: 3 + Math.random() * 8, twA: [0, 0] };
   if (o.face) { hbHead(F, o); if (o.cap) head.add(hbCap(o.cap)); }
@@ -9942,7 +9939,7 @@ function beamMat() {
   });
 }
 function addFlashlight(F, bm) {
-  const t = F.torso, g = new THREE.Group(); g.position.set(-.2, .23, .56); g.rotation.x = .22; t.add(g);
+  const t = F.torso, g = new THREE.Group(); g.position.set(-.2, .275, .57); g.rotation.x = .22; t.add(g);
   g.add(new THREE.Mesh(new THREE.CylinderGeometry(.022, .026, .2, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: .5 })));
   g.add(new THREE.Mesh(new THREE.SphereGeometry(.024, 8, 6).translate(0, 0, .1), new THREE.MeshBasicMaterial({ color: 0xfff6e8 })));
   const cone = new THREE.ConeGeometry(.75, 3.6, 18, 1, true); cone.rotateX(-Math.PI / 2); cone.translate(0, 0, 1.9);
@@ -10041,7 +10038,7 @@ function cctvPass() {
   drawOsd(M);
   CCTV.on = cctvWanted(M);
   if (!CCTV.on) return;
-  CCTV.n++; if (SET.q === 'low' && (CCTV.n & 1)) return;
+  sgtUpdate(); CCTV.n++; if (SET.q === 'low' && (CCTV.n & 1)) return;
   const u = ENV.u, au = renderer.shadowMap.autoUpdate, ul = FX.uLin.value, hz = u.uHz.value.x, rf = u.uRefl.value.x, dv = FX.dust ? FX.dust.visible : false, hv = FX.halos ? FX.halos.visible : false;
   renderer.shadowMap.autoUpdate = false; FX.uLin.value = 1; u.uHz.value.x = 0; u.uRefl.value.x = 0; if (FX.dust) FX.dust.visible = false; if (FX.halos) FX.halos.visible = false;
   const hi = hemi.intensity; hemi.intensity = Math.max(hi, 1.9) * CCTV.ir; // the cameras see in infrared: flat, even fill
@@ -10107,13 +10104,13 @@ function trackAt(keys, t) {
 }
 function buildOfficers() {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), bm = beamMat();
-  const A = humanFig({ mat, s: 1.03, skin: 0x9a7a62, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'short', hc: 0x1a1410 });
-  const B = humanFig({ mat, s: .95, skin: 0x6d4a35, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'bun', hc: 0x0f0b08 });
+  const A = humanFig({ mat, s: 1.03, skin: 0x9a7a62, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'short', hc: 0x1a1410, face: 'him', seed: 61 });
+  const B = humanFig({ mat, s: .95, skin: 0x6d4a35, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'bun', hc: 0x0f0b08, face: 'her', seed: 62 });
   for (const F of [A, B]) { addFlashlight(F, bm); camOnly(F.root); F.root.visible = false; scene.add(F.root); }
   SB.off = [A, B];
 }
 function buildKid() {
-  const K = humanFig({ mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide }), s: .8, skin: 0x8a8580, top: 0xdedcd4, bot: 0x22263a, socks: 0xd0d0cc, shoe: 0x9a9c9e, pack: 0x3a1c1c, hair: 'bob', hc: 0x0c0a09, eye: 0x050403, glow: 1 });
+  const K = humanFig({ mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide }), s: .8, face: 'dead', grey: .9, seed: 63, hairOp: { len: .8, veil: 4, mul: .35 }, skin: 0x8a8580, top: 0xa9a69c, bot: 0x22263a, socks: 0xd0d0cc, shoe: 0x9a9c9e, pack: 0x3a1c1c, hair: 'long', hc: 0x0c0a09, eye: 0x050403, glow: 1 });
   K.head.rotation.x = .45; camOnly(K.root); K.root.visible = false; scene.add(K.root); SB.kid = K;
 }
 function sbDoor(x, z, axis) { return doors.find(d => d.L === 0 && d.x === x && d.z === z && d.axis === axis); }
@@ -10181,7 +10178,7 @@ function sbLive() {
 }
 function sbKid() {
   const K = SB.kid; // always between you and the door, facing the monitor (where your back would be), even if you have turned round
-  K.root.position.set(PL.x, PL.y, Math.min(PL.z + .72, 29.6)); K.root.rotation.y = Math.PI; K.head.rotation.set(.45, 0, .05); K.eyes.visible = false;
+  K.root.position.set(PL.x, PL.y, Math.min(PL.z + .72, 29.6)); K.root.rotation.y = Math.PI; K.head.rotation.set(.45, 0, .05); K.eyes.visible = false; fcSet(K, .05);
   figPose(K, 0, 0); K.root.visible = true; SB.kidOn = true; SB.kt = 0; SB.glitch = .3; sfxGlitch(); sfxSqueakAt(.28);
 }
 function updateLive(dt) {
@@ -10194,7 +10191,7 @@ function updateLive(dt) {
   if (SB.turnT >= 0) {
     SB.turnT += dt; const k = sstep(0, 1.1, SB.turnT), c = CCTV.cams[4].position;
     const want = Math.atan2(c.x - K.root.position.x, c.z - K.root.position.z) - K.root.rotation.y, rel = Math.atan2(Math.sin(want), Math.cos(want));
-    K.head.rotation.y = rel * k; K.head.rotation.x = .45 - .62 * k; K.eyes.visible = k > .6; K.eyes.scale.set(1.6, 1.75, 1.5); // eyeshine reads on the feed
+    K.head.rotation.y = rel * k; K.head.rotation.x = .45 - .62 * k; K.eyes.visible = k > .6; K.eyes.scale.set(.96, 1.7, 1.5); fcSet(K, .05 + .6 * sstep(.7, 1.9, SB.turnT)); // eyeshine reads on the feed
     if (SB.turnT > 1.9) sbOrder();
   }
 }
@@ -10217,7 +10214,7 @@ function sbOut(jumped) {
 function sbJump() {
   SB.step = 'jump'; SB.t = 0; PL.move = 0; const K = SB.kid; camera.getWorldDirection(_sbF);
   const f = [_sbF.x, _sbF.z], n = Math.hypot(f[0], f[1]) || 1, x = camera.position.x + f[0] / n * .36, z = camera.position.z + f[1] / n * .36;
-  K.root.position.set(x, PL.camY - 1.37, z); K.root.rotation.y = Math.atan2(PL.x - x, PL.z - z); K.head.rotation.set(-.05, 0, .12); K.eyes.visible = true; K.eyes.scale.set(.92, 1.08, .96); figPose(K, 0, 0);
+  K.root.position.set(x, PL.camY - 1.37, z); K.root.rotation.y = Math.atan2(PL.x - x, PL.z - z); K.head.rotation.set(-.05, 0, .12); K.eyes.visible = true; K.eyes.scale.set(.96, .42, .5); fcSet(K, 1); figPose(K, 0, 0);
   camOnly(K.root, true); K.root.visible = true; sfxScream();
 }
 function updateEscape(dt) {
@@ -10281,8 +10278,8 @@ function buildSecondBell() {
 // ============================================================ CHAPTER 4 · THIRD BELL
 // The gym: fingerprint powder on the bleachers → the first officer, only half here → the third bell → P.E. with the Coach.
 const TBS = {
-  en: { dust: 'Dust for prints (hold)', officer: 'Find the first officer', survive: 'Survive until the bell', tower: 'Go up to the bell tower', out: 'OUT' },
-  es: { dust: 'Buscar huellas con polvo (mantén)', officer: 'Encuentra al primer oficial', survive: 'Aguanta hasta la campana', tower: 'Sube a la torre del campanario', out: 'FUERA' },
+  en: { dust: 'Dust for prints (hold)', officer: 'Find the first officer', officer2: 'Find the first officer: throw powder on the seats next to his flashlight', survive: 'Survive until the bell', tower: 'Go up to the bell tower', out: 'OUT' },
+  es: { dust: 'Echar polvo para huellas (mantén)', officer: 'Encuentra al primer oficial', officer2: 'Encuentra al primer oficial: echa polvo en los asientos junto a su linterna', survive: 'Aguanta hasta la campana', tower: 'Sube a la torre del campanario', out: 'FUERA' },
 };
 const tb_ = k => (TBS[SET.lang] || TBS.en)[k] ?? TBS.en[k];
 Object.assign(IS.en, { officer: 'Officer', officerX: 'Officer', coach: 'Coach' }); Object.assign(IS.es, { officer: 'Oficial', officerX: 'Oficial', coach: 'Entrenador' });
@@ -10290,6 +10287,8 @@ Object.defineProperty(BLIP, 'officer', { get: () => [340 * RV.f(.96, 1.04), 'tri
 BLIP.officerX = [170, 'sine', .09]; BLIP.coach = [230, 'sawtooth', .045];
 const TBL = {
   enter: [{ who: 'you', en: ['That’s a police flashlight. Up in the stands.', 'Police-issue flashlight. Top of the stands. Still on.'], es: ['Esa es una linterna de la policía. Allá arriba, en las gradas.', 'Linterna de policía. Hasta arriba de las gradas. Y sigue prendida.'] }],
+  powder: [{ who: 'you', en: ['Somebody was sitting up there. Let’s put powder on those seats and see who.', 'The seats are covered in prints. Powder first. Then we’ll see who was here.'], es: ['Alguien estaba sentado allá arriba. Voy a echar polvo en los asientos, a ver quién.', 'Los asientos están llenos de huellas. Primero el polvo. Luego vemos quién estuvo aquí.'] }],
+  hands: [{ who: 'you', en: ['Kids’ hands. They only show where the powder lands. He could be right next to his flashlight and I wouldn’t see him.', 'Children. You can’t see them until the powder touches them. If he’s up there by his flashlight, I can’t see him either.'], es: ['Manos de niños. Solo se ven donde cae el polvo. Él podría estar junto a su linterna y yo ni cuenta me daría.', 'Son niños. No se ven hasta que les cae el polvo. Si él está allá arriba junto a su linterna, tampoco lo veo.'] }],
   whisper: [{ who: 'officer', en: '…Detective? Up here.', es: '…¿Detective? Aquí arriba.' }],
   talk: [
     { who: 'officer', en: 'You can see me? Nobody else could.', es: '¿Me puede ver? Nadie más podía.' },
@@ -10308,7 +10307,7 @@ const TBL = {
     { who: 'you', en: ['The first officer’s gone. His partner went up the bell tower.', 'We lost the first officer, Rosa. His partner’s in the bell tower. I’m going up.'], es: ['El primer oficial ya no está. Su compañera subió a la torre del campanario.', 'Perdimos al primer oficial, Rosa. Su compañera está en la torre del campanario. Voy a subir.'] },
     { who: 'radio', en: 'The tower door is on the lobby roof, third floor. Be careful.', es: 'La puerta de la torre está en la azotea del vestíbulo, tercer piso. Tenga cuidado.' }],
 };
-const TB = { xL: { value: new THREE.Vector4(0, -99, 0, 1) }, xK: { value: 0 }, step: 'wait', t: 0, aim: null, act: null, dustHold: false, puffT: 0, puffs: 0, revealed: 0, fade: [], offRev: 0, offCnt: 0, offTot: 1, nearT: 0, whT: 0, whispered: false, saidEnter: false,
+const TB = { xL: { value: new THREE.Vector4(0, -99, 0, 1) }, xK: { value: 0 }, step: 'wait', t: 0, aim: null, act: null, dustHold: false, puffT: 0, puffs: 0, revealed: 0, fade: [], offRev: 0, offCnt: 0, offTot: 1, nearT: 0, whT: 0, whispered: false, saidEnter: false, saidPow: false, saidHands: false,
   gone: false, lights: 0, outs: 0, phase: 0, dt: 0, left: 0, stillT: 0, v: 0, lx: 0, lz: 0, wh: null, cs: 'off', cutU: { value: 99 }, gymL: [], westDoors: [], lockerDoors: [] };
 const _tbW = new THREE.Color(0xd8d2c4), _tbG = new THREE.Color(0x5a4a38);
 const ROWS = [...Array(6)].map((_, i) => [84, 0, 25.5 - .9 * (i + 1), 112, .45 * (i + 1), 25.5 - .9 * i]); // the bleacher rows (c_arch stepRun)
@@ -10318,7 +10317,7 @@ const DRILLS = [[['W', 4.5], ['Q', 3.2], ['W', 5.5], ['Q', 3.0], ['W', 3.5], ['Q
   [['W', 6.5], ['Q', 2.6], ['W', 2.8], ['Q', 3.6], ['W', 2.8], ['Q', 3.6], ['W', 7.5], ['Q', 4.6], ['W', 3.0], ['Q', 2.5], ['W', 7.0]]];
 let DRILL = DRILLS[0]; const TB_DOOR = [83.5, 112.5], tbDoor = () => (VR.run.co ? 1 : 0); // and which locker-room door he comes out of
 const DRILL_T = DRILL.reduce((a, p) => a + p[1], 0), CHECK4 = [82.4, 0, 33], DUSTABLE = new Set(['enter', 'talk', 'bellWait', 'over', 'done']);
-function tbObjText(k) { return k === 'officer' || k === 'survive' || k === 'tower' ? tb_(k) : tfObjText(k); }
+function tbObjText(k) { return k === 'officer' && TB.saidPow ? tb_('officer2') : k === 'officer' || k === 'survive' || k === 'tower' ? tb_(k) : tfObjText(k); }
 
 // ---------------------------------------------------------------- textures: a small handprint, a soft disc
 function handTex() {
@@ -10413,7 +10412,7 @@ function buildOfficerPowder() {
       .replace('void main() {', 'void main() {\n  if (vWp.y > uCut || vDust < .08 + dGrain(vWp) * .9) discard;')
       .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= .68 + .5 * dGrain(vWp * 1.7 + 4.1);');
   };
-  const W = 0xffffff, F = humanFig({ mat, s: 1.03, sit: true, face: 'him', bare: 1, skin: W, top: W, bot: W, shoe: W, belt: W, badge: W, radio: 1, hair: 'short', hc: W });
+  const W = 0xffffff, F = humanFig({ mat, s: 1.03, sit: true, face: 'him', bare: 1, bend: 0, skin: W, top: W, bot: W, shoe: W, belt: W, badge: W, radio: 1, hair: 'short', hc: W });
   F.arms[0].rotation.x = F.arms[1].rotation.x = -.78; F.head.rotation.x = .38; F.torso.rotation.x = .1;
   F.root.position.set(OFF_SEAT.x, OFF_SEAT.y + .08 - .93 * 1.03, OFF_SEAT.z); scene.add(F.root); F.root.updateMatrixWorld(true);
   const meshes = [], v = new THREE.Vector3(); let tot = 0;
@@ -10482,7 +10481,7 @@ function tbPuff(p, r = .42, n) {
   TB.puffs++; const r2 = r * r; let k = 0;
   for (const D of [TB.pr, TB.hp]) for (let i = 0; i < D.n; i++) { if (D.tgt[i]) continue; const dx = D.pos[i * 3] - p.x, dy = D.pos[i * 3 + 1] - p.y, dz = D.pos[i * 3 + 2] - p.z; if (dx * dx + dy * dy + dz * dz < r2) { D.tgt[i] = 1; TB.fade.push([D, i]); k++; } }
   TB.revealed += k;
-  if (!TB.gone) dustOfficer(p, r + .08);
+  if (!TB.gone) dustOfficer(p, r + .08 + .9 * clamp((TB.puffs - 45) / 90, 0, 1)); // after a while without finding him, the powder carries farther
   if (n && !(TB.aim && TB.aim.obj === 'officer')) addSmudge(p, n);
   emitPowder(p, n, 9); sfxPuff();
 }
@@ -10493,7 +10492,7 @@ function buildCoach() {
   const F = humanFig({ mat, s: 1.1, skin: 0x8c7b70, top: 0x1b2340, bot: 0x1b2340, shoe: 0xd8d8d4, stripe: 0xd9d9d3, cap: 0x1a1d22, hair: 'short', hc: 0x8c8882, face: 'dead', grey: .35, claw: 1.08, seed: 31 });
   F.whistle = hbWhistle(F.head, FC.CY + FC.MY - .001, .084); F.whistle.visible = false; F.hung = hbWhistle(F.torso, .318, .112); F.hung.rotation.x = 1.1; // in his mouth, or on its cord
   const cord = new THREE.Mesh(new THREE.BoxGeometry(.006, .26, .006), new THREE.MeshStandardMaterial({ color: 0x9a1b1b })); cord.position.set(0, .45, .128); F.torso.add(cord);
-  const cb = new THREE.Mesh(new THREE.BoxGeometry(.24, .32, .015), new THREE.MeshStandardMaterial({ color: 0x8a6a40, roughness: .8 })); cb.position.set(0, -.6, .07); cb.rotation.x = -.3; F.arms[1].add(cb);
+  const cb = new THREE.Mesh(new THREE.BoxGeometry(.24, .32, .015), new THREE.MeshStandardMaterial({ color: 0x8a6a40, roughness: .8 })); cb.position.set(0, -.59, .125); cb.rotation.x = -.3; F.arms[1].add(cb);
   F.root.visible = false; scene.add(F.root);
   TB.coach = { F, x: 97, y: 0, z: 36, rot: Math.PI };
 }
@@ -10600,6 +10599,8 @@ function updateThirdBell(dt) {
       break;
     case 'enter':
       if (!TB.saidEnter && TB.t > 1) { TB.saidEnter = true; say(TBL.enter); }
+      if (TB.saidEnter && !TB.saidPow && !SAY.cur && (TB.aim || dOff < 24 || TB.t > 10)) { TB.saidPow = true; say(TBL.powder); renderObj(); } // what the powder's for, before you need it…
+      if (TB.saidPow && !TB.saidHands && !SAY.cur && TB.revealed > 12 && TB.offRev < .12 && !TB.whispered) { TB.saidHands = true; say(TBL.hands); } // …and what it means for him
       if (inGym && dOff < 7 && TB.offRev < .05) TB.nearT += dt;
       if (!TB.whispered && TB.nearT > 3.5) { TB.whispered = true; TB.whT = 0; say(TBL.whisper); }
       if (TB.whispered) TB.whT += dt;
@@ -10648,7 +10649,7 @@ function updateThirdBell(dt) {
 function tbReset(step = 'enter') { // test hook: put the chapter in a known state
   sayStop(); whistleOff(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; LIGHT_MUL = 1; TB.cue = {};
   for (const m of TB.off.meshes) { m.a.fill(0); m.attr.needsUpdate = true; }
-  Object.assign(TB, { offCnt: 0, offRev: 0, gone: false, whispered: false, nearT: 0, whT: 0, saidEnter: false, outs: 0, lights: 0, puffs: 0, revealed: 0, fade: [], dustHold: false, cs: 'off' });
+  Object.assign(TB, { offCnt: 0, offRev: 0, gone: false, whispered: false, nearT: 0, whT: 0, saidEnter: false, saidPow: false, saidHands: false, outs: 0, lights: 0, puffs: 0, revealed: 0, fade: [], dustHold: false, cs: 'off' });
   TB.cutU.value = 99; TB.off.root.visible = true; TB.pile.visible = false; TB.offCol[4] = TB.offColTop; TB.flLight.base = 2.6; TB.xK.value = 1; TB.fl.beam.visible = TB.fl.glint.visible = true; TB.fl.lens.material.color.setHex(0xfff3dc); TB.hp.im.visible = true;
   for (const D of [TB.pr, TB.hp]) { D.rev.fill(0); D.tgt.fill(0); D.attr.needsUpdate = true; } TB.board.visible = false; TB.coach.F.root.visible = false;
   for (const d of TB.westDoors) { d.locked = false; d.msg = null; }
@@ -10777,7 +10778,7 @@ function beamMain(k) {
 function buildOfficer2() {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
   const F = humanFig({ mat, s: .95, skin: 0x5f4636, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'bun', hc: 0x0f0b08, sash: 0x7d5a1e, face: 'dead', grey: .42, seed: 23 });
-  const g = new THREE.Group(); g.position.set(-.2, .23, .5); F.torso.add(g); // clipped to her chest, like a duty light
+  const g = new THREE.Group(); g.position.set(-.2, .265, .51); F.torso.add(g); // clipped to her chest, like a duty light
   g.add(new THREE.Mesh(new THREE.CylinderGeometry(.022, .026, .2, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x111214, roughness: .5 })));
   g.add(new THREE.Mesh(new THREE.SphereGeometry(.024, 8, 6).translate(0, 0, .1), new THREE.MeshBasicMaterial({ color: 0xfff6e8 })));
   const cone = new THREE.ConeGeometry(1.25, 7.5, 18, 1, true); cone.rotateX(-Math.PI / 2); cone.translate(0, 0, 3.85); g.add(new THREE.Mesh(cone, beamMain(.85)));
@@ -11005,7 +11006,7 @@ function maskFace(kind) {
 }
 function maskedFig(o) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
-  const F = humanFig({ mat, s: o.h / 1.85, skin: o.skin, top: UNI.shirt, sleeve: o.coat, bot: UNI.pants, shoe: UNI.shoe, collar: UNI.shirt, hair: 'short', hc: o.hc, eye: 0x0b0908 });
+  const F = humanFig({ mat, s: o.h / 1.85, bend: 0, skin: o.skin, top: UNI.shirt, sleeve: o.coat, bot: UNI.pants, shoe: UNI.shoe, collar: UNI.shirt, hair: 'short', hc: o.hc, eye: 0x0b0908 });
   const M = (geo, m = mat, parent = F.head) => { const x = new THREE.Mesh(geo, m); parent.add(x); return x; };
   const mask = M(new THREE.SphereGeometry(.112, 20, 16, -Math.PI * .42, Math.PI * .84, Math.PI * .1, Math.PI * .76), new THREE.MeshStandardMaterial({ map: maskFace(o.mask), alphaTest: .5, roughness: .7 }));
   mask.rotation.y = Math.PI / 2; mask.position.set(0, .12 * 1.08, 0); mask.scale.set(.92, 1.08, .96);
@@ -12051,7 +12052,7 @@ function dollFace() { // painted on her porcelain face plate: big round eyes und
 function buildDollie() { // as drawn: a big wavy bob with straight bangs, a large bow, a face plate, a ruffled collar, puffed sleeves with lace cuffs, a long dress and an apron with a pocket on the bib
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), m2 = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide });
   const PINK = 0x9a7270, WHITE = 0xcfc8be, LACE = 0xe0d9cc, WIG = 0x34180f, BOW = 0x5a1a22;
-  const F = humanFig({ mat, s: 1, skin: 0xd2c9be, top: PINK, bot: PINK, leg: 0xcbc5bb, shoe: 0x0c0c0c, collar: WHITE, hair: 'short', hc: WIG, eye: 0x101820 });
+  const F = humanFig({ mat, s: 1, bend: 0, skin: 0xd2c9be, top: PINK, bot: PINK, leg: 0xcbc5bb, shoe: 0x0c0c0c, collar: WHITE, hair: 'short', hc: WIG, eye: 0x101820 });
   F.head.children[0].visible = false; // her own head stays under the face plate
   const mask = new THREE.Mesh(new THREE.SphereGeometry(.14, 28, 20), new THREE.MeshStandardMaterial({ map: dollFace(), roughness: .45, color: 0xd6cdc4 })); mask.position.set(0, .13, .012); mask.scale.set(.96, 1.06, .95); F.head.add(mask);
   const wig = new PB(); wig.add(new THREE.SphereGeometry(.156, 20, 12, 0, TAU, 0, Math.PI * .56).rotateX(-.5), 0, .15, -.018, WIG); // the crown
@@ -12167,11 +12168,11 @@ function buildLastBell() {
   LB.Dol = buildDollie();
   // the two officers, as themselves, for the morning
   const om = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
-  LB.offs = [humanFig({ mat: om, s: 1.03, skin: 0xc49a7c, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'short', hc: 0x2e241c, face: 'him', seed: 51 }),
+  LB.offs = [humanFig({ mat: om, s: 1.03, skin: 0xb8967e, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'short', hc: 0x2e241c, face: 'him', seed: 51 }),
     humanFig({ mat: om, s: .95, skin: 0x5f4636, top: 0x1b2233, bot: 0x15181f, shoe: 0x0b0b0c, belt: 0x0d0d0e, badge: 0xc9b26a, radio: 1, hair: 'bun', hc: 0x0f0b08, face: 'her', seed: 52 })];
   for (const F of LB.offs) { F.root.visible = false; scene.add(F.root); }
   // Eli: the student who walked out, a year older, in his own clothes, with the music-box bear from the lost and found
-  LB.eli = humanFig({ mat: om, s: .79, skin: 0xd3a684, top: 0x3c4a3a, bot: 0x2e3a52, shoe: 0x1b1b1d, hair: 'short', hc: 0x24170f, face: 'her', fem: false, run: 1, seed: 53 });
+  LB.eli = humanFig({ mat: om, s: .79, skin: 0xc4a08a, top: 0x3c4a3a, bot: 0x2e3a52, shoe: 0x1b1b1d, hair: 'short', hc: 0x24170f, face: 'her', fem: false, run: 1, seed: 53 });
   const ted = buildTeddy(); LB.eliBear = ted.root; LB.eli.torso.add(ted.root); ted.root.visible = true; ted.root.position.set(0, .22, .2); ted.root.scale.setScalar(1.15);
   LB.eli.neck.scale.setScalar(1.17); LB.eli.torso.scale.x = .93; LB.eli.root.visible = false; scene.add(LB.eli.root); // twelve or thirteen: a bigger head for his height, narrow shoulders
   // your car in the lot: drive away before the last bell (ending: Left before the bell)
@@ -13198,10 +13199,10 @@ const GD_GOALS = { // where each goal is; place: on the map from the start; nudg
     r_('If the cameras showed one of them heading for the gym, start there. Did you make it?', 'Si las cámaras mostraron a uno yendo al gimnasio, empiece por ahí. ¿Ya llegó?'),
     r_('The gym is on the first floor, at the far end of the building, past the Commons.', 'El gimnasio está en el primer piso, al fondo del edificio, pasando el atrio.'),
     r_('It’s on your map. Look for the gold mark.', 'Está en su mapa. Busque la marca dorada.')] },
-  officer: { at: [0, 100.8, 20.6], name: ['Gymnasium · bleachers', 'Gimnasio · gradas'], lines: [
-    r_('Any sign of the first officer?', '¿Algún rastro del primer oficial?'),
-    r_('The last ping from that officer’s radio came from the bleachers.', 'El último registro del radio de ese oficial salió de las gradas.'),
-    r_('I’m marking it on your map.', 'Se lo marco en el mapa.')] },
+  officer: { wait: [50, 40], at: [0, 100.8, 20.6], name: ['Gymnasium · bleachers', 'Gimnasio · gradas'], lines: [
+    r_('Any sign of the first officer? If you can’t see him, try your fingerprint powder. On the seats.', '¿Algún rastro del primer oficial? Si no lo ve, pruebe con el polvo para huellas. En los asientos.'),
+    r_('The last ping from his radio came from the top of the bleachers. Throw the powder right next to his flashlight.', 'El último registro de su radio salió de lo más alto de las gradas. Eche el polvo justo al lado de su linterna.'),
+    r_('I’m marking the spot on your map. Go up to the flashlight, aim at the seats and hold.', 'Le marco el lugar en el mapa. Suba hasta la linterna, apunte a los asientos y mantenga presionado.')] },
   tower: { place: true, at: [2, 48.6, 46], name: ['Tower door · West Gallery', 'Puerta de la torre · Galería oeste'], lines: [
     r_('Are you up at the bell tower yet?', '¿Ya subió a la torre del campanario?'),
     r_('The way up is a door on the third floor, off the West Gallery.', 'Se sube por una puerta en el tercer piso, junto a la galería oeste.'),
@@ -13226,6 +13227,7 @@ const GD_RULES = [ // the rules you've already run into: met in their chapter, o
   { ok: () => VR.told, en: 'Dollie moved the discs. A TV that still has one hums and flickers: listen near the doors.', es: 'Dollie movió los discos. Una tele que todavía tiene uno zumba y parpadea: escucha cerca de las puertas.' },
   { ok: () => (FB.catches || 0) > 0 || FB.step === 'done', hb: 'monitor', en: 'The hall monitor: after the bell, stay out of the halls.', es: 'El prefecto: después de la campana, no salgas a los pasillos.' },
   { ok: () => (TB.outs || 0) > 0 || TB.step === 'done', hb: 'coach', en: 'The coach: when the whistle blows, don’t stop moving.', es: 'El entrenador: cuando suena el silbato, no dejes de moverte.' },
+  { ok: () => TB.saidHands || TB.offRev > .1 || (TB.step !== 'wait' && TB.step !== 'enter'), en: 'Some of them can’t be seen. Fingerprint powder sticks to them.', es: 'A algunos no se les ve. El polvo para huellas se les pega.' },
   { ok: () => (TF.outs || 0) > 0 || TF.step === 'done', hb: 'officer', en: 'The officer: stay out of her light.', es: 'La oficial: no te pongas en su luz.' },
   { ok: () => DT.step === 'done' || (DT.outs || 0) > 0, hb: 'tardy', en: 'The tardy bell: anyone in the halls when it rings goes to Detention.', es: 'La campana de retardo: quien esté en los pasillos cuando suena se va a detención.' },
   { ok: () => (DT.outs || 0) > 0 || DT.step === 'done', hb: 'frowny', en: 'Frowny: he only moves when you’re not looking at him.', es: 'Frowny: solo se mueve cuando no lo estás viendo.' },
@@ -13242,7 +13244,7 @@ function gdTarget(k) { // the goal as a point (and the room, if it's a room), re
   let L = 0, x = 0, z = 0, zone = null, B = null;
   if (G.zone) { zone = G.zone() || null; if (zone) { B = zoneBoxes()[zone.id]; L = zone.L; x = (B[1] + B[3]) / 2; z = (B[2] + B[4]) / 2; } }
   if (G.at) [L, x, z] = G.at;
-  return (GUIDE.cache[k] = { k, L, x, z, zone, B, place: !!G.place, nudge: G.nudge !== false, name: G.name, lines: G.lines });
+  return (GUIDE.cache[k] = { k, L, x, z, zone, B, place: !!G.place, nudge: G.nudge !== false, name: G.name, lines: G.lines, wait: G.wait || [180, 90] });
 }
 function guideGoal() { const T = gdTarget(INTRO.obj); if (!T) return null; return { ...T, show: SET.hints !== false && (T.place || GUIDE.lit), lit: GUIDE.lit, label: T.name[SET.lang === 'es' ? 1 : 0] }; }
 function gdDist(T) { // how far from the goal: across the room or hall, plus 30 m for every floor in between
@@ -13257,7 +13259,7 @@ function updateGuide(dt) {
   if (INTRO.on || WORLD.cur !== 'school' || PL.move !== 1 || PL.x > 250 || CDS.playing || drActive()) return; // only while you're free to walk around the school
   const d = gdDist(T); if (d < GUIDE.best - 3) { GUIDE.best = Math.min(GUIDE.best, d); GUIDE.t = 0; return; } // getting closer counts as progress
   GUIDE.t += dt;
-  if (GUIDE.level < 3 && GUIDE.t >= (GUIDE.level === 0 ? 180 : 90) && !SAY.cur && !AW.hunter && !AW.caught) gdNudge(T);
+  if (GUIDE.level < 3 && GUIDE.t >= T.wait[GUIDE.level === 0 ? 0 : 1] && !SAY.cur && !AW.hunter && !AW.caught) gdNudge(T);
 }
 function gdNudge(T) {
   GUIDE.level++; GUIDE.t = 0; GUIDE.log.push({ k: T.k, level: GUIDE.level }); sfxSquelch(); say([T.lines[GUIDE.level - 1]]);
@@ -13955,13 +13957,13 @@ const CCS = {
     pa: 'the PA clicks on — breathing', whistle: 'a whistle', hush: 'everything goes quiet', whisper: 'a whisper', slam: 'a door slams', musicbox: 'a music box, winding down',
     tvhum: 'a TV humming', behind: 'breathing, right behind you', jscream: 'a scream', knock: 'knocking from inside a locker', cry: 'a child crying, far away', giggle: 'a child giggles', scream: 'a scream, far away',
     lightsOut: 'the lights go out, one by one', projector: 'a projector clicks on', creak: 'a door creaks open', fountain: 'a water fountain running', bell: 'the bell rings', lamp: 'a light buzzes on',
-    hideLk: 'a locker door', phone: 'a phone ringing', hum: 'a child humming', kidrun: 'small shoes, running', squeakG: 'a finger squeaking on glass', d_ahead: 'ahead', d_behind: 'behind you', d_left: 'to your left', d_right: 'to your right', d_above: 'above you', d_below: 'below you' },
+    hideLk: 'a locker door', bgKnock: 'three knocks on the front door', phone: 'a phone ringing', hum: 'a child humming', kidrun: 'small shoes, running', squeakG: 'a finger squeaking on glass', d_ahead: 'ahead', d_behind: 'behind you', d_left: 'to your left', d_right: 'to your right', d_above: 'above you', d_below: 'below you' },
   es: { steps: 'pasos', after: 'un paso más', hb: 'tu corazón late', squeak: 'un plumón rechina', thunder: 'trueno', thunderNear: 'trueno, muy cerca', rain: 'lluvia',
     locker: 'un casillero se azota a lo lejos', door: 'una puerta se cierra a lo lejos', ball: 'un balón rebota en el gimnasio', run: 'alguien corre', chair: 'una silla se arrastra', book: 'un libro cae',
     pa: 'se enciende el altavoz — alguien respira', whistle: 'un silbato', hush: 'todo se queda en silencio', whisper: 'un susurro', slam: 'un portazo', musicbox: 'una cajita de música, cada vez más lenta',
     tvhum: 'una tele que zumba', behind: 'alguien respira justo detrás de ti', jscream: 'un grito', knock: 'golpes desde dentro de un casillero', cry: 'un niño llora, a lo lejos', giggle: 'una risita de niño', scream: 'un grito, a lo lejos',
     lightsOut: 'las luces se apagan, una por una', projector: 'un proyector se enciende', creak: 'una puerta se abre rechinando', fountain: 'un bebedero corre', bell: 'suena la campana', lamp: 'una lámpara zumba al encenderse',
-    hideLk: 'la puerta de un casillero', phone: 'un teléfono sonando', hum: 'un niño tarareando', kidrun: 'zapatos pequeños, corriendo', squeakG: 'un dedo rechinando en el vidrio', d_ahead: 'adelante', d_behind: 'detrás de ti', d_left: 'a tu izquierda', d_right: 'a tu derecha', d_above: 'arriba', d_below: 'abajo' },
+    hideLk: 'la puerta de un casillero', bgKnock: 'tres golpes en la puerta de la entrada', phone: 'un teléfono sonando', hum: 'un niño tarareando', kidrun: 'zapatos pequeños, corriendo', squeakG: 'un dedo rechinando en el vidrio', d_ahead: 'adelante', d_behind: 'detrás de ti', d_left: 'a tu izquierda', d_right: 'a tu derecha', d_above: 'arriba', d_below: 'abajo' },
 };
 const _moV = new THREE.Vector3();
 
@@ -15085,10 +15087,11 @@ function treeLOD(dt) {
   const L = LOOK.lod; if (!L) return; L.t -= dt; if (L.t > 0) return; L.t = .25;
   const cp = camera.position;
   for (const F of L.fams) {
+    if (F.v === SGT.v && !F.items.some(it => it.hi !== (Math.hypot(it.x - cp.x, it.z - cp.z) < (it.hi ? 34 : 30)))) continue; F.v = SGT.v; // nothing changed: nothing to send
     const n = F.his.map(() => 0); let nl = 0;
     for (const it of F.items) { const d = Math.hypot(it.x - cp.x, it.z - cp.z); it.hi = d < (it.hi ? 34 : 30); if (it.hi) F.his[it.k].setMatrixAt(n[it.k]++, it.mat); else F.lo.setMatrixAt(nl++, it.mat); }
-    F.his.forEach((h, k) => { h.count = n[k]; instShow(h, n[k]); h.instanceMatrix.needsUpdate = true; });
-    F.lo.count = nl; instShow(F.lo, nl); F.lo.instanceMatrix.needsUpdate = true; F.lo.castShadow = F.his[0].castShadow; F.lo.receiveShadow = F.his[0].receiveShadow;
+    F.his.forEach((h, k) => { h.count = n[k]; instShow(h, n[k]); if (n[k]) sgtSend(h.instanceMatrix, n[k]); });
+    F.lo.count = nl; instShow(F.lo, nl); if (nl) sgtSend(F.lo.instanceMatrix, nl); F.lo.castShadow = F.his[0].castShadow; F.lo.receiveShadow = F.his[0].receiveShadow;
   }
 }
 
@@ -15096,13 +15099,13 @@ function treeLOD(dt) {
 const NEAR_ONLY = ['swPlate', 'outlet', 'vent', 'pullStation', 'extCabinet', 'smokeDet', 'sprinkler', 'corkBoard', 'corkBoard2'];
 function buildNearOnly() {
   const N = LOOK.near = { sets: [], t: 0 }, m = new THREE.Matrix4(), v = new THREE.Vector3();
-  for (const name of NEAR_ONLY) { const h = PROPS[name] && PROPS[name].mesh; if (!h) continue; const items = []; for (let i = 0; i < h.count; i++) { h.getMatrixAt(i, m); v.setFromMatrixPosition(m); items.push({ mat: m.clone(), x: v.x, y: v.y, z: v.z }); } h.frustumCulled = false; N.sets.push({ h, items, name }); }
+  for (const name of NEAR_ONLY) { const h = PROPS[name] && PROPS[name].mesh; if (!h) continue; const items = []; for (let i = 0; i < h.count; i++) { h.getMatrixAt(i, m); v.setFromMatrixPosition(m); items.push({ mat: m.clone(), x: v.x, y: v.y, z: v.z, i }); } h.frustumCulled = false; N.sets.push({ h, items, name }); }
   nearOnly(1);
 }
 function nearOnly(dt) {
   const N = LOOK.near; if (!N) return; N.t -= dt; if (N.t > 0) return; N.t = .3;
   const cp = camera.position;
-  for (const S of N.sets) { let n = 0; for (const it of S.items) { const dx = it.x - cp.x, dz = it.z - cp.z, dy = (it.y - cp.y) * 1.6; if (dx * dx + dz * dz + dy * dy < 20 * 20) S.h.setMatrixAt(n++, it.mat); } S.h.count = n; instShow(S.h, n); S.h.instanceMatrix.needsUpdate = true; }
+  for (const S of N.sets) { let n = 0, g = 7; for (const it of S.items) { const dx = it.x - cp.x, dz = it.z - cp.z, dy = (it.y - cp.y) * 1.6; if (dx * dx + dz * dz + dy * dy < 20 * 20) { S.h.setMatrixAt(n, it.mat); g = g * 31 + n * 7 + it.i | 0; n++; } } if (g === S.g && S.v === SGT.v) continue; S.g = g; S.v = SGT.v; S.h.count = n; instShow(S.h, n); if (n) sgtSend(S.h.instanceMatrix, n); }
 }
 
 // ---------------------------------------------------------------- playtest fixes: captions for the ticking clock; being out of breath shows at the edges of the screen
@@ -15320,16 +15323,17 @@ function buildHero() {
 }
 function heroLOD(dt) {
   const H = LOOK.hero; if (!H) return; H.t -= dt; if (H.t > 0) return; H.t = .25;
-  const cp = camera.position, k = SET.q === 'high' ? 1 : .55;
+  const cp = camera.position, k = SET.q === 'high' ? 1 : .55, V = SGT.vis, all = H.dirty; H.dirty = false;
   for (const S of H.sets) {
-    S.r = S.R * k; let nh = 0, nl = 0;
+    S.r = S.R * k; let nh = 0, nl = 0, same = !all && !S.dirty; S.dirty = false;
+    if (same) { for (const it of S.items) { const dx = it.x - cp.x, dz = it.z - cp.z, dy = (it.y - cp.y) * 1.6; if (it.near !== (dx * dx + dz * dz + dy * dy < S.r * S.r)) { same = false; break; } } if (same) continue; } // nothing came close or went away: nothing to send
     for (const it of S.items) {
       const dx = it.x - cp.x, dz = it.z - cp.z, dy = (it.y - cp.y) * 1.6; it.near = dx * dx + dz * dz + dy * dy < S.r * S.r;
       if (it.near) { it.slot = nh; S.hi.setMatrixAt(nh, it.mat); if (it.col) S.hi.setColorAt(nh, it.col); nh++; }
-      else { it.slot = -1; if (S.swap) { S.lo.setMatrixAt(nl, it.mat); if (it.col) S.lo.setColorAt(nl, it.col); nl++; } }
+      else { it.slot = -1; if (V && !V[it.zid]) continue; if (S.swap) { S.lo.setMatrixAt(nl, it.mat); if (it.col) S.lo.setColorAt(nl, it.col); nl++; } }
     }
-    S.hi.count = nh; instShow(S.hi, nh); S.hi.instanceMatrix.needsUpdate = true; if (S.hi.instanceColor) S.hi.instanceColor.needsUpdate = true; // an empty mesh is hidden: it would still cost a draw call
-    if (S.swap) { S.lo.count = nl; instShow(S.lo, nl); S.lo.instanceMatrix.needsUpdate = true; if (S.lo.instanceColor) S.lo.instanceColor.needsUpdate = true; }
+    S.hi.count = nh; instShow(S.hi, nh); if (nh) { sgtSend(S.hi.instanceMatrix, nh); if (S.hi.instanceColor) sgtSend(S.hi.instanceColor, nh); } // an empty mesh is hidden: it would still cost a draw call
+    if (S.swap) { S.lo.count = nl; instShow(S.lo, nl); if (nl) { sgtSend(S.lo.instanceMatrix, nl); if (S.lo.instanceColor) sgtSend(S.lo.instanceColor, nl); } }
     S.hi.castShadow = S.lo.castShadow; S.hi.receiveShadow = S.lo.receiveShadow;
   }
 }
@@ -15758,7 +15762,8 @@ function hbArm(s, o) { // from the shoulder's round top to a cuff
   const G = [hbLoft(hbDense(R, .02), 14, { crease: .022, seed: s * 3 + (o.seed || 0), creaseAt: y => .35 + 1.4 * fcG((y + .3) ** 2, .06) })]; // it creases at the elbow
   const H = hbHand(s, o.skin, o.claw || 1); H.translate(-s * .002, 0, .012); G.push(H);
   if (o.stripe) G.push(colorize(new THREE.BoxGeometry(.008, .56, .026).translate(s * .05 * k, -.29, .004), lin(o.stripe)));
-  return mergeGeometries(G);
+  if (o.belt && !o.bare) G.push(colorize(new THREE.CylinderGeometry(.0535 * k, .0535 * k, .07, 14, 1, true, s > 0 ? .75 : -2.4, 1.65).translate(0, -.13, .001), lin(0x7a6a30)), colorize(new THREE.CylinderGeometry(.0542 * k, .0542 * k, .05, 14, 1, true, s > 0 ? .95 : -2.2, 1.25).translate(0, -.13, .001), lin(0x2a3350))); // a shoulder patch
+  return armBend(mergeGeometries(G), o.bend ?? .17);
 }
 function hbShoe(col, s, run) { // a sole, a toe, a heel; run: a sneaker's pale sole
   const so = run ? 0xb9b6ac : 0x0a0a0a, up = [[0, -.878, -.072, .024, .03, col, .8, 2.3], [0, -.862, -.058, .037, .052, col, 1, 2.3], [0, -.858, -.02, .041, .056, col, 1, 2.3], [0, -.871, .04, .042, .042, col, 1, 2.3], [0, -.884, .095, .046, .03, col, 1, 2.3], [0, -.89, .14, .044, .025, col, 1.05, 2.2], [0, -.895, .17, .033, .019, col, 1.05, 2], [0, -.899, .184, .014, .01, col, .9, 2]];
@@ -15796,7 +15801,7 @@ function hbSkinTex(kind) { // a living skin: warm where the blood is, painted br
     let r = 246, g = 236, b = 228; const mix = (R0, G0, B0, t) => { t = clamp(t, 0, 1); r += (R0 - r) * t; g += (G0 - g) * t; b += (B0 - b) * t; };
     mix(222, 198, 186, .5 * n1[k]); mix(208, 176, 164, .3 * fcS(.5, .85, n2[k]));
     if (fr) { const m = y - fcMouthY(x), lip = Math.max(0, 1 - (x / (FC.MW + .001)) ** 2) ** .5;
-      if (!old) mix(232, 158, 140, .5 * fcP(ax, y, .044, -.036, .016, .013) + .55 * fcP(x, y, 0, -.038, .012, .008)); // cheeks, the end of the nose
+      if (!old) mix(232, 172, 154, .3 * fcP(ax, y, .044, -.036, .016, .013) + .55 * fcP(x, y, 0, -.038, .012, .008)); // cheeks, the end of the nose
       mix(150, 112, 104, (old ? .8 : .5) * fcP(ax, y, FC.EX, FC.EY - .006, .016, .009)); mix(120, 84, 78, .55 * fcP(ax, y, FC.EX, FC.EY + .0085, .0135, .003)); // under the eyes, the crease of the lid
       if (him) mix(168, 152, 146, .55 * fcS(-.045, -.075, y) * (1 - lip * fcG(m * m, .008)) * fcS(.35, .6, n2[k] + .3)); // the day's stubble
       mix(old ? 158 : him ? 186 : 190, old ? 112 : 118, old ? 108 : 110, .85 * lip * fcG((m + .001) ** 2, .0062)); mix(80, 40, 38, .9 * lip * fcG(m * m, .0014)); mix(110, 74, 68, .8 * fcP(ax, y, .0062, -.0455, .003, .0024));
@@ -15822,7 +15827,7 @@ function hbAlive(F, o, seed) { // a head for somebody living (or, with o.bare, o
     const up = add(new THREE.SphereGeometry(.0121, 14, 8, 0, TAU, 0, bare ? Math.PI * .56 : Math.PI * .43), lidM); up.position.set(...p); up.rotation.set(.16, 0, -s * .05);
     const lo = add(new THREE.SphereGeometry(.012, 14, 6, 0, TAU, 0, Math.PI * (bare ? .5 : .37)), lidM); lo.position.set(...p); lo.rotation.set(Math.PI - .08, 0, 0);
     const e = add(new THREE.SphereGeometry(.02, 10, 8), bare ? o.mat : skin); e.scale.set(.34, 1.45, .85); e.position.set(s * .0755, FC.CY - .008, -.004); e.rotation.set(-.2, s * .35, 0); }
-  const back = o.hair === 'bun', hair = add(fcAs(kind, () => fcHair(false, o.hc, seed, back ? { back: 1, mul: o.hairMul || .9, bunY: o.bunY, bunR: o.bunR, vol: .1 } : { mul: o.hairMul || .9, vol: .15 })), bare ? o.mat : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide }));
+  const back = o.hair === 'bun', hair = add(fcAs(kind, () => fcHair(false, o.hc, seed, back ? { back: 1, mul: o.hairMul || .9, bunY: o.bunY, bunR: o.bunR, vol: .1 } : { mul: o.hairMul || .9, vol: .15 })), bare ? o.mat : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, side: THREE.DoubleSide }));
   F.look = { head, eyes, hair };
 }
 function hbCap(col) { // a ball cap: a crown sewn from panels, a button, and a brim that curves
@@ -16194,7 +16199,7 @@ function buildPhones() {
 }
 function phSetShow(i, on) { // lift the handset off the wall, or put it back
   const q = PHN.list[i]; PHN.open.visible = !on; PHN.open.position.set(q.x, q.y, q.z); PHN.open.rotation.y = Math.atan2(q.nx, q.nz);
-  const S = LOOK.hero && LOOK.hero.sets.find(s => s.name === 'wallPhone'); if (!S || !S.items[i]) return; const it = S.items[i]; if (!it.full) it.full = it.mat.clone(); it.mat = on ? it.full.clone() : new THREE.Matrix4().makeScale(0, 0, 0); LOOK.hero.t = 0;
+  const S = LOOK.hero && LOOK.hero.sets.find(s => s.name === 'wallPhone'); if (!S || !S.items[i]) return; const it = S.items[i]; if (!it.full) it.full = it.mat.clone(); it.mat = on ? it.full.clone() : new THREE.Matrix4().makeScale(0, 0, 0); LOOK.hero.t = 0; S.dirty = true;
 }
 
 // ---------------------------------------------------------------- the ring: two brass bells and a clapper, 20 times a second
@@ -16520,6 +16525,336 @@ function elSave() { return { s: [...EL.sg], w: [...EL.w], r: [...EL.rd], h: EL.h
 function elApply(D) { elReset(); if (!D) return; for (const k of D.s || []) if (EL_KEYS.includes(k)) EL.sg.add(k); for (const i of D.w || []) if (EL_TXT[i]) EL.w.add(i); for (const i of D.r || []) if (EL_TXT[i]) EL.rd.add(i); Object.assign(EL, { humN: +D.h || 0, humSaid: !!D.q, saw2: !!D.g, lf: !!D.l }); }
 
 
+// ============================================================ ONLY WHAT YOU COULD SEE: the furniture and lamps of rooms behind walls, on other floors or past the fog aren't drawn
+// Every prop belongs to a room (its zone). When the camera has moved a step or two, each room is marked "could be seen from here" or not, and each kind of prop is
+// packed again with only the rooms that are marked. It never looks at which way you're facing, so nothing can pop in when you turn around.
+const SGT = { on: true, vis: null, src: '', v: 1, sets: [], cells: [], skip: new Set(), n: 0 };
+const SGT_BIG = new Set(['corridor', 'gallery', 'hall', 'lobby', 'atrium', 'gym', 'cafeteria', 'library', 'auditorium', 'courtyard', 'outside']);
+const SGT_PROPS = ['locker', 'stool', 'trofferFrame', 'theaterSeat', 'clock', 'officeChair', 'pendantShade', 'globe', 'paper', 'projector', 'teacherDesk', 'downCan', 'linearFrame', 'labBench', 'trashBin', 'backpack', 'compDesk', 'book', 'box', 'cable',
+  'cafTable', 'tile', 'lockerDoor', 'sink', 'tray', 'ball', 'toilet', 'artTable', 'cafeTable', 'shelfUnit', 'highbayShade', 'filing', 'treadmill', 'wallShelf', 'weightBench', 'stallWall', 'urinal', 'stallDoor', 'lrBench', 'musicStand', 'bookshelf', 'hole', 'bench', 'column', 'sedan', 'weeds'];
+function sgtFar() { return Math.min(190, 2.4 / Math.max(.004, scene.fog.density)); } // past this the fog has taken everything
+function sgtZone(x, y, z) { // the room something is in: what hangs under a floor belongs to the room below it
+  const a = x < 250 && x > HOUSE_X ? zoneAt(x, y, z) : zones[0], L = levelOf(y), b = L > 0 && y < L * H - .25 && !a.outside ? zoneAt(x, y - 1.3, z) : a; return b.outside ? a : b;
+}
+function sgtCell(k, o) { let c = SGT.cells.find(q => q.k === k); if (!c) { c = Object.assign({ k, i: zones.length + SGT.cells.length }, o); SGT.cells.push(c); } return c.i; }
+function sgtId(x, y, z) { // a room's number; the two long wings are cut in 12 m pieces, and the outdoors in 24 m squares
+  const Z0 = sgtZone(x, y, z), n = Math.floor(x / 12) * 12, u = Math.floor(x / 24) * 24, w = Math.floor(z / 24) * 24;
+  if (Z0.type === 'corridor') return sgtCell('c' + Z0.id + '_' + n, { cor: Z0.id, type: 'corridor', L: Z0.L, x0: Math.max(n, Z0.x0), x1: Math.min(n + 12, Z0.x1), z0: Z0.z0, z1: Z0.z1 });
+  return Z0.id > 0 ? Z0.id : sgtCell(u + '_' + w, { out: true, x0: u, x1: u + 24, z0: w, z1: w + 24 });
+}
+function sgtSees(P, x, z, L, T, far) { // could something in room T be seen from a camera at x, z on floor L, in room P?
+  if (T === P || (T.space !== undefined && T.space === P.space)) return true;
+  const d = Math.hypot(Math.max(T.x0 - x, 0, x - T.x1), Math.max(T.z0 - z, 0, z - T.z1)); if (T.out) return d < Math.max(far, 125); if (d > far) return false; // outdoors, things stand dark against the sky long after the fog has them
+  if (T.outside) return true;
+  const out = !!P.outside || P.id === undefined, com = P.group === 'commons', cor = P.type === 'corridor', atr = com && (P.type === 'atrium' || P.type === 'gallery' || P.isVoid), dl = Math.abs(T.L - L), tc = T.group === 'commons', side = !cor && x > 34 && x < 48 && z > 28 && z < 74; // side: the hall, courtyard, library and cafeteria look into the Commons through glass
+  if (T.cor) { // a piece of a wing
+    if (T.cor === P.id) return true; if (out && !side) return d < 40; if (!atr && !side) return d < (dl ? P.type === 'stair' ? 12 : 0 : 20);
+    const e = T.z0 < 40 ? T.z1 : T.z0, f = T.z0 < 40 ? T.z0 : T.z1, k = Math.abs(z - f) / Math.max(.2, Math.abs(z - e)); // the Commons is open to the wings from x 48 to x 80: how much of the wing shows through there
+    return T.x1 > x + (48 - x) * k - 1.5 && T.x0 < x + (80 - x) * k + 1.5;
+  }
+  if ((T.glassTo || []).includes(P.group) || (P.glassTo || []).includes(T.group)) return true;
+  const hallish = /^(library|cafeteria)$/.test(T.type), big = tc || SGT_BIG.has(T.type) || T.isVoid;
+  if (T.type === 'atrium' || (T.isVoid && tc)) return true;                              // the middle of the building shows through many doors and windows
+  if (!com && !out && P.win !== 'none' && T.wing !== P.wing && d > 1 && d < 30) return true;    // from a classroom's windows you look into the building next door
+  if (dl === 0) return tc ? true : hallish ? com || out || SGT_BIG.has(P.type) || d < 17 : big ? atr || d < 17 : d < (out || atr || P.type === 'lobby' ? 34 : 17);
+  if (out) return big || d < 40;                                                      // up at the windows, or down from the roof
+  if (tc) return com ? !cor || (x > 34 && x < 94) : SGT_BIG.has(P.type);                                 // the Commons is open from the first floor to the third
+  if (atr) return big || d < 28;
+  return (P.type === 'stair' || T.type === 'stair') && d < 12;
+}
+function sgtSrc() { // where it's being looked at from: you, and the security cameras while their screen is on
+  const o = [camera.position]; if (CCTV.dbg >= 0) o.push(CCTV.cams[CCTV.dbg].position); else if (CCTV.on && CCTV.cams) for (const i of cctvMode().cams) o.push(CCTV.cams[i].position); return o;
+}
+function buildSight() {
+  const m = new THREE.Matrix4(), v = new THREE.Vector3();
+  for (const name of SGT_PROPS) {
+    const im = PROPS[name] && PROPS[name].mesh; if (!im || im.count < 2 || SGT.sets.some(s => s.im === im)) continue;
+    const n = im.count, A = im.instanceMatrix.array, C = im.instanceColor && im.instanceColor.array, ids = []; if (!im.geometry.boundingSphere) im.geometry.computeBoundingSphere();
+    for (let i = 0; i < n; i++) { im.getMatrixAt(i, m); v.setFromMatrixPosition(m); ids.push([sgtId(v.x, v.y, v.z), i]); } ids.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const S = { name, im, n, mat: new Float32Array(n * 16), col: C && new Float32Array(n * 3), runs: [], r: im.geometry.boundingSphere.radius + im.geometry.boundingSphere.center.length() }; // sorted by room, so a room is one straight copy
+    ids.forEach(([z, i], j) => { S.mat.set(A.subarray(i * 16, i * 16 + 16), j * 16); if (C) S.col.set(C.subarray(i * 3, i * 3 + 3), j * 3); const R = S.runs[S.runs.length - 1]; if (R && R.z === z) R.n++; else S.runs.push({ z, a: j, n: 1 }); });
+    SGT.sets.push(S);
+  }
+  for (const S of LOOK.hero ? LOOK.hero.sets : []) for (const it of S.items) it.zid = sgtId(it.x, it.y, it.z);
+  SGT.vis = new Uint8Array(zones.length + SGT.cells.length).fill(1);
+}
+const _sgb = new THREE.Box3(), _sgv = new THREE.Vector3();
+function sgtSphere(im, A, n, r) { // so a kind of prop that's all behind you skips its draw call
+  _sgb.makeEmpty(); let s = 1; for (let i = 0; i < n; i++) { const k = i * 16; _sgb.expandByPoint(_sgv.set(A[k + 12], A[k + 13], A[k + 14])); s = Math.max(s, Math.hypot(A[k], A[k + 1], A[k + 2]), Math.hypot(A[k + 4], A[k + 5], A[k + 6]), Math.hypot(A[k + 8], A[k + 9], A[k + 10])); }
+  if (!im.boundingSphere) im.boundingSphere = new THREE.Sphere(); if (n) { _sgb.getBoundingSphere(im.boundingSphere); im.boundingSphere.radius += r * s; }
+}
+function sgtSend(a, n) { a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, n) * a.itemSize); a.needsUpdate = true; } // only the part that's used goes to the graphics card
+function sgtPack() {
+  for (const S of SGT.sets) {
+    const A = S.im.instanceMatrix.array, C = S.col && S.im.instanceColor.array; let n = 0;
+    for (const R of S.runs) if (SGT.vis[R.z]) { A.set(S.mat.subarray(R.a * 16, (R.a + R.n) * 16), n * 16); if (C) C.set(S.col.subarray(R.a * 3, (R.a + R.n) * 3), n * 3); n += R.n; }
+    S.im.count = n; instShow(S.im, n); sgtSphere(S.im, A, n, S.r); if (n) { sgtSend(S.im.instanceMatrix, n); if (C) sgtSend(S.im.instanceColor, n); }
+  }
+}
+function sgtUpdate(force) { // called before every drawing; does its work only when the camera has moved a step, or the world has changed
+  if (!SGT.vis || !scene.fog) return; const far = sgtFar(), src = SGT.on ? sgtSrc() : null;
+  const P = src && src.map(p => { const z = sgtZone(p.x, p.y - .6, p.z); return [z, p.x, p.z, levelOf(p.y - .9)]; });
+  const key = WORLD.cur + SGT.v + Math.round(far) + (P ? P.map(p => p[0].id + '_' + p[3] + '_' + Math.round(p[1]) + '_' + Math.round(p[2])).join() : 'all'); if (key === SGT.src && !force) return;
+  const hard = !SGT.src.startsWith(WORLD.cur + SGT.v); SGT.src = key; let ch = hard || !!force; const V = SGT.vis, nz = zones.length;
+  for (let i = 0; i < V.length; i++) { const T = i < nz ? zones[i] : SGT.cells[i - nz], k = !P || i === 0 || P.some(p => sgtSees(p[0], p[1], p[2], p[3], T, far + 2)) ? 1 : 0; if (V[i] !== k) { V[i] = k; ch = true; } }
+  if (!ch) return; SGT.n++; sgtPack(); if (LOOK.hero) { LOOK.hero.t = 0; LOOK.hero.dirty = true; heroLOD(1); }
+}
+
+
+// ============================================================ THE DETECTIVES' COATS, CUT AGAIN
+// The coat above the waist (chest, shoulders and both sleeves) is one piece of cloth now, sculpted like their heads: the sleeves grow out of the shoulders,
+// it pulls at the armpits, bunches at the elbows and the wrists, and creases over the waist. Below the waist seam it hangs in folds, as before but deeper.
+const TLR = { h: .82, tab: {} };
+const TLR_CUT = { henry: { seam: 113.5, sl: [6.35, 6.25, 5.5, 4.75], top: 159.6 }, june: { seam: 106, sl: [5.7, 5.55, 4.85, 4.15], top: 148 } };
+function tlrTable(D) { // the coat's silhouette (COAT_KEYS), every 2 mm, in centimetres
+  if (TLR.tab[D.id]) return TLR.tab[D.id]; const K = COAT_KEYS[D.id], y0 = K[0].y * 100, y1 = K[K.length - 1].y * 100, n = Math.ceil((y1 - y0) / .2) + 1, T = { y0, y1, n, a: new Float32Array(n), f: new Float32Array(n), b: new Float32Array(n), c: new Float32Array(n), e: new Float32Array(n) };
+  for (let i = 0; i < n; i++) { const k = keyAt(K, (y0 + (y1 - y0) * i / (n - 1)) / 100); T.a[i] = k.a * 100; T.f[i] = k.f * 100; T.b[i] = k.b * 100; T.c[i] = (k.cz || 0) * 100; T.e[i] = k.e || 2; } return TLR.tab[D.id] = T;
+}
+function tlrField(D, R) {
+  const T = tlrTable(D), C = TLR_CUT[D.id], fem = D.sex === 'f', J = R.joint, S = C.sl, q = v => v * 100, yS = q(J.sh[1]), xS = q(J.sh[0]), elb = J.el.map(q), wri = J.wr.map(q), a0 = [xS - 1.9, yS - 2.1, -1.1], a1 = [xS + 1.2, yS - 8, -1.4], pit = [xS - 2.4, yS - 12.5];
+  const len = Math.hypot(wri[0] - elb[0], wri[1] - elb[1], wri[2] - elb[2]), dn = [(wri[0] - elb[0]) / len, (wri[1] - elb[1]) / len, (wri[2] - elb[2]) / len], end = [wri[0] - dn[0] * 1.2, wri[1] - dn[1] * 1.2, wri[2] - dn[2] * 1.2];
+  const rad = (x, y, z) => { const t = clamp((y - T.y0) / (T.y1 - T.y0), 0, 1) * (T.n - 1), i = Math.min(T.n - 2, t | 0), k = t - i, L = A => A[i] + (A[i + 1] - A[i]) * k, dz = z - L(T.c), h = dz > 0 ? L(T.f) : L(T.b), e = L(T.e), m = Math.hypot(x, dz); if (m < 1e-4) return [-Math.min(L(T.a), h), 0]; const r = (Math.abs(x / L(T.a)) ** e + Math.abs(dz / h) ** e) ** (1 / e); return [m - m / r, m / r]; };
+  const torso = (x, y, z) => { const p = rad(x, y, z); let d = p[0]; if (y > yS - 9) { const g = (rad(x, y + .4, z)[1] - rad(x, y - .4, z)[1]) / .8; d /= Math.sqrt(1 + g * g); } return Math.max(d, y - C.top); };
+  const sleeve = (ax, y, z) => { let d = sdRC(ax, y, z, ...a0, ...a1, S[0], S[1]); d = smin(d, sdRC(ax, y, z, ...a1, ...elb, S[1], S[2]), 2); d = smin(d, sdRC(ax, y, z, ...elb, ...wri, S[2], S[3]), 1.2); return Math.max(d, (ax - end[0]) * dn[0] + (y - end[1]) * dn[1] + (z - end[2]) * dn[2]); };
+  const G = (c, w) => Math.exp(-((c / w) ** 2)), st = { seam: 0, fold: 0, arm: 0 };
+  const f = (x, y, z, want) => {
+    const ax = Math.abs(x), dT = Math.max(torso(x, y, z), C.seam - y), dS = sleeve(ax, y, z), up = sstep(yS - 15, yS - 3, y); let d = smin(dT, dS, .7 + 5.2 * up);
+    if (d > 2.5 && !want) return d - .6;
+    const arm = sstep(1.2, -1.2, dS - dT), sd = x > 0 ? 1.7 : 0, an = Math.atan2(z - elb[2], ax - elb[0]), n = vn3(ax * .13 + sd, y * .09, z * .13), W = sstep(C.seam, C.seam + 5, y), mid = z > 0 ? sstep(2.2, 6, ax) : 1;
+    let u = (vn3(ax * .1 + 9 + sd, y * .045, z * .1) - .5) * .75 * mid; // the cloth never lies flat
+    if (arm > .01) {
+      const inn = .4 + .6 * sstep(-2.5, 2.5, z - elb[2]);
+      u += arm * (.42 * G(y - elb[1] - 1, 6.5) * inn * Math.sin(y * 1.5 + an * 1.3 + n * 7) + .26 * G(y - wri[1] - 7.5, 5.5) * Math.sin(y * 1.75 + an * .8 + n * 8 + 2) + .3 * sstep(elb[1] + 4, elb[1] + 14, y) * sstep(yS + 1, yS - 8, y) * Math.sin(an * 3 + y * .16 + n * 4)); }
+    if (arm < .99) {
+      const px = ax - pit[0], py = y - pit[1], pq = Math.hypot(px, py), back = z < 0 ? .7 : 1;
+      u += (1 - arm) * mid * (.34 * back * Math.exp(-pq / 8.5) * Math.sin(Math.atan2(py, px) * 8 + n * 5) + .34 * G(y - C.seam - 6, 4.5) * (z < 0 ? 1 : sstep(3, 9, ax)) * Math.sin(y * 1.25 + n * 9 + ax * .12)); }
+    u *= lerp(W, 1, arm); d -= u;
+    const seam = Math.max(G(dT - dS, .42) * sstep(yS - 13, yS - 9, y), G(ax - 0, .35) * (z < 0 ? .7 : 0), arm > .5 ? G(z - lerp(-3.4, -4.4, sstep(yS, wri[1], y)), .4) * (ax < elb[0] - 1 ? 1 : 0) * .7 : G(ax - lerp(9.5, 7.2, sstep(yS, C.seam, y)), .4) * (y < yS + 1 ? .75 : 0)); // armholes, the back, under the sleeves, the darts
+    if (want) { st.seam = seam; st.fold = u; st.arm = arm; }
+    return d + .16 * seam;
+  };
+  f.st = st; f.end = end; f.dn = dn; f.wri = wri; f.elb = elb; return f;
+}
+const tlrFold = th => { const a = Math.sin(th * 6 + 1.3 + .7 * Math.sin(th * 2 + .5)), b = Math.sin(th * 11 + .4 + Math.sin(th * 3)); return Math.sign(a) * Math.abs(a) ** .8 * .75 + b * .35; };
+function tlrSkirt(D, th, y) { const hem = COAT_KEYS[D.id][0].y, sy = TLR_CUT[D.id].seam / 100; return 1 + (D.sex === 'f' ? .072 : .06) * sstep(sy - .01, hem, y) ** .85 * tlrFold(th); } // the folds the coat hangs in
+function tailorMat(col, tex, o = {}) { // coat cloth without a pattern to unfold: the weave is laid on from three sides
+  const c = new THREE.Color(col), m = patchMat(new THREE.MeshPhysicalMaterial(Object.assign({ color: col, vertexColors: true, roughness: 1, specularIntensity: .1, sheen: .32, sheenRoughness: .8, sheenColor: c.clone().lerp(new THREE.Color(0xffffff), .22) }, o)), { defines: { USE_AUX: '', BUMPN: '' }, pore: 0, key: 'tailor' }), own = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { own(sh, r); sh.uniforms.tCloth = { value: tex };
+    sh.vertexShader = 'varying vec3 vON;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvON = normal;');
+    sh.fragmentShader = 'uniform sampler2D tCloth; varying vec3 vON; float gCl;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 w = pow( abs( normalize( vON ) ), vec3( 4. ) ); w /= w.x + w.y + w.z; vec3 q = vOP * 13.; gCl = texture2D( tCloth, q.zy ).g * w.x + texture2D( tCloth, q.xz ).g * w.y + texture2D( tCloth, q.xy ).g * w.z; diffuseColor.rgb *= gCl * gCl * 1.35; }')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = bumpN( - vViewPosition, normal, vec2( dFdx( gCl ), dFdy( gCl ) ) * .0011, faceDirection );'); };
+  m.customProgramCacheKey = () => 'tailor'; return m;
+}
+function* tailorTop(D, R) { // chest, shoulders and sleeves in one
+  const f = tlrField(D, R), C = TLR_CUT[D.id], fem = D.sex === 'f', st = f.st, wd = fem ? 27 : 30.5, up = C.top + 1;
+  const m = yield* netsGen((x, y, z) => f(x, y, z), [-wd, Math.min(C.seam - 1, f.wri[1] - 2), -17], [wd, up, 17], TLR.h * DQF(), (x, y, z, nx, ny, nz, o) => {
+    f(x, y, z, true); const v = clamp(-st.fold * .55, 0, .3), wear = st.arm > .5 ? .1 * Math.exp(-(((y - f.elb[1]) / 5) ** 2)) * sstep(.2, -.8, nz) : 0, cut = st.arm > .5 && y < f.end[1] + 1.4 && ny < -.8 ? .12 : 1, c = (1 - .34 * st.seam - v + wear + .04 * (vn3(x * .5, y * .5, z * .5) - .5)) * cut;
+    o[0] = o[1] = o[2] = c; o[3] = sdfAO(f, x, y, z, nx, ny, nz, 3.2) * .8 + .2; o[4] = 1; o[5] = 0; }, 2.1);
+  return { g: netsGeo(m, .01), f };
+}
+function* tailorCoat(D, R, keys, grp, coatM, lining) {
+  const C = TLR_CUT[D.id], fem = D.sex === 'f', sy = C.seam / 100, topM = tailorMat(D.coat, DM.twill), aux = g => { const n = g.attributes.position.count, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = .86; a[i * 4 + 1] = 1; } g.setAttribute('aux', new THREE.BufferAttribute(a, 4)); return g; }, add = m => { if (Array.isArray(m.material) && m.material[0] === topM) aux(m.geometry); grp.add(m); return m; };
+  TLR.top = topM; TLR.aux = aux; const T = yield* tailorTop(D, R); add(new THREE.Mesh(T.g, topM)); yield;
+  // the skirt of the coat, from the waist seam down: folds that start at the seam and open toward the hem
+  const low = keys.filter(k => k.y < sy - .02).concat([Object.assign(keyAt(keys, sy + .004), { y: sy + .004 })]), hem = keys[0].y;
+  const rows = torsoRings(low, 132, .011, { seams: fem ? [Math.PI / 2, -Math.PI / 2, Math.PI, .62, -.62, 2.45, -2.45] : [Math.PI / 2, -Math.PI / 2, Math.PI, .78, -.78, 2.35, -2.35], hSeams: [hem + .018], wrinkle: .012, mod: (th, y) => tlrSkirt(D, th, y) });
+  rows.forEach((r, i) => r.forEach((p, j) => { const th = Math.atan2(p[0], p[2]), k = 1 - .4 * clamp(-tlrFold(th), 0, 1) * sstep(sy - .02, hem, p[1]) ** .7; const c = rows.cols[i][j]; c[0] *= k; c[1] *= k; c[2] *= k; })); // the hollows of the folds are darker
+  add(new THREE.Mesh(shellGeo(rows, .006, false), [topM, lining])); yield;
+  // the waistband that joins them
+  const strip = (y0, y1, off, thick, th0, th1, n, cols) => { const rs = []; for (let i = 0; i <= 4; i++) { const y = lerp(y0, y1, i / 4), K = keyAt(keys, y), r = []; for (let j = 0; j <= n; j++) { const th = lerp(th0, th1, j / n), p = ringPt(K, th, y), nn = v3.norm([p[0] / K.a / K.a, 0, (p[2] - (K.cz || 0)) / (p[2] > (K.cz || 0) ? K.f * K.f : K.b * K.b)]), o = off * (i === 0 || i === 4 ? .5 : 1); r.push([p[0] + nn[0] * o, y, p[2] + nn[2] * o]); } rs.push(r); } rs.cols = rs.map((r, i) => r.map(() => { const c = i === 0 || i === 4 ? .62 : 1; return [c, c, c]; })); return new THREE.Mesh(shellGeo(rs, thick, false), [topM, lining]); };
+  const g0 = fem ? .001 : (keyAt(keys, sy).gap || 0) + .02; add(strip(sy - .011, sy + .013, .0052, .003, g0, TAU - g0, 96));
+  // the front edge: one side buttoned over the other, stitched along both edges
+  { const w = fem ? .015 : .0175, top = keys[keys.length - 1].y - .012, rs = [], N = 6; for (let y = sy + .006; y <= top; y += .011) { const r = []; for (let j = 0; j <= N; j++) { const x = lerp(-w, w, j / N), s = surfAt(keys, x || 1e-4, y), e = j === 0 || j === N ? .0012 : .0048; r.push([x, y, s.p[2] + e]); } rs.push(r); } rs.cols = rs.map(r => r.map((p, j) => { const c = j === 0 || j === N ? .5 : j === 1 || j === N - 1 ? .8 : 1; return [c, c, c]; })); add(new THREE.Mesh(shellGeo(rs, .003, false), [topM, lining])); }
+  // cuffs: turned back, with two buttons
+  const bM = fem ? DM.metal(D.buttons) : new THREE.MeshStandardMaterial({ color: D.buttons, roughness: .25 }), bG = buttonGeo(fem ? .0062 : .007);
+  for (const sd of [-1, 1]) { const f = T.f, P = k => [(f.wri[0] + f.dn[0] * k) * sd / 100, (f.wri[1] + f.dn[1] * k) / 100, (f.wri[2] + f.dn[2] * k) / 100], r0 = C.sl[3] / 100, pts = [], rs = [], N = 26; for (let i = 0; i <= 9; i++) pts.push(P(lerp(-6.6, 1.1, i / 9)));
+    const up = new THREE.Vector3(...P(-5)).sub(new THREE.Vector3(...P(0))).normalize(), Z = new THREE.Vector3(0, 0, 1).addScaledVector(up, -up.z).normalize(), X = new THREE.Vector3().crossVectors(up, Z);
+    pts.forEach((p, i) => { const r = []; const rr = r0 + (i === 0 ? .0012 : i === 9 ? .0036 : .0046) + .0025 * (1 - i / 9); for (let j = 0; j < N; j++) { const a = -j / N * TAU, wv2 = 1 + .025 * Math.sin(a * 3 + sd) * (i / 9), c = Math.cos(a) * rr * wv2, s = Math.sin(a) * rr * wv2; r.push([p[0] + X.x * c + Z.x * s, p[1] + X.y * c + Z.y * s, p[2] + X.z * c + Z.z * s]); } rs.push(r); }); rs.cols = rs.map((r, i) => r.map(() => { const c = i === 0 ? .55 : i === 9 ? .8 : 1; return [c, c, c]; }));
+    const test = new THREE.Vector3().subVectors(new THREE.Vector3(...rs[3][0]), new THREE.Vector3(...pts[3])); add(new THREE.Mesh(shellGeo(rs, .004, true), [topM, lining]));
+    for (const k of [-4.6, -2.2]) { const p = P(k), a = (sd > 0 ? .5 : Math.PI - .5), q = X.clone().multiplyScalar(Math.cos(a)).addScaledVector(Z, -Math.sin(a) * 1), b = new THREE.Mesh(bG, bM); q.set(sd * .75, 0, -.66).addScaledVector(up, -q.dot(up)).normalize(); placeOn(b, [p[0] + q.x * (r0 + .0062), p[1] + q.y * (r0 + .0062), p[2] + q.z * (r0 + .0062)], [q.x, q.y, q.z], 0, 0); add(b); } }
+  yield;
+  // the collar: it stands, leans in to the neck, folds over at the top and opens in a V; a dark shirt underneath
+  { const K0 = keys[keys.length - 1], cz = K0.cz, yb = fem ? [1.466, 1.482] : [1.581, 1.6], yt = fem ? [1.514, 1.541] : [1.642, 1.672], nC = 56, NR = 8, rs = [];
+    for (let r = 0; r <= NR; r++) { const t = r / NR, gap = lerp(.03, .3, t ** 1.2), row = []; for (let j = 0; j < nC; j++) { const th = gap + (TAU - 2 * gap) * j / (nC - 1), bk = (1 - Math.cos(th)) / 2, y = lerp(lerp(yb[0], yb[1], bk), lerp(yt[0], yt[1], bk), t), s = 1.03 - .1 * t + .055 * sstep(.62, 1, t) + .012 * Math.sin(th * 5) * t; row.push([Math.sin(th) * K0.a * s, y, cz + Math.cos(th) * (Math.cos(th) > 0 ? K0.f : K0.b) * s * 1.04]); } rs.push(row); }
+    rs.cols = rs.map((r, i) => r.map((p, j) => { const c = i === NR || i === 0 || j === 0 || j === nC - 1 ? .6 : i === NR - 1 || j === 1 || j === nC - 2 ? .85 : 1; return [c, c, c]; })); add(new THREE.Mesh(shellGeo(rs, .006, false), [topM, lining]));
+    const sr = []; for (let i = 0; i <= 5; i++) { const t = i / 5, y = lerp(yb[0] - .02, yb[0] + (fem ? .022 : .032), t), s = .9 - .1 * t, r = []; for (let j = 0; j < 30; j++) { const th = j / 30 * TAU; r.push([Math.sin(th) * K0.a * s, y + (1 - Math.cos(th)) * .008, cz + Math.cos(th) * (Math.cos(th) > 0 ? K0.f : K0.b) * s]); } sr.push(r); }
+    add(new THREE.Mesh(gridGeo(sr, { wrap: true }), new THREE.MeshStandardMaterial({ color: fem ? 0xd8d2c8 : 0x15161a, roughness: .95, side: THREE.DoubleSide, map: DM.fine }))); }
+  yield;
+}
+
+// ============================================================ CLOTH ON EVERYBODY ELSE: a weave, and the creases of clothes that haven't been taken off in a year
+const FIGC = { weave: { value: null }, wr: { value: null } };
+function T_creases() { // soft folds in every direction, lit from one side, with old stains in between
+  const S = 256, c = cv(S, S), g = cx(c), r = makeRng(4242); g.fillStyle = '#808080'; g.fillRect(0, 0, S, S);
+  const st = (x, y, a, L, w, k) => { for (const [o, col] of [[-.5, `rgba(255,255,255,${k})`], [.5, `rgba(0,0,0,${k * 1.25})`]]) for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); const nx = -Math.sin(a) * w * o, ny = Math.cos(a) * w * o, b = r0; g.moveTo(x + dx + nx, y + dy + ny); g.quadraticCurveTo(x + dx + nx + Math.cos(a + b) * L * .5, y + dy + ny + Math.sin(a + b) * L * .5, x + dx + nx + Math.cos(a) * L, y + dy + ny + Math.sin(a) * L); g.stroke(); } }; let r0 = 0;
+  g.filter = 'blur(5px)'; for (let i = 0; i < 26; i++) { r0 = r.f(-.5, .5); st(r.f(0, S), r.f(0, S), r.f(-.6, .6) + (r.chance(.3) ? 1.4 : 0), r.f(50, 130), r.f(5, 11), r.f(.16, .34)); }
+  g.filter = 'blur(2px)'; for (let i = 0; i < 40; i++) { r0 = r.f(-.6, .6); st(r.f(0, S), r.f(0, S), r.f(-.8, .8), r.f(16, 52), r.f(2, 4), r.f(.12, .26)); }
+  g.filter = 'blur(7px)'; for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(0,0,0,${r.f(.08, .2)})`; g.beginPath(); g.ellipse(r.f(30, S - 30), r.f(30, S - 30), r.f(8, 26), r.f(8, 26), 0, 0, TAU); g.fill(); } g.filter = 'none';
+  return mkTex(c);
+}
+function figCloth(m) {
+  if (!m || m.userData.cloth || !m.isMeshStandardMaterial || !m.vertexColors) return m; m.userData.cloth = true;
+  if (!FIGC.wr.value) { FIGC.wr.value = T_creases(); FIGC.weave.value = fabricTex('twill', 3); }
+  const own = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
+  m.onBeforeCompile = function (sh, r) {
+    if (own) own.call(this, sh, r); sh.uniforms.tFw = FIGC.weave; sh.uniforms.tFc = FIGC.wr;
+    sh.vertexShader = 'varying vec3 vFP; varying vec3 vFN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFP = position; vFN = normal;');
+    sh.fragmentShader = 'uniform sampler2D tFw; uniform sampler2D tFc; varying vec3 vFP; varying vec3 vFN; float gFh;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{ float wx = abs( vFN.x ), wz = abs( vFN.z ) + .001; wx = wx * wx * wx; wz = wz * wz * wz; float ws = wx + wz; wx /= ws; wz /= ws;
+  float we = texture2D( tFw, vFP.zy * 15. ).g * wx + texture2D( tFw, vFP.xy * 15. ).g * wz, cr = texture2D( tFc, vFP.zy * 2.6 + .37 ).g * wx + texture2D( tFc, vFP.xy * 2.6 ).g * wz;
+  float sk = smoothstep( 1.12, 1.34, vColor.r / max( vColor.g, .002 ) ) * smoothstep( .02, .06, vColor.r ), ck = 1. - .75 * sk; // less on bare skin
+  gFh = ( we * .16 + cr * 1.5 ) * ck; diffuseColor.rgb *= mix( 1., we * we * 1.9, ck * .8 ) * ( 1. + ( cr - .5 ) * 1.15 * ck ); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition ), r1 = cross( py, normal ), r2 = cross( normal, px ); float dt = dot( px, r1 ) * faceDirection; vec3 gr = sign( dt ) * ( dFdx( gFh ) * r1 + dFdy( gFh ) * r2 ) * .0085; normal = normalize( abs( dt ) * normal - gr ); }`);
+  };
+  m.customProgramCacheKey = () => key + '|cloth'; m.needsUpdate = true; return m;
+}
+function armBend(g, a) { // nobody's arms hang dead straight: from the elbow down they come forward a little
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i), b = a * sstep(-.25, -.35, y); if (b <= 0) continue; const c = Math.cos(b), s = Math.sin(b), u = y + .3; p.setY(i, -.3 + u * c + z * s); p.setZ(i, z * c - u * s); } g.computeVertexNormals(); return g;
+}
+
+
+// ============================================================ THE BEGINNING: it knows you're coming before you leave the house
+// 1. on the news, for half a second, a window of the school is lit and somebody is standing in it
+// 2. the TV turns itself off, and in the dark glass there's your living room, with you on the couch. And then someone behind you
+// 3. after Rosa hangs up, somebody on the line is still taking attendance
+// 4. while you get ready the TV comes back on, and it's about you
+// 5. three knocks at the front door, nobody there, and a tardy slip with your name on it
+// 6. a student under the street lamp   7. a voice on the car radio   8. the lobby lights come on, and the class is at the glass
+const BG = { auto: true, tv: '', fig: 0, dT: 0, dim: 0, lean: 0, died: false, back: false, knocked: false, kT: 0, shake: 0, st: 'off', seen: 0, sT: 0, radio: false, row: null, rT: -1, rowDone: false, face: 0, log: [] };
+Object.assign(IS.en, { line: 'On the line', kids: 'Many voices', carradio: 'Car radio', bSlip: 'Read the slip', skT: 'Tap ▸', b2: 'ONE STUDENT IS STILL MISSING', bT: '{NAME}: ABSENT  ·  THE BELL WILL NOT WAIT  ·  ' });
+Object.assign(IS.es, { line: 'En la línea', kids: 'Muchas voces', carradio: 'Radio del auto', bSlip: 'Leer el aviso', skT: 'Toca ▸', b2: 'TODAVÍA FALTA UN ALUMNO', bT: '{NAME}: AUSENTE  ·  LA CAMPANA NO ESPERA  ·  ' });
+Object.assign(BLIP, { line: [150, 'sawtooth', .022], kids: [690, 'triangle', .035], carradio: [215, 'square', .02] });
+const BG_ROLL = [
+  { who: 'line', en: '…', es: '…', fx: () => sfxBgLine() },
+  { who: 'line', en: '{sur}, {first}.', es: '{sur}, {first}.' },
+  { who: 'kids', en: 'Absent.', es: 'Ausente.', fx: () => sfxBgKids() },
+  { who: 'you', en: ['Rosa? Who’s on this line?', 'Rosa? Who else is on this call?'], es: ['¿Rosa? ¿Quién está en la línea?', '¿Rosa? ¿Quién más está en esta llamada?'], fx: () => sfxBgTone() },
+];
+const BG_RADIO = [{ who: 'carradio', en: 'Good morning, Ashgrove. Attendance will be taken at the last bell.', es: 'Buenos días, Ashgrove. Se pasará lista en la última campana.' }];
+const BG_AFTER = [{ who: 'you', en: ['There were people in the lobby. Kids. Just standing there.', 'I counted fourteen kids at the glass. Now there’s nobody.'], es: ['Había gente en el vestíbulo. Niños. Ahí parados.', 'Conté catorce niños en el vidrio. Y ahora no hay nadie.'] }];
+const BG_SLIP = { kind: 'slip', en: ['TARDY SLIP', 'Student|{NAME}\nClass began|8:00\nArrived|\nReason|\nBring this to|Main Office', 'Signed: Principal Crane'], es: ['AVISO DE RETARDO', '{ALUMNO}|{NAME}\nHora de entrada|8:00\nHora de llegada|\nMotivo|\nEntregar en|Dirección', 'Firma: directora Crane'],
+  say: [{ who: 'you', en: ['I graduated from that school nine years ago.', 'I never went to that school. So how does it know my name?'], es: ['Yo salí de esa escuela hace nueve años.', 'Yo nunca estudié en esa escuela. ¿Por qué tiene mi nombre?'] }] };
+const bgName = () => det_().name.toUpperCase();
+
+// ---------------------------------------------------------------- what the TV shows. It draws on the TV's own picture; true: that's all there is to show
+function bgTV(g, w, h, t) {
+  if (BG.tv === 'you') { // the same live shot, closer, with every light in the building on
+    const j = Math.random() < .08 ? (Math.random() - .5) * 26 : 0; g.fillStyle = '#04060b'; g.fillRect(0, 0, w, h); g.save(); g.translate(j, 0); g.fillStyle = '#0b0d12'; g.fillRect(-10, 40, w + 20, 186); g.fillRect(228, -20, 70, 90);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { const x = 14 + i * 56, y = 54 + r * 50; g.fillStyle = 'rgba(214,190,132,.8)'; g.fillRect(x, y, 38, 34); for (let k = 0; k < 2; k++) { const X = x + 11 + k * 17, s = ((i * 7 + r * 3 + k) % 4); g.fillStyle = '#07070a'; g.beginPath(); g.ellipse(X, y + 13 + s, 4.4, 5.6, 0, 0, TAU); g.fill(); g.fillRect(X - 7.5, y + 19 + s, 15, 15 - s); } } g.restore();
+    g.fillStyle = '#c62828'; g.fillRect(18, 14, 58, 20); hText(g, it_('live'), 47, 25, 12, '#fff', 'center', 'Arial, sans-serif', 'bold'); g.fillStyle = '#f2f2f2'; g.fillRect(0, 222, w, 34); hText(g, it_('b2'), 12, 239, 17, '#111', 'left', 'Arial, sans-serif', 'bold');
+    g.fillStyle = '#5a0d0d'; g.fillRect(0, 256, w, 32); g.fillStyle = '#f4e8e8'; g.font = 'bold 14px Arial, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; const tk = it_('bT').replace('{NAME}', bgName()), tw = g.measureText(tk).width, off = (t * 46) % tw; for (let x = -off; x < w; x += tw) g.fillText(tk, x + 70, 272);
+    g.fillStyle = '#2a0505'; g.fillRect(0, 256, 64, 32); hText(g, '3:07', 32, 272, 14, '#fff', 'center', 'Arial, sans-serif', 'bold'); bgNoise(g, w, h, .1); return true;
+  }
+  return false;
+}
+function bgNoise(g, w, h, k) { for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},${Math.random() * k * 2})`; g.fillRect(0, Math.random() * h, w, 1 + Math.random() * 2.4); } for (let i = 0; i < 500 * k * 8; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .5})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }
+const bgGlitchOn = () => BG.auto && INTRO.step === 'news' && SAY.cur === NEWS[2] && SAY.t > .7 && SAY.t < 1.55;
+function bgGlitch(g, w, h) { // one window, and whoever is in it
+  if (!bgGlitchOn()) return; g.fillStyle = 'rgba(236,206,140,.95)'; g.fillRect(236, 146, 26, 32); g.fillStyle = '#050507'; g.beginPath(); g.ellipse(249, 158, 5, 6.4, 0, 0, TAU); g.fill(); g.fillRect(241, 164, 16, 14);
+  g.fillStyle = '#0a1d4d'; g.fillRect(0, 256, 64, 32); hText(g, '3:07', 32, 272, 13, '#fff', 'center', 'Arial, sans-serif', 'bold'); bgNoise(g, w, h, .09);
+}
+
+// ---------------------------------------------------------------- sounds
+function sfxBgOff() { if (!AU.ctx) return; const t = AU.ctx.currentTime, p = sndAt(HOUSE.tvPos.x, HOUSE.tvPos.y, HOUSE.tvPos.z); nburst(t, .05, 3200, 2, .3, .1, p); tone(t, .4, 1500, 60, 'sine', .07, .1, p); tone(t + .7, 6, 50, 46, 'sine', .16, .3); tone(t + 1.1, 5.4, 75.5, 70, 'triangle', .035, .4); }
+function sfxBgLine() { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, 9, 1700, .5, .05, .1); nburst(t, 9, 420, .6, .05, .1); for (let k = 0; k < 30; k++) { tone(t + .3 + k * .06, .06, 1240, 1236, 'square', .007, .7); tone(t + .3 + k * .06, .05, 2110, 2100, 'sine', .008, .7); } } // a class bell, a long way down the wire
+function sfxBgKids() { if (!AU.ctx) return; const t = AU.ctx.currentTime; for (let i = 0; i < 9; i++) { const f = RV.f(270, 420), d = RV.f(0, .07); tone(t + d, .3, f, f * .93, 'sawtooth', .012, .6, RV.f(-.6, .6)); tone(t + .32 + d, .5, f * .92, f * .74, 'sawtooth', .012, .6, RV.f(-.6, .6)); } nburst(t + .3, .2, 5200, 2, .03, .5); }
+function sfxBgTone() { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, .04, 2400, 3, .2, .1); for (let i = 0; i < 4; i++) tone(t + .5 + i * .62, .32, 425, 425, 'sine', .055, .05); }
+function sfxBgKnock() { if (!AU.ctx) return; const t = AU.ctx.currentTime, d = HOUSE.frontDoor, x = d.x + .45, z = d.z, r = Math.hypot(x - camera.position.x, z - camera.position.z), v = 1.1 / (1 + r * .12), p = sndAt(x, d.y + 1.4, z); for (const k of [0, .46, .92]) { nburst(t + k, .09, 210, 1.3, .9 * v, .35, p, 'lowpass'); tone(t + k, .13, 128, 62, 'sine', .7 * v, .3, p); nburst(t + k, .03, 1500, 2, .16 * v, .3, p); } }
+function sfxBgStatic(p, v = 1) { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, 1.3, 2700, .5, .12 * v, .15, p); nburst(t, .05, 900, 2, .3 * v, .1, p); tone(t + .1, 1.6, 98, 96, 'sawtooth', .02 * v, .2, p); }
+function sfxBgLobby(on) { if (!AU.ctx) return; const t = AU.ctx.currentTime, p = sndAt(2, 3, 46); nburst(t, .09, 260, 1.2, .8, .6, p, 'lowpass'); nburst(t, .04, 1900, 3, .3, .6, p); if (on) { tone(t, 1.3, 120, 119, 'sawtooth', .035, .4, p); tone(t + .05, 3.4, 58, 41, 'sine', .3, .5); tone(t + .05, 3, 61.5, 43, 'sine', .22, .5); } }
+
+// ---------------------------------------------------------------- things that have to exist: the slip on the step, the class behind the glass
+function bgRowTex() { // five of them, with the light behind: blazers, a skirt or two, hands at their sides
+  const c = cv(1280, 512), g = cx(c), R = makeRng(3071); for (let i = 0; i < 5; i++) { const X = 128 + i * 256, girl = i % 2 === 1, sh = R.f(48, 58), ln = R.f(-4, 4); g.save(); g.translate(X, 0); g.fillStyle = '#060709';
+    const body = () => { g.beginPath(); g.moveTo(-15, 118); g.quadraticCurveTo(-20, 128, -sh + 6, 138); g.quadraticCurveTo(-sh - 4, 148, -sh - 6, 190); g.lineTo(-sh - 9, 292); g.quadraticCurveTo(-sh - 8, 312, -sh + 1, 311); g.lineTo(-sh + 8, 296); g.lineTo(-sh + 15, 200); g.lineTo(-38, 268); if (girl) { g.lineTo(-54, 346); g.lineTo(-30, 348); g.lineTo(-29, 500); g.lineTo(-8, 502); g.lineTo(-4, 350); g.lineTo(4, 350); g.lineTo(8, 502); g.lineTo(29, 500); g.lineTo(30, 348); g.lineTo(54, 346); } else { g.lineTo(-37, 330); g.lineTo(-33, 498); g.lineTo(-8, 502); g.lineTo(-2, 330); g.lineTo(2, 330); g.lineTo(8, 502); g.lineTo(33, 498); g.lineTo(37, 330); }
+      g.lineTo(38, 268); g.lineTo(sh - 15, 200); g.lineTo(sh - 8, 296); g.lineTo(sh - 1, 311); g.quadraticCurveTo(sh + 8, 312, sh + 9, 292); g.lineTo(sh + 6, 190); g.quadraticCurveTo(sh + 4, 148, sh - 6, 138); g.quadraticCurveTo(20, 128, 15, 118); g.closePath(); }; body(); g.fill(); g.save(); body(); g.clip(); g.filter = 'blur(3px)'; g.strokeStyle = 'rgba(150,128,88,.5)'; g.lineWidth = 6; body(); g.stroke(); g.restore();
+    g.save(); g.translate(ln, 78); g.rotate(ln * .02); g.fillStyle = '#060709'; g.beginPath(); g.ellipse(0, 6, 25, 34, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(0, -8, 30, 29, 0, 0, TAU); g.fill(); if (girl) { g.beginPath(); g.moveTo(-30, -8); g.quadraticCurveTo(-38, 50, -28, 82); g.lineTo(28, 82); g.quadraticCurveTo(38, 50, 30, -8); g.fill(); } g.fillRect(-12, 30, 24, 20);
+    g.fillStyle = 'rgba(196,186,160,.5)'; for (const x of [-9, 9]) { g.beginPath(); g.arc(x, 4, 2.1, 0, TAU); g.fill(); } g.restore(); g.restore(); }
+  return mkTex(c, { repeat: false });
+}
+function buildBegin() {
+  const R = BG.row = { grp: new THREE.Group(), light: { x: 4.5, y: 4.4, z: 46, col: [1, .86, .62], base: 0, range: 18, mode: 'steady', ph: 1 } }; LIVE.push(R.light);
+  const G = [], uv = (g, i) => { const a = g.attributes.uv; for (let k = 0; k < 4; k++) a.setX(k, (i + a.getX(k)) / 5); }; for (let i = 0; i < 14; i++) { const h = 1.56 + lvH(i, 3, 7) * .3, g = new THREE.PlaneGeometry(h * .5, h); uv(g, (i * 3 + (i >> 2)) % 5); g.rotateY(-Math.PI / 2); g.translate(1.15 + lvH(i, 5, 2) * .35, h / 2 + .01, 36.4 + i * 1.43 + (lvH(i, 8, 1) - .5) * .4); G.push(g); }
+  const m = new THREE.Mesh(mergeGeometries(G), new THREE.MeshBasicMaterial({ map: bgRowTex(), alphaTest: .45, side: THREE.DoubleSide })); R.grp.add(m);
+  const c = cv(256, 128), g = cx(c), gr = g.createRadialGradient(128, 74, 4, 128, 74, 128); gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(.5, 'rgba(190,140,80,.55)'); gr.addColorStop(1, 'rgba(60,40,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+  R.glow = new THREE.Mesh(new THREE.PlaneGeometry(31, 8.6).rotateY(-Math.PI / 2).translate(6.5, 3.4, 46), new THREE.MeshBasicMaterial({ map: mkTex(c, { repeat: false }), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); R.grp.add(R.glow); R.grp.visible = false; scene.add(R.grp);
+  // the street lamp's light, where it falls
+  { const L = HOUSE.street, H = L.y + .1, m = new THREE.ShaderMaterial({ uniforms: { uCol: { value: new THREE.Color(1, .7, .36) }, uI: { value: .2 }, uLin: FX.uLin, uH: { value: H } }, vertexShader: CONE_V, fragmentShader: CONE_F, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    BG.cone = new THREE.Mesh(new THREE.CylinderGeometry(.2, 2.9, H, 28, 1, true), m); BG.cone.position.set(L.x, L.y - H / 2, L.z + .7); BG.cone.renderOrder = 4; HOUSE.group.add(BG.cone); L.far = true; L.range = 20;
+    BG.pool = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 6.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: discTex(), color: 0xffb060, transparent: true, opacity: .34, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); BG.pool.position.set(L.x, -.1, L.z + 1.5); BG.pool.renderOrder = 3; HOUSE.group.add(BG.pool); }
+  // the slip, half under the door mat's side of the step
+  const q = new THREE.PlaneGeometry(.2, .125), [a, b, c2, d] = PP_UV(6), U = q.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, a + U.getX(i) * (c2 - a), b + U.getY(i) * (d - b)); q.rotateX(-Math.PI / 2); q.rotateY(.35);
+  const D = HOUSE.frontDoor, x = D.x + .42, z = D.z - .62; BG.slip = new THREE.Mesh(q, PP.mesh.material); BG.slip.position.set(x, .2, z); BG.slip.visible = false; HOUSE.group.add(BG.slip);
+  const gl = new THREE.Sprite(INTRO.glints.keys.material.clone()); gl.scale.setScalar(.26); gl.position.set(0, .06, 0); BG.slip.add(gl); BG.glint = gl;
+  ACTS.push(BG.act = { x, y: .3, z, r: 2.3, on: () => BG.slip.visible && INTRO.on && INTRO.step !== 'drive', label: () => it_('bSlip'), use: () => { BG.read = true; openPaper(BG_SLIP, BG_SLIP.say); } });
+}
+function bgReset() {
+  if (HOUSE.tvScreen) HOUSE.tvScreen.material.map = TVS.t; Object.assign(BG, { tv: '', fig: 0, dT: 0, dim: 0, lean: 0, died: false, back: false, knocked: false, kT: 0, shake: 0, st: 'off', seen: 0, sT: 0, radio: false, rT: -1, rowDone: false, face: 0, read: false, sfx2: false, log: [] });
+  if (BG.slip) { const p = BG.slip.position; p.y = (groundAt(p.x, p.z, 1.2) || 0) + .012; BG.act.y = p.y + .1; BG.slip.visible = false; } if (BG.row) { BG.row.grp.visible = false; BG.row.light.base = 0; } bgStudent(false); if (HOUSE.lamp) { HOUSE.lamp.base = 2.4; HOUSE.lights[2].base = 3; } bgLamp(1);
+}
+function bgFov(k) { const p = innerWidth / innerHeight < 1 ? SET.fov + 10 : SET.fov, f = p * (1 - .3 * sstep(0, 1, k)); if (Math.abs(camera.fov - f) > .01) { camera.fov = f; camera.updateProjectionMatrix(); } }
+function bgLamp(k) { if (!HOUSE.street) return; HOUSE.street.base = 6.5 * k; if (BG.cone) { BG.cone.material.uniforms.uI.value = .2 * k; BG.pool.material.opacity = .34 * k; } const m = PROPS.h_lamphead && PROPS.h_lamphead.mesh; if (m && WORLD.cur === 'house') m.visible = k > .3; }
+function bgStudent(on) { const M = CAST.miss && CAST.miss[1]; if (!M) return; if (!on) { if (BG.stOn) { M.root.visible = false; M.F.head.rotation.set(0, 0, 0); } BG.stOn = false; return; } BG.stOn = true; const x = hX(8.1), z = hZ(-14.3); M.root.position.set(x, -.12, z); M.root.rotation.set(0, Math.atan2(PL.x - x, PL.z - z), 0); M.F.head.rotation.set(.1, 0, .16); fcSet(M.F, .05); M.root.visible = true; }
+function bgMirror() { // the living room as the screen sees it: you on the couch, whoever's behind you, and the lamp
+  const S = HOUSE.tvScreen, tv = HOUSE.tvPos; if (!BG.rt) { BG.rt = new THREE.WebGLRenderTarget(512, 288, { type: THREE.HalfFloatType }); const t = BG.rt.texture; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; BG.mc = new THREE.PerspectiveCamera(30, 1.18 / .66, 1, 24); }
+  const D = clamp(camera.position.x - tv.x, .9, 4), C = BG.mc; C.position.set(tv.x - D, tv.y, tv.z); C.near = D + .03; C.fov = 2 * Math.atan(.33 / D) / DEG; C.rotation.set(0, -Math.PI / 2, 0); C.updateProjectionMatrix(); C.updateMatrixWorld();
+  const id = det_().id, i = DETS.findIndex(d => d.id === id), P = DET.ready && DET.people[i]; if (P && BG.meId !== id) { if (BG.me) scene.remove(BG.me); BG.me = P.clone(true); BG.me.visible = false; BG.me.traverse(o => { o.castShadow = false; }); scene.add(BG.me); BG.meId = id; }
+  if (BG.me) { BG.me.position.set(hX(3.5), HOUSE.fl + 1.12 - (P ? P.userData.rig.headY : 1.77), hZ(2.7)); BG.me.rotation.set(0, -Math.PI / 2, 0); }
+  const K = SB.kid, f = BG.fig; C.layers.enable(1); // the same kid who'll be behind you on the security camera
+  if (K && f) { const two = f === 2; K.root.position.set(hX(two ? 4.6 : 7.9), HOUSE.fl, hZ(two ? 2.2 : 1.9)); K.root.rotation.set(0, -Math.PI / 2 + (two ? -.1 : -.12), 0); K.head.rotation.set(two ? lerp(.34, -.04, sstep(4.6, 5.6, INTRO.t)) : .3, 0, two ? .2 : .1); fcSet(K, two ? .05 + .45 * sstep(5.1, 6.2, INTRO.t) : .05); K.eyes.visible = two && INTRO.t > 5; K.eyes.scale.set(.96, .8, .5); }
+  const u = ENV.u, au = renderer.shadowMap.autoUpdate, ul = FX.uLin.value, hz = u.uHz.value.x, rf = u.uRefl.value.x, dv = FX.dust ? FX.dust.visible : false; renderer.shadowMap.autoUpdate = false; FX.uLin.value = 1; u.uHz.value.x = 0; u.uRefl.value.x = 0; if (FX.dust) FX.dust.visible = false;
+  const tvm = S.visible; S.visible = false; if (BG.me) BG.me.visible = true; if (K && f) K.root.visible = true; renderer.setRenderTarget(BG.rt); renderer.render(scene, C); renderer.setRenderTarget(null);
+  S.visible = tvm; if (BG.me) BG.me.visible = false; if (K) { K.root.visible = false; K.eyes.visible = false; } renderer.shadowMap.autoUpdate = au; FX.uLin.value = ul; u.uHz.value.x = hz; u.uRefl.value.x = rf; if (FX.dust) FX.dust.visible = dv;
+  S.material.map = BG.rt.texture; S.material.color.setScalar(IS_TOUCH ? .74 : .5);
+}
+const _bgV = new THREE.Vector3(), bgFacing = (x, y, z) => { camera.getWorldDirection(_bgV); const c = camera.position, dx = x - c.x, dy = y - c.y, dz = z - c.z, d = Math.hypot(dx, dy, dz) || 1; return (dx * _bgV.x + dy * _bgV.y + dz * _bgV.z) / d; };
+
+// ---------------------------------------------------------------- every frame
+function bgUpdate(dt) {
+  if (!BG.auto || !BG.row) return;
+  if (INTRO.on && WORLD.cur === 'house') bgHouse(dt); else if (BG.stOn) bgStudent(false);
+  if (INTRO.on && INTRO.step === 'drive' && !BG.radio && INTRO.t > 1.7) { BG.radio = true; BG.log.push('radio'); sfxBgStatic(0, .8); say(BG_RADIO); }
+  if (!INTRO.on && WORLD.cur === 'school') bgLot(dt);
+}
+function bgHouse(dt) {
+  const tv = HOUSE.tvPos, out = !!(PL.zone && PL.zone.outside), n = +INTRO.has.badge + +INTRO.has.light + +INTRO.has.keys;
+  // the TV goes dark, and a dark screen is a mirror. The lamp dips, and there's somebody by the kitchen; it dips again, and they're right behind you
+  if (INTRO.step === 'quiet' && !BG.died && INTRO.t > .4) { BG.died = true; setTV(false); BG.tv = 'dark'; BG.log.push('dark'); sfxBgOff(); }
+  const q = INTRO.step === 'quiet' && BG.died ? INTRO.t : -1, see = q > 0 && INTRO.sit > .5 && bgFacing(tv.x, tv.y, tv.z) > .75, dip = (a, b) => SET.calm ? sstep(a - .5, a, q) * (1 - sstep(b, b + .5, q)) : q > a && q < b ? 1 : 0, dk = Math.max(dip(2.0, 2.28), dip(4.0, 4.3));
+  BG.dim += ((q > 0 ? 1 : 0) - BG.dim) * (1 - Math.exp(-dt * 3)); HOUSE.lamp.base = 2.4 * (1 - .4 * BG.dim) * (1 - .96 * dk); HOUSE.lights[2].base = 3 * (1 - .64 * BG.dim) * (1 - .96 * dk);
+  if (q > 0) { const st = q > 4.15 ? 2 : q > 2.14 ? 1 : 0; if (st !== BG.fig) { BG.fig = st; if (see && AU.ctx) { const t = AU.ctx.currentTime; nburst(t, .05, 1700, 3, .16, .3); tone(t, 1.6, st === 2 ? 74 : 58, st === 2 ? 49 : 52, 'sine', .2, .4); } if (st === 2 && see) BG.log.push('behind'); } }
+  if (see) { BG.dT -= dt; if (BG.dT <= 0) { BG.dT = .066; bgMirror(); } } else if (BG.tv === 'dark') { HOUSE.tvScreen.material.map = TVS.t; HOUSE.tvScreen.material.color.set(0); BG.dT = 0; } // look away, or stand up, and it's only a TV that's off
+  if (q < 0 && BG.tv === 'dark') BG.tv = '';
+  { const lean = see && q > .9; BG.lean = lean ? Math.min(1, BG.lean + dt * .42) : Math.max(0, BG.lean - dt * 2.4); bgFov(BG.lean); } // you lean in to see
+  // and while you're getting ready, it comes back on
+  if (INTRO.callDone && !BG.back && n >= 2 && Math.hypot(PL.x - tv.x, PL.z - tv.z) > 2.6) { BG.back = true; setTV(true); BG.tv = 'you'; BG.log.push('you'); sfxBgStatic(sndAt(tv.x, tv.y, tv.z)); cc('tvhum', tv.x, tv.y, tv.z); }
+  // three knocks
+  if (INTRO.step === 'leave' && !BG.knocked && !out) { BG.kT += dt; if (BG.kT > 1.5 && Math.abs(HOUSE.frontDoor.ang) < .05) { BG.knocked = true; BG.shake = 1.4; BG.slip.visible = true; BG.log.push('knock'); sfxBgKnock(); cc('bgKnock', HOUSE.frontDoor.x, HOUSE.frontDoor.y + 1.4, HOUSE.frontDoor.z); } }
+  if (BG.shake > 0) { BG.shake -= dt; const k = 1.4 - BG.shake, d = HOUSE.frontDoor, b = [0, .46, .92].some(q => k > q && k < q + .09); if (Math.abs(d.target) < .01) { d.ang = b && BG.shake > 0 ? .012 : 0; setLeafMatrix(d); } }
+  if (BG.slip.visible) BG.glint.material.opacity = BG.read ? 0 : .3 + .3 * Math.sin(clock.t * 4);
+  // somebody under the street lamp
+  HOUSE.street.pri = out ? -1 : undefined;
+  const sx = hX(8.1), sz = hZ(-14.3), d = Math.hypot(PL.x - sx, PL.z - sz);
+  if (BG.st === 'off' && INTRO.callDone) { BG.st = 'wait'; bgStudent(true); }
+  if (BG.st === 'wait') { bgStudent(true); BG.sT += dt; if (out) { if (BG.seen === 0) BG.sT = 0; const calm = SET.calm, fl = !calm && BG.sT < 1.1 && hash1(Math.floor(BG.sT * 13)) > .55; bgLamp(fl ? .12 : 1); BG.seen = Math.max(BG.seen, .001); if (BG.sT > .5 && bgFacing(sx, 1.4, sz) > .93) BG.seen += dt; }
+    if (BG.seen > 1.7 || (out && d < 8.2 && BG.seen > .3)) { BG.st = 'dark'; BG.sT = 0; BG.log.push('student'); if (AU.ctx) { const t = AU.ctx.currentTime, p = sndAt(sx, 5, sz); nburst(t, .06, 1800, 3, .3, .4, p); tone(t, .5, 120, 60, 'sawtooth', .03, .3, p); } } }
+  if (BG.st === 'dark') { BG.sT += dt; const k = SET.calm ? 1 - sstep(0, .7, BG.sT) + sstep(1.6, 2.4, BG.sT) : BG.sT < 1.5 ? 0 : 1; bgLamp(k); if (BG.sT > .75) bgStudent(false); if (BG.sT > 2.4) { BG.st = 'gone'; bgLamp(1); } }
+}
+function bgLot(dt) { // from the parking lot: the lobby lights come on
+  const R = BG.row; if (BG.rowDone) return; if (FB.step !== 'arrive') { BG.rowDone = true; R.grp.visible = false; R.light.base = 0; return; }
+  if (BG.rT < 0) { if (PL.x > -34 && PL.x < -5 && PL.z > 28 && PL.z < 62 && !SAY.cur && bgFacing(0, 1.8, clamp(PL.z, 40, 52)) > .8) { BG.face += dt; if (BG.face > .3) { BG.rT = 0; BG.log.push('row'); sfxBgLobby(true); } } else BG.face = 0; if (BG.rT < 0) return; }
+  BG.rT += dt; const t = BG.rT, c = SET.calm, near = PL.x > -4.5, A = near ? Math.min(t, .9) : 1.35; // lit and full; dark; lit and empty; dark
+  if (near && t < 1.35) BG.rT = 1.35;
+  const k = c ? sstep(0, .5, t) * (1 - sstep(1.1, 1.6, t)) + sstep(2.3, 2.8, t) * (1 - sstep(3.4, 4, t)) : t < A ? (t < .16 && hash1(Math.floor(t * 40)) > .5 ? .25 : 1) : t < 2.1 ? 0 : t < 3.1 ? .9 : 0;
+  R.grp.visible = k > .02; R.grp.children[0].visible = t < 1.8; R.glow.material.opacity = .78 * k; R.light.base = 8 * k;
+  if (!BG.sfx2 && t >= 2.1) { BG.sfx2 = true; sfxBgLobby(false); }
+  if (t > 4.1) { BG.rowDone = true; BG.sfx2 = false; R.grp.visible = false; R.light.base = 0; say(BG_AFTER); }
+}
+
+
 // ============================================================ UI
 const STR = {
   en: { notes: 'Case notes', hints: 'Hints', enter: 'Enter the school', settings: 'Settings', credits: 'Credits', resume: 'Resume', quality: 'Quality', low: 'Low', med: 'Medium', high: 'High', bright: 'Brightness', sens: 'Look sensitivity', fov: 'Field of view', invert: 'Invert look', lang: 'Language', fps: 'Show FPS', back: 'Back', map: 'Map', floor: 'Floor', open: 'Open', close: 'Close', locked: 'Locked. It won’t budge.', loading: 'Building Ashgrove Academy', paused: 'Paused', kicker: 'Ashgrove Academy', sub: 'Last night its bell rang at 3:07. Two officers went in. Neither came out.', hintD: 'WASD move · mouse look · Shift run · C crouch · F flashlight · E open doors · M map · Esc pause', hintT: 'Left side: move (push all the way to run) · Right side: look (double-tap to turn around)', on: 'On', off: 'Off', you: 'You', clickToLook: 'Click to look around', rotate: 'Turn your phone sideways for the best view',
@@ -16590,7 +16925,7 @@ function updateHUD(dt) {
   else if (lf) p = lf.d.locked ? T_('lockd') : (Math.abs(lf.target) < .1 ? T_('open') : T_('close'));
   if (p !== UI.prompt) { UI.prompt = p; const el = $('prompt'); el.innerHTML = p ? (IS_TOUCH ? '' : '<kbd>E</kbd>') + p : ''; el.style.opacity = p ? 1 : 0; $('bUse').classList.toggle('ready', !!p); }
 }
-function use() { if (UI.act) { UI.act.use(); return; } if (UI.near) useDoor(UI.near); }
+function use() { if (UI.act) { UI.act.use(); return; } if (UI.near) { useDoor(UI.near); return; } if (sayCan()) saySkip(); }
 const TOUCH_LOOK = 3; // finger look speed (was 2.1)
 function quickTurn() { if (STATE === 'play') IN.tdx += Math.PI / (.0022 * SET.sens); } // half a turn, eased in by updatePlayer
 function toggleLight() { if (INTRO.on && !INTRO.has.light) { toast(it_('noLight')); return; } if (DOL.deadT > 0) { sfxClick(); return; } FL.on = !FL.on; sfxClick(); $('bLight').classList.toggle('on', FL.on); }
@@ -16735,6 +17070,7 @@ function bindUI() {
   };
   $('tzR').addEventListener('pointerup', endLook); $('tzR').addEventListener('pointercancel', endLook);
   const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); fn(); });
+  $('talk').addEventListener('pointerdown', e => { if (STATE === 'play' && sayCan()) { e.preventDefault(); e.stopPropagation(); saySkip(); } });
   tap('bUse', () => { IN.useHeld = true; use(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('bUse').addEventListener(ev, () => { IN.useHeld = false; }); // hold = keep dusting
   tap('bLight', toggleLight); tap('bUV', toggleUV); tap('bMap', openMap); tap('bPause', pause);
   tap('bRun', () => { IN.runT = !IN.runT; $('bRun').classList.toggle('on', IN.runT); });
@@ -16956,7 +17292,7 @@ function autoQuality(dt) {
   if (SET.qUser || SET.q === 'low' || AQ.drops >= 2 || document.hidden) return;
   if (AQ.warm > 0) { AQ.warm -= dt; return; } // shaders still compiling, the scene still settling
   AQ.t += dt; AQ.n++;
-  if (AQ.t < 8) return;
+  if (AQ.t < 8 && !(AQ.t > 3 && AQ.n / AQ.t < 15)) return; // very slow: don't make them wait
   const fps = AQ.n / AQ.t; AQ.t = 0; AQ.n = 0;
   if (fps >= 26) return;
   SET.q = SET.q === 'high' ? 'med' : 'low'; AQ.drops++; AQ.warm = 6; applyQuality(); saveSet(); syncSettings();
@@ -17048,7 +17384,7 @@ async function main() {
   setProgress(.64, 5); await nextFrame();
   emitDecals(); emitWear();
   setProgress(.74, 6); await nextFrame();
-  initRenderer(); buildMaterials(); buildMeshes(); buildProps(); buildOutdoorDynamic(); buildLook(); buildHouseDynamic(); buildFirstBell(); buildSecondBell(); buildThirdBell(); buildFourthBell(); buildCast(); buildCDs(); buildDetention(); buildAssembly(); buildLastBell(); buildDrill(); buildPapers(); buildPhones(); lvTapes(); lvInside(); buildEli(); buildLeaves(); buildSky(); buildFixtures(); buildFlashlight(); buildHash();
+  initRenderer(); buildMaterials(); buildMeshes(); buildProps(); buildOutdoorDynamic(); buildLook(); buildHouseDynamic(); buildFirstBell(); buildSecondBell(); buildThirdBell(); buildFourthBell(); buildCast(); buildCDs(); buildDetention(); buildAssembly(); buildLastBell(); buildDrill(); buildPapers(); buildPhones(); lvTapes(); lvInside(); buildEli(); buildBegin(); buildSight(); buildLeaves(); buildSky(); buildFixtures(); buildFlashlight(); buildHash();
   envInit();
   applyQuality(); bindUI(); syncSettings();
   $('fps').style.display = SET.fps ? 'block' : 'none';
@@ -17065,7 +17401,7 @@ async function main() {
 }
 window.__dbg = {
   ready: false,
-  start: () => { AW.auto = false; DR.auto = false; PHN.auto = false; RM.auto = false; EL.auto = false; return startGame(); },
+  start: () => { AW.auto = false; DR.auto = false; PHN.auto = false; RM.auto = false; EL.auto = false; BG.auto = false; return startGame(); },
   tp: (x, y, z, yaw = 0, pitch = 0) => { STATE = 'play'; IN.tdx = IN.tdy = 0; INTRO.sit = INTRO.sitTo = 0; if (INTRO.step !== 'drive') PL.move = 1; PL.x = x; PL.y = y; PL.z = z; PL.yaw = yaw; PL.pitch = pitch; PL.vx = PL.vz = PL.vy = 0; PL.camY = y + CFG.EYE; updatePlayer(1 / 60); updateHUD(1 / 60); },
   sim: (secs, input = {}) => { Object.assign(IN, input); const dt = 1 / 30; for (let i = 0; i < secs * 30; i++) { updatePlayer(dt); updateDoors(dt); } for (const k of ['f', 'b', 'l', 'r']) IN[k] = 0; IN.run = false; updateHUD(dt); return { x: +PL.x.toFixed(2), y: +PL.y.toFixed(2), z: +PL.z.toFixed(2), zone: PL.zone && PL.zone.name }; },
   frame: (t = 1 / 60) => { clock.t += t; if (STATE === 'select') { luRender(); return; } updateFlashlight(.2, clock.t); updateLights(clock.t); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderWorld(clock.t); if (STATE === 'play' || STATE === 'pause') { vmUpdate(1 / 60); vmRender(); } },
@@ -17076,7 +17412,7 @@ window.__dbg = {
   closeMap: () => closeMap(),
   use: () => { updateHUD(1 / 60); const had = !!(UI.act || UI.near); use(); return had; },
   col: COL, buildHash: () => buildHash(), groundAt: (x, z, lim) => groundAt(x, z, lim), hashCell: (x, z) => { const k = clamp(Math.floor((x + HOX) / HS), 0, HASH.nx - 1), j = clamp(Math.floor((z + HOZ) / HS), 0, HASH.nz - 1); return HASH.cells[j * HASH.nx + k].length; }, statics: () => STATIC, flickVal: (c, t) => flickVal(c, t),
-  setWorld: w => setWorld(w), WORLD, ACTS, INTRO, SAY, introSkip: () => introSkip(), light: () => toggleLight(),
+  setWorld: w => setWorld(w), BG, bgReset: () => bgReset(), introStart: () => introStart(), SGT, sgtUpdate: f => sgtUpdate(f), WORLD, ACTS, INTRO, SAY, introSkip: () => introSkip(), light: () => toggleLight(),
   introRun: (secs) => { const dt = 1 / 30; for (let i = 0; i < secs * 30; i++) { clock.t += dt; if (JS.cur) { jsUpdate(dt); updateHUD(dt); continue; } /* as in frame(): a jumpscare holds the world still */ updateIntro(dt); updatePlayer(dt); introCam(); updateDoors(dt); updateHUD(dt); updateFirstBell(dt); updateSecondBell(dt); updateThirdBell(dt); updateFourthBell(dt); updateCDs(dt); updateDetention(dt); updateAssembly(dt); updateLastBell(dt); updateLeft(dt); updateAwake(dt); updateLockdown(dt); updateGuide(dt); updateDread(dt); updateTension(dt); updateMore(dt); updateReal(dt); updateLook(dt); updateMusic(dt); updateSave(dt); updateVary(dt); updateExtras(dt); updateWorld(dt); updateFlashlight(dt, clock.t); } return INTRO.step; },
   CAST, CDS, DT, dtReset: s => dtReset(s), AS, asReset: s => asReset(s), LB, lbReset: s => lbReset(s), LEFT, lb_: k => lb_(k), lv_: k => lv_(k), ALL_DISCS, lvStart: () => lvStart(), lvCan: () => lvCan(), lvUse: () => lvUse(), AW, awReset: () => awReset(), awPhase: () => awPhase(), awWeights: P => awWeights(P), awHunters: P => awHunters(P), awGlimpse: (t, v) => awGlimpse(t, v), awHunter: t => awHunter(t), act: () => { const a = nearestAct(); return a ? a.label() : null; },
   DOL, dolReset: () => dolReset(), dolDoor: id => dolDoor(id),
