@@ -80,6 +80,13 @@ input[type=range]{width:150px;accent-color:var(--acc)}
 #toast{position:absolute;left:50%;bottom:calc(var(--sb) + 22%);transform:translateX(-50%);font-family:'Special Elite','Courier New',monospace;font-size:clamp(15px,1.95vh,28px);opacity:0;transition:opacity .4s;text-shadow:0 1px 4px #000;width:max-content;max-width:min(90vw,640px);text-align:center;line-height:1.35}
 #obj{position:absolute;left:calc(var(--sl) + 22px);top:calc(var(--st) + max(72px,9.8vh));font-family:'Special Elite','Courier New',monospace;font-size:clamp(13px,1.85vh,26px);color:var(--ink);text-shadow:0 1px 4px #000,0 0 10px #000;opacity:0;transition:opacity .6s;line-height:1.5;max-width:min(62vw,460px)}
 #obj .h{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+#ride{position:fixed;inset:0;pointer-events:none}#rideC{width:100%;height:100%;display:block}#peep{position:fixed;inset:0;pointer-events:none;opacity:0;--r:0vmin;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) calc(var(--r)*.62),rgba(6,5,3,.45) calc(var(--r)*.86),rgba(3,2,1,.92) calc(var(--r)*.985),#4a3a1c var(--r),#1c150a calc(var(--r) + .7vmin),#000 calc(var(--r) + 1.5vmin))}
+body.cine #hud>*:not(#talk):not(#cc),body.cine #touch{visibility:hidden}body.cine #talk{min-width:min(420px,86vw)}
+#obj.hold{opacity:0!important}#obj .w{display:flex;align-items:center;gap:8px;margin-top:5px;color:#f2c14e;font-size:.95em}#obj .w svg{width:1.35em;height:1.35em;fill:#f2c14e;stroke:rgba(0,0,0,.7);stroke-width:1.2;filter:drop-shadow(0 1px 2px #000);flex:none}
+#goal{position:absolute;left:50%;top:max(15%,calc(var(--st) + 52px));transform:translateX(-50%);width:max-content;max-width:min(74vw,680px);text-align:center;font-family:'Special Elite','Courier New',monospace;padding:12px 44px 14px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.72) 18%,rgba(0,0,0,.72) 82%,rgba(0,0,0,0));text-shadow:0 1px 4px #000;opacity:0;transition:opacity .55s}
+#goal .k{font-size:clamp(11px,1.4vh,17px);letter-spacing:.36em;text-transform:uppercase;color:#f2c14e;margin-bottom:5px}#goal .t{font-size:clamp(18px,2.7vh,36px);line-height:1.35;color:var(--ink)}
+@media (pointer:coarse){#obj{font-size:15px;max-width:min(46vw,400px)}}
+.tb.call{animation:tbc 1.1s ease-in-out infinite}@keyframes tbc{50%{background:rgba(107,76,255,.75);border-color:#cfc4ff;box-shadow:0 0 0 7px rgba(130,105,255,.28)}}
 #obj .i.done{color:var(--faint);text-decoration:line-through}
 #talk{position:absolute;left:50%;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);width:min(max(620px,84vh),62vw);background:rgba(8,9,11,.74);border:1px solid var(--line);padding:10px 16px 12px;font-family:'Special Elite','Courier New',monospace;text-shadow:0 1px 3px #000}
 #talk .who{font-size:clamp(10px,1.3vh,17px);letter-spacing:.3em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
@@ -162,11 +169,12 @@ body.crOn > *:not(#c):not(#credits) { visibility: hidden !important; } /* the cr
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<div id="ride" class="hidden"><canvas id="rideC"></canvas></div><div id="peep"></div>
 <div id="hideV" class="fx"></div><div id="vig" class="fx"></div><div id="dread" class="fx"></div><div id="grain" class="fx"></div><div id="fade" class="fx"></div><div id="jsfx" class="fx"><i class="r"></i><i class="w"></i><i class="k"></i></div>
 <div id="hud" class="hidden">
   <div id="area"><div class="a1"></div><div class="a2"></div></div>
   <div id="cross"></div><div id="prompt"></div><div id="toast"></div><div id="fps"></div>
-  <div id="obj"></div>
+  <div id="obj"></div><div id="goal"><div class="k"></div><div class="t"></div></div>
   <div id="talk" class="hidden"><div class="who"></div><div class="txt"><span></span><span class="off"></span></div></div>
   <div id="cc"></div><div id="batt" style="display:none"><i></i></div>
 </div>
@@ -4154,7 +4162,7 @@ function mkTex(c, o = {}) {
   const t = new THREE.CanvasTexture(c);
   if (o.repeat !== false) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = o.data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-  t.anisotropy = o.aniso || 4;
+  t.anisotropy = Math.min(o.aniso || 4, IS_TOUCH ? 2 : 8);
   if (o.nomip) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
   return t;
 }
@@ -6747,7 +6755,7 @@ function windowShaft(w) {
 let renderer, scene, camera, hemi;
 const MAT = {}, TXC = {}, STATIC = [], INST = [];
 const QUALITY = {
-  low:  { pr: .7,  lights: 2, shadows: false, dust: false, bump: false, haze: false, refl: false },
+  low:  { pr: .7,  lights: 3, /* as many as Med: a different number would rebuild every shader */ shadows: false, dust: false, bump: false, haze: false, refl: false },
   med:  { pr: 1,   lights: 3, shadows: false, dust: true,  bump: false, haze: false, refl: false },
   high: { pr: 1.6, lights: 4, shadows: true,  dust: true,  bump: true,  haze: true,  refl: true },
 };
@@ -6778,7 +6786,7 @@ function initRenderer() {
 function onResize() {
   if (!renderer) return;
   const w = innerWidth, h = innerHeight, Q = QUALITY[SET.q];
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pr));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pr) * SWF.k);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.fov = w / h < 1 ? SET.fov + 10 : SET.fov; // portrait phones: widen
@@ -6788,7 +6796,7 @@ function onResize() {
 }
 function buildMaterials() {
   const maxA = renderer.capabilities.getMaxAnisotropy();
-  const T = (n, o = {}) => { const t = tx(n, o); t.anisotropy = Math.min(maxA, 8); return t; };
+  const T = (n, o = {}) => { const t = tx(n, o); t.anisotropy = Math.min(maxA, IS_TOUCH ? 2 : 8); return t; }; // very sharp floors far away cost a phone a quarter of its time
   const std = o => new THREE.MeshStandardMaterial(o);
   for (const [k, d] of Object.entries(MATDEF)) {
     const m = std({ color: d.c ?? 0xffffff, roughness: d.rough ?? .8, metalness: d.metal ?? 0, vertexColors: true });
@@ -7015,7 +7023,7 @@ function updateFlashlight(dt, t) {
   if (FX.haloMat) FX.haloMat.uniforms.uScale.value = FX.scale;
 }
 function applyQuality() {
-  const Q = QUALITY[SET.q];
+  const Q = QUALITY[SET.q]; if (SWF.at !== SET.q) { SWF.k = SWF.keep ? clamp(SWF.keep / Math.min(devicePixelRatio || 1, Q.pr), swfMin(), 1) : swfStart(); SWF.at = SET.q; SWF.keep = 0; SWF.warm = 2; } // stepping down by itself keeps the picture as soft as it was
   onResize();
   renderer.shadowMap.enabled = Q.shadows;
   renderer.shadowMap.type = Q.shadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -7042,7 +7050,7 @@ const WORLD = { cur: 'school', k: 0 };
 const isHouseName = s => typeof s === 'string' && (s.startsWith('h_') || s.startsWith('leaf_h_'));
 const HOUSE_X = -150; // everything west of this belongs to the house
 function setWorld(w) {
-  if (w !== WORLD.cur) { AQ.t = AQ.n = 0; AQ.warm = Math.max(AQ.warm, 3); } SGT.v++; // the school is far heavier than the house: judge the speed again from here
+  if (w !== WORLD.cur) { AQ.t = AQ.n = 0; AQ.warm = Math.max(AQ.warm, 3); SWF.warm = Math.max(SWF.warm, 1); SWF.top = 1; SWF.hold = 0; SWF.cpu = false; } SGT.v++; // the school is far heavier than the house: judge the speed again from here
   WORLD.cur = w; const H = w === 'house';
   for (const m of STATIC) m.visible = isHouseName(m.userData.key) === H;
   for (const m of INST) m.visible = isHouseName(m.userData.name) === H;
@@ -7057,12 +7065,12 @@ function applyWorld() {
   if (!hemi) return;
   const k = WORLD.k, H = WORLD.cur === 'house';
   hemi.color.copy(_hw[0]).lerp(_hw[1], k); hemi.groundColor.copy(_hw[2]).lerp(_hw[3], k);
-  hemi.intensity = lerp(.62, 1.05, k) * SET.bright;
+  hemi.intensity = lerp(.62, 1.05, k) * SET.bright * (H ? FRT.hemi : 1);
   scene.fog.density = H ? lerp(.034, .02, k) : .046;
 }
 function updateWorld(dt) {
   if (STATE !== 'play' && STATE !== 'pause') return;
-  const want = WORLD.cur === 'house' && PL.zone && !PL.zone.outside && !PL.zone.isVoid ? 1 : 0;
+  const want = WORLD.cur === 'house' && PL.zone && !PL.zone.outside && !PL.zone.isVoid && !FRT.cut && FRT.cam !== 'peep' ? 1 : 0;
   if (WORLD.k === want) return;
   WORLD.k = want > WORLD.k ? Math.min(want, WORLD.k + dt * 1.6) : Math.max(want, WORLD.k - dt * 1.6); applyWorld();
 }
@@ -7394,7 +7402,7 @@ function buildDetailTex() {
   for (let i = 0; i < N; i++) { d[i * 4] = R[i] * 255; d[i * 4 + 1] = G[i] * 255; d[i * 4 + 2] = B[i] * 255; d[i * 4 + 3] = A[i] * 255; }
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
+  t.generateMipmaps = true; t.anisotropy = Math.min(IS_TOUCH ? 2 : 8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
   ENV.u.tDetail.value = t;
 }
 
@@ -9407,9 +9415,9 @@ const CALL = [
 ];
 const ARRIVE = [
   { who: 'radio', en: 'Dispatch to Detective {sur}. Their cruiser should be by the front entrance.', es: 'Despacho a detective {sur}. Su patrulla debe estar junto a la entrada principal.' },
-  { who: 'radio', en: 'Find them. Check in when you can.', es: 'Encuéntrelos. Repórtese cuando pueda.' },
+  { who: 'radio', en: 'Go in through the front doors and find them. Check in when you can.', es: 'Entre por la puerta principal y encuéntrelos. Repórtese cuando pueda.' },
 ];
-const INTRO = { on: false, step: '', t: 0, sit: 0, sitTo: 0, has: { badge: false, light: false, keys: false }, callDone: false, tv: true, ringT: 0, obj: null, objT: 0, fade: 0, items: {}, glints: {} };
+const INTRO = { on: false, step: '', t: 0, sit: 0, sitTo: 0, has: { badge: false, light: false, keys: false }, callDone: false, tv: true, ringT: 0, obj: null, fade: 0, items: {}, glints: {} };
 const SAY = { q: [], cur: null, t: 0, shown: -1, done: null, log: [] };
 const det_ = () => DETS.find(d => d.id === (HOUSE.det || SET.det)) || DETS[0];
 function lineText(l) {
@@ -9428,7 +9436,7 @@ function sayNext() {
   SAY.log.push({ who: SAY.cur.who, text: lineText(SAY.cur) });
   $('talk').classList.remove('hidden'); if (sayCan()) $('talk').dataset.sk = IS_TOUCH ? it_('skT') : 'E ▸'; else delete $('talk').dataset.sk;
 }
-const sayCan = () => INTRO.on && INTRO.step !== 'drive' && INTRO.step !== 'left' && !!SAY.cur; // at home you can move the talk along
+const sayCan = () => INTRO.on && INTRO.step !== 'drive' && INTRO.step !== 'left' && INTRO.step !== 'ride' && !FRT.cam && !!SAY.cur; // at home you can move the talk along
 function saySkip() { const n = lineText(SAY.cur).length; if (SAY.t < n / 34) { SAY.t = n / 34; SAY.shown = n - 1; } else sayNext(); } // first the whole line, then the next one
 function sayStop() { SAY.q = []; SAY.cur = null; SAY.done = null; $('talk').classList.add('hidden'); }
 const BLIP = { oldradio: [500, 'square', .022], tv: [300, 'triangle', .05], rosa: [540, 'sine', .07], radio: [620, 'square', .025], you: [400, 'sine', .07] };
@@ -9446,14 +9454,14 @@ function updateSay(dt) {
 }
 
 // ---------------------------------------------------------------- objectives (top left)
-function setObj(k) { INTRO.obj = k; INTRO.objT = k === 'find' ? 14 : 0; renderObj(); }
+function setObj(k) { INTRO.obj = k; renderObj(); goalNew(k); } // it stays until it's done (it used to vanish after 14 seconds, before you'd reached the doors)
 function renderObj() {
   const el = $('obj'), k = INTRO.obj;
   if (!k) { el.style.opacity = 0; return; }
   let h = '';
   if (k === 'prep') h = `<div class="h">${it_('oPrep')}</div>` + ['badge', 'light', 'keys'].map(x => `<div class="i${INTRO.has[x] ? ' done' : ''}">${INTRO.has[x] ? '✓' : '·'} ${it_('i_' + x)}</div>`).join('');
-  else h = `<div class="i">▸ ${fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', find: 'oFind' }[k])}</div>`;
-  el.innerHTML = h; el.style.opacity = 1;
+  else h = `<div class="i">▸ ${fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', enter: 'oEnter', find: 'oFind' }[k])}</div>`;
+  el.innerHTML = h; el.style.opacity = 1; goalWay(el);
 }
 
 // ---------------------------------------------------------------- the TV and the phone (canvas screens), items, glints
@@ -9573,34 +9581,33 @@ function answerPhone() {
 }
 function takeItem(k) {
   INTRO.has[k] = true; INTRO.items[k].visible = false; sfxPickup(); renderObj();
-  if (k === 'light') { VM.hide = false; VM.lift = 0; toast(IS_TOUCH ? it_('lightHintT') : it_('lightHint')); }
+  if (k === 'light') { if (BG.auto) FRT.armed = true; VM.hide = false; VM.lift = 0; toast(IS_TOUCH ? it_('lightHintT') : it_('lightHint')); }
   if (INTRO.has.badge && INTRO.has.light && INTRO.has.keys) { INTRO.step = 'leave'; setObj('car'); }
 }
 function useCar() {
   const miss = ['badge', 'light', 'keys'].filter(k => !INTRO.has[k]);
   if (miss.length) { toast(it_('missing') + miss.map(k => it_('i_' + k).toLowerCase()).join(', ')); sfxLocked(); return; }
-  INTRO.step = 'drive'; INTRO.t = 0; INTRO.arrived = false; PL.move = 0; setObj(null); sfxCar('door'); setTimeout(() => sfxCar('engine'), 500);
+  INTRO.arrived = false; PL.move = 0; setObj(null); sfxCar('door'); setTimeout(() => sfxCar('engine'), 500); if (BG.auto && FRT.set) { frtRide(); return; } INTRO.step = 'drive'; INTRO.t = 0;
 }
 function introSkip() {
   if (!INTRO.on || INTRO.step === 'left') return;
-  sayStop(); for (const k of ['badge', 'light', 'keys']) { INTRO.has[k] = true; INTRO.items[k].visible = false; }
+  frtReset(); sayStop(); for (const k of ['badge', 'light', 'keys']) { INTRO.has[k] = true; INTRO.items[k].visible = false; }
   INTRO.callDone = true; HOUSE.phone.visible = false; VM.hide = false; VM.lift = 1;
   INTRO.step = 'drive'; INTRO.t = 1.25; INTRO.arrived = false; PL.move = 0; INTRO.sit = INTRO.sitTo = 0; setObj(null); $('fade').style.opacity = 1;
 }
 function introArrive() { // the switch happens behind the black card
-  BG.lean = 0; bgFov(0); bgLamp(1); bgStudent(false); HOUSE.lamp.base = 2.4; HOUSE.lights[2].base = 3; spawn(); setWorld('school'); INTRO.sit = INTRO.sitTo = 0; FL.on = true; $('bLight').classList.add('on'); VM.hide = false; VM.lift = 1;
+  frtReset(); BG.lean = 0; bgFov(0); bgLamp(1); bgStudent(false); HOUSE.lamp.base = 2.4; HOUSE.lights[2].base = 3; spawn(); setWorld('school'); swfLate(); INTRO.sit = INTRO.sitTo = 0; FL.on = true; $('bLight').classList.add('on'); VM.hide = false; VM.lift = 1;
   const fd = HOUSE.frontDoor; fd.ang = fd.target = 0; setLeafMatrix(fd);
 }
 function updateIntro(dt) {
   updateSay(dt); bgUpdate(dt);
-  if (INTRO.objT > 0) { INTRO.objT -= dt; if (INTRO.objT <= 0) { INTRO.obj = null; renderObj(); } }
   if (!INTRO.on) return;
   INTRO.t += dt;
   // seated on the couch: any move input stands you up
   if (INTRO.sitTo === 1 && (IN.f || IN.b || IN.l || IN.r || Math.abs(IN.jx) > .3 || Math.abs(IN.jy) > .3)) INTRO.sitTo = 0;
   if (INTRO.sit !== INTRO.sitTo) INTRO.sit = INTRO.sitTo > INTRO.sit ? Math.min(1, INTRO.sit + dt * 1.6) : Math.max(0, INTRO.sit - dt * 1.6);
-  if (INTRO.step !== 'drive' && INTRO.step !== 'left') PL.move = INTRO.sit > .12 ? 0 : 1;
-  if (INTRO.fade > 0 && INTRO.step !== 'drive') { INTRO.fade = Math.max(0, INTRO.fade - dt * .7); $('fade').style.opacity = INTRO.fade.toFixed(3); }
+  if (INTRO.step !== 'drive' && INTRO.step !== 'left' && INTRO.step !== 'ride' && !FRT.cam && FRT.st !== 'turn') PL.move = INTRO.sit > .12 ? 0 : 1;
+  if (INTRO.fade > 0 && INTRO.step !== 'drive' && INTRO.step !== 'ride') { INTRO.fade = Math.max(0, INTRO.fade - dt * .7); $('fade').style.opacity = INTRO.fade.toFixed(3); }
   if (VM.lift < 1) VM.lift = Math.min(1, VM.lift + dt * 2.2);
   // screens and glints
   if (INTRO.tv && WORLD.cur === 'house' && clock.t - TVS.last > .12) { TVS.last = clock.t; drawTV(clock.t); }
@@ -9622,7 +9629,7 @@ function updateIntro(dt) {
       if (t < 5.6) { UI.lastZone = zoneLabel(PL.zone); UI.areaT = 0; $('area').style.opacity = 0; } else if (!INTRO.lab) { INTRO.lab = true; UI.lastZone = null; }
       if (t > 5.2) card.style.opacity = 0;
       if (t > 5.8 && !INTRO.slam) { INTRO.slam = true; sfxCar('door'); }
-      if (t > 7.0) { $('fade').style.opacity = 0; card.classList.add('hidden'); INTRO.on = false; INTRO.slam = false; INTRO.lab = false; PL.move = 1; say(ARRIVE); setObj('find'); }
+      if (t > 7.0) { $('fade').style.opacity = 0; card.classList.add('hidden'); INTRO.on = false; INTRO.slam = false; INTRO.lab = false; PL.move = 1; say(FRT.rode ? [FRT_SEAT, ...ARRIVE] : ARRIVE); FRT.rode = false; setObj('enter'); }
       break;
     }
   }
@@ -9630,6 +9637,7 @@ function updateIntro(dt) {
 // camera on the couch while seated (blends into the normal standing camera)
 const _seat = new THREE.Vector3();
 function introCam() {
+  if (frtCam()) return;
   if (!INTRO.on || INTRO.sit <= 0) return;
   const S = HOUSE.seat, k = sstep(0, 1, INTRO.sit); _seat.set(S.cam[0], S.cam[1], S.cam[2]);
   camera.position.lerp(_seat, k); if (BG.lean > 0) camera.position.lerp(_seat.set(HOUSE.tvPos.x + 1.75, HOUSE.tvPos.y + .1, HOUSE.tvPos.z), sstep(0, 1, BG.lean) * .85);
@@ -9717,7 +9725,7 @@ function buildRadioProp() {
   g.rotation.set(-Math.PI / 2, 0, .9); g.position.set(3.2, .02, 46.2); scene.add(g); FB.radio = g;
   ACTS.push({ x: 3.2, y: .08, z: 46.2, r: 2.6, on: () => FB.step === 'arrive' && !INTRO.on, label: () => fb_('aRadio'), use: listenRadio });
 }
-function listenRadio() { FB.step = 'radio'; sfxClick(); say(RADIO_LINES, () => { FB.step = 'trail'; setObj('trail'); }); }
+function listenRadio() { FB.step = 'radio'; sfxClick(); say(RADIO_LINES, () => { FB.step = 'trail'; setObj('trail'); say(GOAL_UV); }); }
 
 // ---------------------------------------------------------------- the Hall Monitor: a possessed student with a sash and a whistle
 function buildMonitor() {
@@ -9957,9 +9965,9 @@ const CAMDEF = [
 ];
 function screenMat() {
   return new THREE.ShaderMaterial({
-    uniforms: { tFeed: { value: null }, tOsd: { value: null }, uQ: { value: new THREE.Vector4() }, uFull: { value: 0 }, uT: { value: 0 }, uGl: { value: 0 }, uExp: { value: 3.4 }, uOn: { value: 1 } },
+    uniforms: { tFeed: { value: null }, tOsd: { value: null }, uQ: { value: new THREE.Vector4() }, uFull: { value: 0 }, uT: { value: 0 }, uGl: { value: 0 }, uExp: { value: 3.4 }, uOn: { value: 1 }, uEnc: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform sampler2D tFeed, tOsd; uniform vec4 uQ; uniform float uFull, uT, uGl, uExp, uOn; varying vec2 vUv;
+    fragmentShader: SWF_DEC + `uniform sampler2D tFeed, tOsd; uniform vec4 uQ; uniform float uFull, uT, uGl, uExp, uOn, uEnc; varying vec2 vUv;
       float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){
         vec2 uv = vUv; float row = floor(uv.y * 160.);
@@ -9968,7 +9976,7 @@ function screenMat() {
         if (uFull > .5) m = uQ.w; else { float qi = step(.5, uv.x) + (1. - step(.5, uv.y)) * 2.; m = qi < .5 ? uQ.x : qi < 1.5 ? uQ.y : qi < 2.5 ? uQ.z : uQ.w; }
         float n = h21(floor(uv * vec2(256., 192.)) + fract(uT * 7.31) * 91.7);
         vec3 c;
-        if (m < .5) { vec3 f = texture2D(tFeed, uv).rgb; float l = dot(f, vec3(.299, .587, .114)); l = 1. - exp(-max(l - .002, 0.) * uExp); l = pow(l, .92) * .94 + (n - .5) * .11; c = vec3(l) * vec3(.92, 1., .95); }
+        if (m < .5) { vec3 f = swfDec(texture2D(tFeed, uv).rgb, uEnc); float l = dot(f, vec3(.299, .587, .114)); l = 1. - exp(-max(l - .002, 0.) * uExp); l = pow(l, .92) * .94 + (n - .5) * .11; c = vec3(l) * vec3(.92, 1., .95); }
         else if (m < 1.5) { float bar = .6 + .4 * smoothstep(0., .25, fract(uv.y * 2.3 - uT * .8)); c = vec3(n * bar); }
         else c = vec3(.02, .035, .1) + (n - .5) * .015;
         if (uFull < .5) { vec2 d = abs(vUv - .5); if (min(d.x, d.y) < .0035) c = vec3(.03); }
@@ -10038,9 +10046,9 @@ function cctvPass() {
   drawOsd(M);
   CCTV.on = cctvWanted(M);
   if (!CCTV.on) return;
-  sgtUpdate(); CCTV.n++; if (SET.q === 'low' && (CCTV.n & 1)) return;
+  sgtUpdate(); CCTV.n++; if (M.full < 0 && SET.q !== 'high' && CCTV.n % (SET.q === 'low' ? 4 : 3)) return; // four small pictures of an empty school don't need every frame
   const u = ENV.u, au = renderer.shadowMap.autoUpdate, ul = FX.uLin.value, hz = u.uHz.value.x, rf = u.uRefl.value.x, dv = FX.dust ? FX.dust.visible : false, hv = FX.halos ? FX.halos.visible : false;
-  renderer.shadowMap.autoUpdate = false; FX.uLin.value = 1; u.uHz.value.x = 0; u.uRefl.value.x = 0; if (FX.dust) FX.dust.visible = false; if (FX.halos) FX.halos.visible = false;
+  const lk = swfLike(); renderer.shadowMap.autoUpdate = false; FX.uLin.value = lk ? 0 : 1; U.uEnc.value = swfTarget(CCTV.rt, lk); u.uHz.value.x = 0; u.uRefl.value.x = 0; if (FX.dust) FX.dust.visible = false; if (FX.halos) FX.halos.visible = false;
   const hi = hemi.intensity; hemi.intensity = Math.max(hi, 1.9) * CCTV.ir; // the cameras see in infrared: flat, even fill
   U.tFeed.value = M.full >= 0 ? CCTV.prev.texture : CCTV.black; // never sample the target being drawn
   const rt = CCTV.rt;
@@ -10110,7 +10118,7 @@ function buildOfficers() {
   SB.off = [A, B];
 }
 function buildKid() {
-  const K = humanFig({ mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide }), s: .8, face: 'dead', grey: .9, seed: 63, hairOp: { len: .8, veil: 4, mul: .35 }, skin: 0x8a8580, top: 0xa9a69c, bot: 0x22263a, socks: 0xd0d0cc, shoe: 0x9a9c9e, pack: 0x3a1c1c, hair: 'long', hc: 0x0c0a09, eye: 0x050403, glow: 1 });
+  const K = humanFig({ mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide }), s: .8, face: 'dead', grey: .9, seed: 63, hairOp: { len: .8, veil: 4, mul: .35 }, skin: 0x8a8580, top: 0x5c667a, collar: 0xb9b8b0, bot: 0x22263a, socks: 0xd0d0cc, shoe: 0x9a9c9e, pack: 0x3a1c1c, hair: 'long', hc: 0x0c0a09, eye: 0x050403, glow: 1 });
   K.head.rotation.x = .45; camOnly(K.root); K.root.visible = false; scene.add(K.root); SB.kid = K;
 }
 function sbDoor(x, z, axis) { return doors.find(d => d.L === 0 && d.x === x && d.z === z && d.axis === axis); }
@@ -13244,7 +13252,7 @@ function gdTarget(k) { // the goal as a point (and the room, if it's a room), re
   let L = 0, x = 0, z = 0, zone = null, B = null;
   if (G.zone) { zone = G.zone() || null; if (zone) { B = zoneBoxes()[zone.id]; L = zone.L; x = (B[1] + B[3]) / 2; z = (B[2] + B[4]) / 2; } }
   if (G.at) [L, x, z] = G.at;
-  return (GUIDE.cache[k] = { k, L, x, z, zone, B, place: !!G.place, nudge: G.nudge !== false, name: G.name, lines: G.lines, wait: G.wait || [180, 90] });
+  return (GUIDE.cache[k] = { k, L, x, z, zone, B, place: !!G.place, nudge: G.nudge !== false, name: G.name, lines: G.lines, wait: G.wait || [80, 55] });
 }
 function guideGoal() { const T = gdTarget(INTRO.obj); if (!T) return null; return { ...T, show: SET.hints !== false && (T.place || GUIDE.lit), lit: GUIDE.lit, label: T.name[SET.lang === 'es' ? 1 : 0] }; }
 function gdDist(T) { // how far from the goal: across the room or hall, plus 30 m for every floor in between
@@ -13254,6 +13262,7 @@ function gdDist(T) { // how far from the goal: across the room or hall, plus 30 
 }
 function gdReset() { GUIDE.k = INTRO.obj; GUIDE.t = 0; GUIDE.level = 0; GUIDE.lit = false; GUIDE.best = Infinity; }
 function updateGuide(dt) {
+  goalUpdate(dt);
   if (INTRO.obj !== GUIDE.k) gdReset(); // a new goal starts over
   const T = gdTarget(GUIDE.k); if (!T || !T.nudge || SET.hints === false) return;
   if (INTRO.on || WORLD.cur !== 'school' || PL.move !== 1 || PL.x > 250 || CDS.playing || drActive()) return; // only while you're free to walk around the school
@@ -13282,7 +13291,7 @@ function gdPinXZ(G) { const room = !!(G.B && G.zone && !GD_GOALS[G.k].at); retur
 function gdMapPx(x, z, L) { const lay = mapLayer(L); return lay ? [(x + lay.ox) * lay.s, (z + lay.oz) * lay.s] : null; }
 
 // ---------------------------------------------------------------- case notes (pause menu)
-function gdObjText(k) { if (!k) return '—'; return k === 'prep' ? it_('oPrep') : (fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', find: 'oFind' }[k]) || '—'); }
+function gdObjText(k) { if (!k) return '—'; return k === 'prep' ? it_('oPrep') : (fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', enter: 'oEnter', find: 'oFind' }[k]) || '—'); }
 function guideNotes() {
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), T = gdTarget(INTRO.obj), es = SET.lang === 'es';
   let h = `<div class="nh">${gd_('goal')}</div><div class="ng">▸ ${esc(gdObjText(INTRO.obj))}</div>`;
@@ -16785,6 +16794,7 @@ function buildBegin() {
   { const L = HOUSE.street, H = L.y + .1, m = new THREE.ShaderMaterial({ uniforms: { uCol: { value: new THREE.Color(1, .7, .36) }, uI: { value: .2 }, uLin: FX.uLin, uH: { value: H } }, vertexShader: CONE_V, fragmentShader: CONE_F, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     BG.cone = new THREE.Mesh(new THREE.CylinderGeometry(.2, 2.9, H, 28, 1, true), m); BG.cone.position.set(L.x, L.y - H / 2, L.z + .7); BG.cone.renderOrder = 4; HOUSE.group.add(BG.cone); L.far = true; L.range = 20;
     BG.pool = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 6.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: discTex(), color: 0xffb060, transparent: true, opacity: .34, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); BG.pool.position.set(L.x, -.1, L.z + 1.5); BG.pool.renderOrder = 3; HOUSE.group.add(BG.pool); }
+  BG.glass = new THREE.Mesh(new THREE.PlaneGeometry(1.18, .66), swfGlass()); BG.glass.position.copy(HOUSE.tvPos); BG.glass.position.x += .002; BG.glass.rotation.y = Math.PI / 2; BG.glass.visible = false; HOUSE.group.add(BG.glass);
   // the slip, half under the door mat's side of the step
   const q = new THREE.PlaneGeometry(.2, .125), [a, b, c2, d] = PP_UV(6), U = q.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, a + U.getX(i) * (c2 - a), b + U.getY(i) * (d - b)); q.rotateX(-Math.PI / 2); q.rotateY(.35);
   const D = HOUSE.frontDoor, x = D.x + .42, z = D.z - .62; BG.slip = new THREE.Mesh(q, PP.mesh.material); BG.slip.position.set(x, .2, z); BG.slip.visible = false; HOUSE.group.add(BG.slip);
@@ -16792,30 +16802,31 @@ function buildBegin() {
   ACTS.push(BG.act = { x, y: .3, z, r: 2.3, on: () => BG.slip.visible && INTRO.on && INTRO.step !== 'drive', label: () => it_('bSlip'), use: () => { BG.read = true; openPaper(BG_SLIP, BG_SLIP.say); } });
 }
 function bgReset() {
-  if (HOUSE.tvScreen) HOUSE.tvScreen.material.map = TVS.t; Object.assign(BG, { tv: '', fig: 0, dT: 0, dim: 0, lean: 0, died: false, back: false, knocked: false, kT: 0, shake: 0, st: 'off', seen: 0, sT: 0, radio: false, rT: -1, rowDone: false, face: 0, read: false, sfx2: false, log: [] });
+  frtReset(); FRT.rode = false;
+  if (BG.glass) BG.glass.visible = false; Object.assign(BG, { tv: '', fig: 0, dT: 0, dim: 0, lean: 0, died: false, back: false, knocked: false, kT: 0, shake: 0, st: 'off', seen: 0, sT: 0, radio: false, rT: -1, rowDone: false, face: 0, read: false, sfx2: false, log: [] });
   if (BG.slip) { const p = BG.slip.position; p.y = (groundAt(p.x, p.z, 1.2) || 0) + .012; BG.act.y = p.y + .1; BG.slip.visible = false; } if (BG.row) { BG.row.grp.visible = false; BG.row.light.base = 0; } bgStudent(false); if (HOUSE.lamp) { HOUSE.lamp.base = 2.4; HOUSE.lights[2].base = 3; } bgLamp(1);
 }
-function bgFov(k) { const p = innerWidth / innerHeight < 1 ? SET.fov + 10 : SET.fov, f = p * (1 - .3 * sstep(0, 1, k)); if (Math.abs(camera.fov - f) > .01) { camera.fov = f; camera.updateProjectionMatrix(); } }
+function bgFov(k) { const p = innerWidth / innerHeight < 1 ? SET.fov + 10 : SET.fov, f = p * (1 - .3 * (k <= 1 ? sstep(0, 1, k) : k)); if (Math.abs(camera.fov - f) > .01) { camera.fov = f; camera.updateProjectionMatrix(); } }
 function bgLamp(k) { if (!HOUSE.street) return; HOUSE.street.base = 6.5 * k; if (BG.cone) { BG.cone.material.uniforms.uI.value = .2 * k; BG.pool.material.opacity = .34 * k; } const m = PROPS.h_lamphead && PROPS.h_lamphead.mesh; if (m && WORLD.cur === 'house') m.visible = k > .3; }
 function bgStudent(on) { const M = CAST.miss && CAST.miss[1]; if (!M) return; if (!on) { if (BG.stOn) { M.root.visible = false; M.F.head.rotation.set(0, 0, 0); } BG.stOn = false; return; } BG.stOn = true; const x = hX(8.1), z = hZ(-14.3); M.root.position.set(x, -.12, z); M.root.rotation.set(0, Math.atan2(PL.x - x, PL.z - z), 0); M.F.head.rotation.set(.1, 0, .16); fcSet(M.F, .05); M.root.visible = true; }
 function bgMirror() { // the living room as the screen sees it: you on the couch, whoever's behind you, and the lamp
-  const S = HOUSE.tvScreen, tv = HOUSE.tvPos; if (!BG.rt) { BG.rt = new THREE.WebGLRenderTarget(512, 288, { type: THREE.HalfFloatType }); const t = BG.rt.texture; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; BG.mc = new THREE.PerspectiveCamera(30, 1.18 / .66, 1, 24); }
+  const S = HOUSE.tvScreen, tv = HOUSE.tvPos; if (!BG.rt) { BG.rt = new THREE.WebGLRenderTarget(512, 288, { type: THREE.HalfFloatType }); BG.mc = new THREE.PerspectiveCamera(30, 1.18 / .66, 1, 24); }
   const D = clamp(camera.position.x - tv.x, .9, 4), C = BG.mc; C.position.set(tv.x - D, tv.y, tv.z); C.near = D + .03; C.fov = 2 * Math.atan(.33 / D) / DEG; C.rotation.set(0, -Math.PI / 2, 0); C.updateProjectionMatrix(); C.updateMatrixWorld();
   const id = det_().id, i = DETS.findIndex(d => d.id === id), P = DET.ready && DET.people[i]; if (P && BG.meId !== id) { if (BG.me) scene.remove(BG.me); BG.me = P.clone(true); BG.me.visible = false; BG.me.traverse(o => { o.castShadow = false; }); scene.add(BG.me); BG.meId = id; }
   if (BG.me) { BG.me.position.set(hX(3.5), HOUSE.fl + 1.12 - (P ? P.userData.rig.headY : 1.77), hZ(2.7)); BG.me.rotation.set(0, -Math.PI / 2, 0); }
   const K = SB.kid, f = BG.fig; C.layers.enable(1); // the same kid who'll be behind you on the security camera
   if (K && f) { const two = f === 2; K.root.position.set(hX(two ? 4.6 : 7.9), HOUSE.fl, hZ(two ? 2.2 : 1.9)); K.root.rotation.set(0, -Math.PI / 2 + (two ? -.1 : -.12), 0); K.head.rotation.set(two ? lerp(.34, -.04, sstep(4.6, 5.6, INTRO.t)) : .3, 0, two ? .2 : .1); fcSet(K, two ? .05 + .45 * sstep(5.1, 6.2, INTRO.t) : .05); K.eyes.visible = two && INTRO.t > 5; K.eyes.scale.set(.96, .8, .5); }
-  const u = ENV.u, au = renderer.shadowMap.autoUpdate, ul = FX.uLin.value, hz = u.uHz.value.x, rf = u.uRefl.value.x, dv = FX.dust ? FX.dust.visible : false; renderer.shadowMap.autoUpdate = false; FX.uLin.value = 1; u.uHz.value.x = 0; u.uRefl.value.x = 0; if (FX.dust) FX.dust.visible = false;
-  const tvm = S.visible; S.visible = false; if (BG.me) BG.me.visible = true; if (K && f) K.root.visible = true; renderer.setRenderTarget(BG.rt); renderer.render(scene, C); renderer.setRenderTarget(null);
+  const u = ENV.u, au = renderer.shadowMap.autoUpdate, ul = FX.uLin.value, hz = u.uHz.value.x, rf = u.uRefl.value.x, dv = FX.dust ? FX.dust.visible : false, lk = swfLike(), gu = BG.glass.material.uniforms; renderer.shadowMap.autoUpdate = false; FX.uLin.value = lk ? 0 : 1; gu.uEnc.value = swfTarget(BG.rt, lk); u.uHz.value.x = 0; u.uRefl.value.x = 0; if (FX.dust) FX.dust.visible = false;
+  const tvm = S.visible; S.visible = false; BG.glass.visible = false; if (BG.me) BG.me.visible = true; if (K && f) K.root.visible = true; renderer.setRenderTarget(BG.rt); renderer.render(scene, C); renderer.setRenderTarget(null);
   S.visible = tvm; if (BG.me) BG.me.visible = false; if (K) { K.root.visible = false; K.eyes.visible = false; } renderer.shadowMap.autoUpdate = au; FX.uLin.value = ul; u.uHz.value.x = hz; u.uRefl.value.x = rf; if (FX.dust) FX.dust.visible = dv;
-  S.material.map = BG.rt.texture; S.material.color.setScalar(IS_TOUCH ? .74 : .5);
+  gu.tMap.value = BG.rt.texture; gu.uK.value = IS_TOUCH ? 1 : .66; BG.glass.visible = true; S.material.color.set(0);
 }
 const _bgV = new THREE.Vector3(), bgFacing = (x, y, z) => { camera.getWorldDirection(_bgV); const c = camera.position, dx = x - c.x, dy = y - c.y, dz = z - c.z, d = Math.hypot(dx, dy, dz) || 1; return (dx * _bgV.x + dy * _bgV.y + dz * _bgV.z) / d; };
 
 // ---------------------------------------------------------------- every frame
 function bgUpdate(dt) {
   if (!BG.auto || !BG.row) return;
-  if (INTRO.on && WORLD.cur === 'house') bgHouse(dt); else if (BG.stOn) bgStudent(false);
+  if (INTRO.on && WORLD.cur === 'house') { if (!frtUpdate(dt)) bgHouse(dt); } else if (BG.stOn) bgStudent(false);
   if (INTRO.on && INTRO.step === 'drive' && !BG.radio && INTRO.t > 1.7) { BG.radio = true; BG.log.push('radio'); sfxBgStatic(0, .8); say(BG_RADIO); }
   if (!INTRO.on && WORLD.cur === 'school') bgLot(dt);
 }
@@ -16826,13 +16837,13 @@ function bgHouse(dt) {
   const q = INTRO.step === 'quiet' && BG.died ? INTRO.t : -1, see = q > 0 && INTRO.sit > .5 && bgFacing(tv.x, tv.y, tv.z) > .75, dip = (a, b) => SET.calm ? sstep(a - .5, a, q) * (1 - sstep(b, b + .5, q)) : q > a && q < b ? 1 : 0, dk = Math.max(dip(2.0, 2.28), dip(4.0, 4.3));
   BG.dim += ((q > 0 ? 1 : 0) - BG.dim) * (1 - Math.exp(-dt * 3)); HOUSE.lamp.base = 2.4 * (1 - .4 * BG.dim) * (1 - .96 * dk); HOUSE.lights[2].base = 3 * (1 - .64 * BG.dim) * (1 - .96 * dk);
   if (q > 0) { const st = q > 4.15 ? 2 : q > 2.14 ? 1 : 0; if (st !== BG.fig) { BG.fig = st; if (see && AU.ctx) { const t = AU.ctx.currentTime; nburst(t, .05, 1700, 3, .16, .3); tone(t, 1.6, st === 2 ? 74 : 58, st === 2 ? 49 : 52, 'sine', .2, .4); } if (st === 2 && see) BG.log.push('behind'); } }
-  if (see) { BG.dT -= dt; if (BG.dT <= 0) { BG.dT = .066; bgMirror(); } } else if (BG.tv === 'dark') { HOUSE.tvScreen.material.map = TVS.t; HOUSE.tvScreen.material.color.set(0); BG.dT = 0; } // look away, or stand up, and it's only a TV that's off
+  if (see) { BG.dT -= dt; if (BG.dT <= 0) { BG.dT = .066; bgMirror(); } } else { BG.glass.visible = false; if (BG.tv === 'dark') { HOUSE.tvScreen.material.color.set(0); BG.dT = 0; } } // look away, or stand up, and it's only a TV that's off
   if (q < 0 && BG.tv === 'dark') BG.tv = '';
-  { const lean = see && q > .9; BG.lean = lean ? Math.min(1, BG.lean + dt * .42) : Math.max(0, BG.lean - dt * 2.4); bgFov(BG.lean); } // you lean in to see
+  { const lean = see && q > .9; BG.lean = lean ? Math.min(1, BG.lean + dt * .42) : Math.max(0, BG.lean - dt * 2.4); bgFov(Math.max(BG.lean, FRT.zoom || 0)); } // you lean in to see
   // and while you're getting ready, it comes back on
-  if (INTRO.callDone && !BG.back && n >= 2 && Math.hypot(PL.x - tv.x, PL.z - tv.z) > 2.6) { BG.back = true; setTV(true); BG.tv = 'you'; BG.log.push('you'); sfxBgStatic(sndAt(tv.x, tv.y, tv.z)); cc('tvhum', tv.x, tv.y, tv.z); }
+  if (INTRO.callDone && !BG.back && n >= 2 && !FRT.cut && !FRT.armed && Math.hypot(PL.x - tv.x, PL.z - tv.z) > 2.6) { BG.back = true; setTV(true); BG.tv = 'you'; BG.log.push('you'); sfxBgStatic(sndAt(tv.x, tv.y, tv.z)); cc('tvhum', tv.x, tv.y, tv.z); }
   // three knocks
-  if (INTRO.step === 'leave' && !BG.knocked && !out) { BG.kT += dt; if (BG.kT > 1.5 && Math.abs(HOUSE.frontDoor.ang) < .05) { BG.knocked = true; BG.shake = 1.4; BG.slip.visible = true; BG.log.push('knock'); sfxBgKnock(); cc('bgKnock', HOUSE.frontDoor.x, HOUSE.frontDoor.y + 1.4, HOUSE.frontDoor.z); } }
+  if (INTRO.step === 'leave' && !BG.knocked && !out && !FRT.cut && !FRT.armed) { BG.kT += dt; if (BG.kT > 1.5 && Math.abs(HOUSE.frontDoor.ang) < .05) frtKnock(); }
   if (BG.shake > 0) { BG.shake -= dt; const k = 1.4 - BG.shake, d = HOUSE.frontDoor, b = [0, .46, .92].some(q => k > q && k < q + .09); if (Math.abs(d.target) < .01) { d.ang = b && BG.shake > 0 ? .012 : 0; setLeafMatrix(d); } }
   if (BG.slip.visible) BG.glint.material.opacity = BG.read ? 0 : .3 + .3 * Math.sin(clock.t * 4);
   // somebody under the street lamp
@@ -16852,6 +16863,343 @@ function bgLot(dt) { // from the parking lot: the lobby lights come on
   R.grp.visible = k > .02; R.grp.children[0].visible = t < 1.8; R.glow.material.opacity = .78 * k; R.light.base = 8 * k;
   if (!BG.sfx2 && t >= 2.1) { BG.sfx2 = true; sfxBgLobby(false); }
   if (t > 4.1) { BG.rowDone = true; BG.sfx2 = false; R.grp.visible = false; R.light.base = 0; say(BG_AFTER); }
+}
+
+// ============================================================ LIGHTER ON PHONES: no freezes when you walk in, and a picture that gets a little softer before it gets slow
+// 1. what's drawn onto a screen inside the game (the security cameras, the TV's reflection) uses the same shaders as the world. It used to need 45 of its own, all built the first time you came near
+// 2. the picture's resolution follows the speed, a step at a time. That costs nothing; changing the quality used to rebuild every material at once
+// 3. textures and late shaders go to the graphics card while you're at home or behind the black card, not when you open a door
+// 4. people who aren't there aren't posed, and one material isn't shared by single and repeated things (every switch between the two is work)
+const SWF = { k: 1, t: 0, n: 0, warm: 2.5, was: 0, kWas: 1, flat: 0, top: 1, hold: 0, slow: 0, q: null, qT: 0, up: 0, late: false, log: [] };
+
+// ---------------------------------------------------------------- 1: a picture drawn like the screen, and read back as light
+const swfLike = () => !QUALITY[SET.q].haze; // High already draws the world itself into a picture, with the other shaders
+function swfTarget(rt, on) { rt.isXRRenderTarget = on; rt.texture.colorSpace = on ? THREE.SRGBColorSpace : THREE.NoColorSpace; return on ? renderer.toneMappingExposure : 0; } // on: same encoding and tone mapping as the screen
+const SWF_DEC = (() => { // undoes the screen's encoding and tone mapping
+  const M = (...a) => new THREE.Matrix3().set(...a).invert(), S = m => `mat3(${m.elements.map(v => v.toFixed(7)).join(',')})`;
+  const I = M(.59719, .35458, .04823, .07600, .90834, .01566, .02840, .13383, .83777), O = M(1.60475, -.53108, -.07367, -.10208, 1.10813, -.00605, -.00327, -.07276, 1.07602);
+  return `vec3 swfDec(vec3 c, float e) { if (e <= 0.) return c; c = mix(c / 12.92, pow((max(c, 0.) + .055) / 1.055, vec3(2.4)), step(.04045, c));
+    vec3 y = clamp(${S(O)} * c, 0., .97), A = 1. - .983729 * y, B = .0245786 - .4329510 * y, C = .000090537 + .238081 * y, v = (-B + sqrt(B * B + 4. * A * C)) / (2. * A); return max(${S(I)} * v, 0.) * .6 / e; }
+  `;
+})();
+function swfGlass() { // the TV's dark screen, with the room in it
+  return new THREE.ShaderMaterial({ uniforms: { tMap: { value: null }, uK: { value: .5 }, uEnc: { value: 0 }, uLin: FX.uLin }, vertexShader: 'varying vec2 vUv; void main(){ vUv = vec2(1. - uv.x, uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: SWF_DEC + 'uniform sampler2D tMap; uniform float uK, uEnc; varying vec2 vUv; void main(){ gl_FragColor = vec4(swfDec(texture2D(tMap, vUv).rgb, uEnc) * uK, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+}
+
+// ---------------------------------------------------------------- 2: resolution follows the speed
+const swfMin = () => SET.q === 'low' ? .66 : SET.q === 'med' ? .52 : .6;
+function swfStart() { // big tablets have three times a phone's pixels: start where the work is the same, and climb from there if it's fast
+  if (!IS_TOUCH) return 1; const p = Math.min(devicePixelRatio || 1, QUALITY[SET.q].pr); return clamp(Math.sqrt(.55e6 / Math.max(1, innerWidth * innerHeight * p * p)), swfMin(), 1);
+}
+function swfSet(k) { k = clamp(Math.round(k * 50) / 50, swfMin(), 1); if (Math.abs(k - SWF.k) < .015) return false; SWF.k = k; SWF.log.push(+k.toFixed(2)); if (SWF.log.length > 60) SWF.log.shift(); onResize(); return true; }
+function swfTick(dt) { // every frame you play. True: there's nothing left to give at this quality, and it's still slow
+  const S = SWF; if (document.hidden || (SET.qUser && !IS_TOUCH)) return false;
+  if (S.warm > 0) { S.warm -= dt; S.t = S.n = 0; return false; }
+  if (dt > .24) { S.hic = (S.hic || 0) + 1; if (S.hic < 4) return false; } else S.hic = 0; // one long frame is a hitch, not a speed
+  S.t += dt; S.n++; if (S.hold > 0) S.hold -= dt; const ft = S.t / S.n;
+  if (S.t < (ft > .06 ? .8 : 1.4)) return false; S.t = S.n = 0;
+  if (ft > 1 / 28) {
+    S.up = 0;
+    if (S.was && S.kWas > S.k && ft > S.was * .93) { if (++S.flat >= 2) { S.flat = 0; S.was = 0; S.cpu = true; S.hold = 40; swfSet(S.k0 || 1); S.warm = .4; return ft > 1 / 22; } } else S.flat = 0; // fewer pixels didn't help: it isn't the picture that's slow
+    if (S.hold > 0 && S.cpu) return ft > 1 / 22;
+    if (!S.was) S.k0 = S.k; const k = S.k * clamp(Math.sqrt(1 / 33 / ft), .68, .94); S.was = ft; S.kWas = S.k; S.top = Math.max(swfMin(), S.k - .06);
+    if (swfSet(k)) { S.warm = .35; S.slow = 0; return false; } return ++S.slow > 2 && ft > 1 / 22;
+  }
+  S.slow = 0; S.flat = 0; S.was = 0; if (ft < 1 / 48 && S.k < 1) { if (++S.up >= 2) { S.up = 0; if (S.k < S.top - .01) { swfSet(Math.min(S.top, S.k + .08)); S.warm = .35; } else if (S.hold <= 0) { S.top = Math.min(1, S.top + .08); S.hold = 9; } } } else S.up = 0;
+  return false;
+}
+
+// ---------------------------------------------------------------- 3: what the graphics card will need, a little at a time
+function swfQueue() {
+  const T = new Set(); scene.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['map', 'emissiveMap', 'alphaMap', 'bumpMap', 'normalMap', 'roughnessMap']) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && t.version > 0 && t.image) T.add(t); } });
+  return SWF.q = [...T].filter(t => !renderer.properties.get(t).__webglTexture);
+}
+function swfWarm(dt) { // on the title screen and at home
+  if (!renderer || !DET.ready || !(STATE === 'title' || (STATE === 'play' && WORLD.cur === 'house'))) return;
+  if (WAYS.at < GD * LV) wayPrep(2.5);
+  if (!SWF.q) { SWF.qT += dt; if (SWF.qT > 1) swfQueue(); return; }
+  SWF.qT -= dt; if (SWF.qT > 0 || !SWF.q.length) return; SWF.qT = .12; try { renderer.initTexture(SWF.q.shift()); } catch (e) {}
+}
+function swfLate() { // behind the black card: whatever is still missing, all at once
+  try { for (let i = 0; i < 3; i++) { elPane(i); elPaneDraw(i, EL.w.has(i) ? 1 : elStage() > i ? 0 : -1); } } catch (e) { console.warn(e); } // the dusty panes in the Main Hall
+  try { for (const t of swfQueue()) renderer.initTexture(t); SWF.q = []; renderer.compile(scene, camera); SWF.late = true; } catch (e) { console.warn(e); }
+}
+
+// ---------------------------------------------------------------- 4: less work for the processor
+{ const P = THREE.Object3D.prototype, own = P.updateMatrixWorld; P.updateMatrixWorld = function (f) { if (f !== true && !this.visible && this.parent && this.parent.isScene) return; own.call(this, f); }; } // asked for by name (true), it's done; when the whole scene is brought up to date, who isn't there waits
+function swfSplit() { // before the shaders are patched: things repeated many times get their own copy of a shared material
+  scene.matrixAutoUpdate = false; const U = new Map();
+  scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const k = o.isInstancedMesh ? o.instanceColor ? 'IC' : 'I' : 'M'; if (!U.has(o.material)) U.set(o.material, {}); const u = U.get(o.material); (u[k] || (u[k] = [])).push(o); });
+  for (const [m, u] of U) { const n = Object.keys(MAT).find(k => MAT[k] === m); if (!n || m.isShaderMaterial || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) continue; const K = ['M', 'I', 'IC'].filter(k => u[k]); K.slice(1).forEach(k => { const c = m.clone(); c.userData = { ...m.userData }; MAT[n + '_' + k] = c; for (const o of u[k]) o.material = c; SWF.split = (SWF.split || 0) + 1; }); }
+}
+
+// ============================================================ WHAT TO DO NEXT: always on the screen, and which way to walk
+// A new goal is announced in the middle of the screen, then stays in the corner until it's done. Under it, a small gold arrow
+// points along the way you'd actually walk (round walls, through doors, to the right stairs) and says how far. Only for places
+// you've been told about; what you have to find yourself gets one once Rosa has marked it. Settings > Hints turns the arrow off.
+const GOAL = { t: 0, k: null, el: null, w: null, map: new Map(), dT: 0, yaw: null, next: null, in: false, inT: 0, uv: false, halo: null, log: [] };
+Object.assign(IS.en, { goal: 'Goal', oEnter: 'Go into the school through the front doors', oFind: 'Find the officers’ radio: a red light on the lobby floor', up: 'up the stairs', dn: 'down the stairs', fl: 'Floor {n}' });
+Object.assign(IS.es, { goal: 'Objetivo', oEnter: 'Entra a la escuela por la puerta principal', oFind: 'Busca el radio de los policías: una luz roja en el piso del vestíbulo', up: 'sube las escaleras', dn: 'baja las escaleras', fl: 'Piso {n}' });
+Object.assign(FBS.en, { trail: 'Turn on the UV light (U) and follow the glowing footprints', trailT: 'Tap UV and follow the glowing footprints' });
+Object.assign(FBS.es, { trail: 'Prende la luz UV (U) y sigue las huellas que brillan', trailT: 'Toca UV y sigue las huellas que brillan' });
+GD_GOALS.enter = { place: true, wait: [40, 40], at: [0, .8, 45], name: ['Front doors', 'Puerta principal'], lines: [
+  r_('Detective? You’re on the front steps yet? The front doors aren’t locked.', '¿Detective? ¿Ya llegó a la entrada? La puerta principal no tiene llave.'),
+  r_('Straight ahead from the parking lot, under the clock tower. Push the doors.', 'Derecho desde el estacionamiento, debajo de la torre del reloj. Empuje la puerta.'),
+  r_('I’ve marked the front doors on your map.', 'Le marqué la puerta principal en el mapa.')] };
+Object.assign(GD_GOALS.find, { place: true, wait: [28, 30] }); Object.assign(GD_GOALS.trail, { place: true, wait: [40, 40] });
+GD_GOALS.find.lines[0] = r_('Did you find it? It’s on the floor, right by the doors you came in through. You should hear the static.', '¿Ya lo encontró? Está en el piso, junto a la puerta por donde entró. Debería oírse la estática.');
+GD_GOALS.trail.lines[0] = r_('Use your UV light, Detective. Boots leave marks you can’t see without it.', 'Use su luz UV, detective. Las botas dejan marcas que no se ven sin ella.');
+const GOAL_IN = [ // the first step inside
+  r_('Are you in? Their last call came from right there, from that lobby.', '¿Ya entró? Su última llamada salió de ahí, de ese vestíbulo.'),
+  r_('Their radio is still on. It has a little red light. Look for it on the floor.', 'Su radio sigue encendido. Tiene una lucecita roja. Búsquelo en el piso.')];
+const GOAL_UV = [{ who: 'you', en: ['The A Wing. My UV light should show me where they walked.', 'Boots on a dusty floor. The UV light will show me every step.'], es: ['El Ala A. Con la luz UV debería ver por dónde caminaron.', 'Botas en un piso con polvo. La luz UV me va a enseñar cada paso.'] }];
+
+// ---------------------------------------------------------------- the announcement
+function goalNew(k) {
+  GOAL.dT = 0; const G = $('goal'); if (!G) return; if (!k || k === 'prep' || k === 'left' || STATE !== 'play') { if (GOAL.t > 0) { GOAL.t = 0; G.style.opacity = 0; $('obj').classList.remove('hold'); } GOAL.k = k; return; }
+  if (GOAL.k === k) return; GOAL.k = k; const s = gdObjText(k).replace(/:?\s*\d+$/, ''); G.firstElementChild.textContent = it_('goal'); G.lastElementChild.textContent = s; GOAL.t = 4.4; GOAL.log.push(k); G.style.opacity = 1; $('obj').classList.add('hold'); sfxGoal();
+}
+function sfxGoal() { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, .05, 1900, 2.5, .07, .1); tone(t + .02, .5, 392, 392, 'sine', .035, .3); tone(t + .16, .8, 523, 523, 'sine', .03, .35); }
+
+// ---------------------------------------------------------------- the way there: how far every spot in the school is from the goal, on foot (worked out once per goal)
+const WAY_N = GW * GD, WAY_STAIR = 13;
+function wayShut(L, o, x, z) { // the big stairs in the Commons can only be walked onto from their foot and their top
+  if (L === 0) return o === 'v' ? (x === 56 || x === 68) && z >= 48 && z < 60 : z === 48 && x >= 56 && x < 68;
+  if (L === 1) return o === 'v' ? (x === 75 || x === 79) && z >= 59 && z < 66 : z === 59 && x >= 75 && x < 79; return false;
+}
+const WAYS = { V: null, H: null, B: null, at: 0 }; // the walls, once for the whole school: V, H: what's between a cell and the one to its left, or above it (0 a wall, 1 nothing, more: that door); B: something's standing in the cell
+function wayWall(L, o, ex, ez) {
+  const A = o === 'v' ? cellZ(L, ex - 1, ez) : cellZ(L, ex, ez - 1), B = cellZ(L, ex, ez); if (!A.walk || !B.walk || A.id === 0 || B.id === 0 || wayShut(L, o, ex, ez)) return 0;
+  const e = edgeInfo(L, A, B, o, ex, ez); if (!e) return A.outside && B.outside && A.id !== B.id ? 0 : 1; return e.t !== 'door' || e.door.kind === 'exit' ? 0 : 2 + doors.indexOf(e.door);
+}
+function wayPrep(ms = 1e9) { // a few rows at a time, on the title screen and at home
+  const W = WAYS, N = WAY_N * LV; if (W.at >= GD * LV) return true; if (!W.V) { W.V = new Int16Array(N); W.H = new Int16Array(N); W.B = new Int8Array(N); }
+  const t0 = performance.now(); while (W.at < GD * LV) { const r = W.at++, L = (r / GD) | 0, z = r % GD; for (let x = 0; x < GW; x++) { const i = L * WAY_N + z * GW + x; if (x) W.V[i] = wayWall(L, 'v', x, z); if (z) W.H[i] = wayWall(L, 'h', x, z); if (cellZ(L, x, z).walk) W.B[i] = wayHit(L, x + .5, z + .5, .3) ? 1 : 0; } if (performance.now() - t0 > ms) return false; }
+  return true;
+}
+function wayEdge(L, x, z, ax, az) { // the cost of stepping to the next cell; 0: a wall
+  const X = ax > 0 ? x + 1 : x, Z0 = az > 0 ? z + 1 : z; if (X < 0 || Z0 < 0 || X >= GW || Z0 >= GD) return 0; const e = (ax ? WAYS.V : WAYS.H)[L * WAY_N + Z0 * GW + X]; return e < 2 ? e : doors[e - 2].locked ? 80 : 2;
+}
+const wayY = (L, x, z) => { const Z0 = L ? null : cellZ(0, Math.floor(x), Math.floor(z)); return Z0 && Z0.type === 'auditorium' ? (x < 84 ? 0 : x < 102 ? -1.5 + .15 * Math.ceil((102 - x) / 2) : -1.5) : FY(L); }; // the floor there (the auditorium goes down in steps)
+function wayHit(L, x, z, r) { const y = wayY(L, x, z); let hit = false; nearCols(x, z, r, b => { if (hit || b[4] <= y + .42 || b[1] >= y + 1.5) return; const qx = clamp(x, b[0], b[3]), qz = clamp(z, b[2], b[5]); if ((x - qx) ** 2 + (z - qz) ** 2 < r * r) hit = true; }); return hit; } // anything you'd have to walk round
+function wayLeaf(B, x, z, r) { for (const b of B) if (x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r) return true; return false; }
+const wayLeaves = L => { const y = FY(L), B = []; for (const l of LEAVES) if (Math.abs(l.y - y) < 1.8 && Math.abs(l.ang) > .4) { const b = leafBox(l); if (b) B.push(b); } return B; }; // doors standing open: you walk round those too
+function wayField(T) {
+  const key = T.k; if (GOAL.map.has(key)) return GOAL.map.get(key); const N = WAY_N * LV, LB_ = [0, 1, 2].map(wayLeaves), D = new Int16Array(N).fill(-1), M = new Int16Array(N), Q = []; wayPrep(); const blk = WAYS.B, LF = new Set(); // which steps an open door is in the way of
+  LB_.forEach((B, L) => { for (const b of B) for (let x = Math.max(1, Math.floor(b[0]) - 1); x <= Math.min(GW - 2, b[2] + 1); x++) for (let z = Math.max(1, Math.floor(b[1]) - 1); z <= Math.min(GD - 2, b[3] + 1); z++) AW_N4.forEach(([ax, az], q) => { if (wayLeaf([b], x + .5 + ax * .5, z + .5 + az * .5, .22)) LF.add((L * WAY_N + z * GW + x) * 4 + q); }); });
+  const put = (i, d, m = 0) => { if (D[i] !== -1 && D[i] <= d) return; D[i] = d; M[i] = m; (Q[d] || (Q[d] = [])).push(i); }; // D: the cost, which steers clear of furniture and locked doors; M: the metres
+  const tx = clamp(Math.floor(T.x), 0, GW - 1), tz = clamp(Math.floor(T.z), 0, GD - 1); put(T.L * WAY_N + tz * GW + tx, 0);
+  if (T.B) for (let x = T.B[1]; x < T.B[3]; x++) for (let z = T.B[2]; z < T.B[4]; z++) if (cellZ(T.L, x, z) === T.zone) put(T.L * WAY_N + z * GW + x, 0); // a room: any part of it will do
+  for (let d = 0; d < Q.length; d++) { const q = Q[d]; if (!q) continue; for (let h = 0; h < q.length; h++) { const i = q[h]; if (D[i] !== d) continue; const m = M[i] + 1, L = (i / WAY_N) | 0, c = i % WAY_N, x = c % GW, z = (c / GW) | 0;
+    for (let q4 = 0; q4 < 4; q4++) { const ax = AW_N4[q4][0], az = AW_N4[q4][1], w = wayEdge(L, x, z, ax, az); if (!w) continue; const j = i + ax + az * GW; put(j, d + w + (blk[j] ? 14 : 0) + (LF.size && LF.has(i * 4 + q4) ? 9 : 0), m); }
+    if (cellZ(L, x, z).type === 'stair') for (const l of [L - 1, L + 1]) if (l >= 0 && l < LV) put(l * WAY_N + c, d + WAY_STAIR, m + 9);
+    if (L === 0 && z === 48 && x >= 56 && x < 68) put(WAY_N + 47 * GW + x, d + 1, m); if (L === 1 && z === 47 && x >= 56 && x < 68) put(48 * GW + x, d + 1, m); // up the wide steps, onto the bridge
+    if (L === 1 && z === 59 && x >= 75 && x < 79) put(2 * WAY_N + 58 * GW + x, d + 1, m); if (L === 2 && z === 58 && x >= 75 && x < 79) put(WAY_N + 59 * GW + x, d + 1, m); } }
+  D.m = M; if (GOAL.map.size > 6) GOAL.map.clear(); GOAL.map.set(key, D); return D;
+}
+function wayClear(L, ax, az, bx, bz) { // can you walk there in a straight line?
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .25), LV_ = wayLeaves(L); let x = Math.floor(ax), z = Math.floor(az);
+  for (let k = 1; k <= n; k++) { const u = k / n, X = Math.floor(ax + (bx - ax) * u), Z = Math.floor(az + (bz - az) * u); if (wayLeaf(LV_, ax + (bx - ax) * u, az + (bz - az) * u, .2)) return false; if (k > 2 && wayHit(L, ax + (bx - ax) * u, az + (bz - az) * u, .27)) return false; if (X === x && Z === z) continue;
+    if (X !== x && Z !== z) { if (!(wayEdge(L, x, z, X - x, 0) && wayEdge(L, X, z, 0, Z - z)) && !(wayEdge(L, x, z, 0, Z - z) && wayEdge(L, x, Z, X - x, 0))) return false; } else if (!wayEdge(L, x, z, X - x, Z - z)) return false;
+     x = X; z = Z; }
+  return true;
+}
+function wayNow(T) { // → where to walk next: { x, z, d } , or { st: 1 | -1, d } on the stairs you need
+  const L = levelOf(PL.y + .4), line = (x, z, extra = 0) => ({ x, z, d: Math.hypot(x - PL.x, z - PL.z) + extra });
+  if (PL.x < .3 || PL.z < 0 || PL.x >= GW || PL.z >= GD) { const D = wayField(T), e = D.m[45 * GW]; return T.x < 1.5 && T.L === 0 ? line(T.x, T.z) : line(.2, 45, Math.max(0, e)); } // outside: the front doors first (not the post between them)
+  let x = Math.floor(PL.x), z = Math.floor(PL.z); const D = wayField(T), at = (l, X, Z) => D[l * WAY_N + Z * GW + X]; let d = at(L, x, z);
+  if (d < 0) { let b = 1e6; for (const [ax, az] of AW_N4) { const v = at(L, clamp(x + ax, 0, GW - 1), clamp(z + az, 0, GD - 1)); if (v >= 0 && v < b) { b = v; } } if (b === 1e6) return T.L === L ? line(T.x, T.z) : null; d = b; }
+  if (d < 1 || (T.L === L && Math.hypot(T.x - PL.x, T.z - PL.z) < 7 && wayClear(L, PL.x, PL.z, T.x, T.z))) return line(T.x, T.z);
+  d = D.m[L * WAY_N + z * GW + x] || d; const S = cellZ(L, x, z).type === 'stair'; let l = L, best = null;
+  for (let k = 0; k < 15; k++) { // downhill
+    let nx = 0, nz = 0, nl = l, m = at(l, x, z); if (m < 0) m = 1e6; const o = m;
+    for (const [ax, az] of AW_N4) { const X = x + ax, Z = z + az; if (X < 0 || Z < 0 || X >= GW || Z >= GD || !wayEdge(l, x, z, ax, az)) continue; const v = at(l, X, Z); if (v >= 0 && v < m) { m = v; nx = ax; nz = az; nl = l; } }
+    if (cellZ(l, x, z).type === 'stair') for (const q of [l - 1, l + 1]) if (q >= 0 && q < LV) { const v = at(q, x, z); if (v >= 0 && v < m) { m = v; nx = nz = 0; nl = q; } }
+    if (l === 0 && z === 48 && x >= 56 && x < 68 && at(1, x, 47) >= 0 && at(1, x, 47) < m) { best = { x: x + .5, z: 47.5 }; break; } if (l === 1 && z === 47 && x >= 56 && x < 68 && at(0, x, 48) >= 0 && at(0, x, 48) < m) { best = { x: x + .5, z: 52 }; break; }
+    if (l === 1 && z === 59 && x >= 75 && x < 79 && at(2, x, 58) >= 0 && at(2, x, 58) < m) { best = { x: x + .5, z: 58.5 }; break; } if (l === 2 && z === 58 && x >= 75 && x < 79 && at(1, x, 59) >= 0 && at(1, x, 59) < m) { best = { x: x + .5, z: 62 }; break; }
+    if (k === 0 && (nx || nz) && clock.t > (GOAL.fixT || 0) && wayLeaf(wayLeaves(L), x + .5 + nx * .5, z + .5 + nz * .5, .2)) { GOAL.fixT = clock.t + 2; GOAL.map.delete(T.k); return wayNow(T); } // a door's been opened across the way since
+    if (m >= o) break; if (nl !== l) { if (S) return { st: nl > l ? 1 : -1, d }; break; }
+    x += nx; z += nz; if (k === 0 || wayClear(L, PL.x, PL.z, x + .5, z + .5)) best = { x: x + .5, z: z + .5 }; else if (k > 5) break;
+  }
+  return best ? { ...best, d } : line(T.x, T.z);
+}
+
+// ---------------------------------------------------------------- every frame you play
+function goalUpdate(dt) {
+  if (GOAL.t > 0) { GOAL.t -= dt; if (GOAL.t < .5) $('obj').classList.remove('hold'); if (GOAL.t <= 0) $('goal').style.opacity = 0; }
+  { const on = IS_TOUCH && INTRO.obj === 'trail' && FB.step === 'trail' && !FL.uv; if (on !== GOAL.uv) { GOAL.uv = on; $('bUV').classList.toggle('call', on); } }
+  if (GOAL.halo) { const on = FB.step === 'arrive' && !INTRO.on && WORLD.cur === 'school'; GOAL.halo.visible = GOAL.pool.visible = on; if (on) { const k = (clock.t % 1.2) < .4 ? 1 : .12; GOAL.halo.material.opacity = .95 * k; GOAL.pool.material.opacity = .5 * k; } }
+  // the first step inside: Rosa says what to look for
+  if (INTRO.obj === 'enter' && !INTRO.on && FB.step === 'arrive' && PL.zone && PL.zone.type === 'lobby') { setObj('find'); if (SAY.cur) sayStop(); GOAL.inT = 2.6; GOAL.slam = .2; }
+  if (GOAL.slam > 0 && PL.x > 1.7) { GOAL.slam -= dt; if (GOAL.slam <= 0) { const L = SPECIAL.entrance ? leavesOf(SPECIAL.entrance) : []; for (const l of L) { l.target = 0; l.ang *= .35; } sfxSlam(); sfxThud(1); FB.flick = Math.max(FB.flick, 1.1); GOAL.log.push('slam'); } } // the doors, behind you
+  if (GOAL.inT > 0) { GOAL.inT -= dt; if (GOAL.inT <= 0) { if (SAY.cur) GOAL.inT = .4; else if (FB.step === 'arrive') { sfxSquelch(); say(GOAL_IN); } } }
+  // the arrow
+  const w = GOAL.w; if (!w) return; const G = !INTRO.on && WORLD.cur === 'school' && PL.x < 250 && !CDS.playing ? guideGoal() : null;
+  if (!G || !G.show) { if (w.style.display !== 'none') w.style.display = 'none'; GOAL.next = null; return; }
+  GOAL.dT -= dt; if (GOAL.dT <= 0) { GOAL.dT = .25; const N = GOAL.next = wayNow(G), L = levelOf(PL.y + .4); w.style.display = N ? '' : 'none'; if (N) { const s = N.st ? it_(N.st > 0 ? 'up' : 'dn') : `${Math.max(1, Math.round(N.d))} m` + (G.L !== L ? ' · ' + it_('fl').replace('{n}', G.L + 1) : ''); if (w.lastElementChild.textContent !== s) w.lastElementChild.textContent = s; } }
+  const N = GOAL.next; if (!N) return; let a = N.st ? (N.st > 0 ? 0 : 180) : (PL.yaw - Math.atan2(-(N.x - PL.x), -(N.z - PL.z))) / DEG; if (GOAL.yaw === null || !Number.isFinite(GOAL.yaw)) GOAL.yaw = a;
+  GOAL.yaw += Math.atan2(Math.sin((a - GOAL.yaw) * DEG), Math.cos((a - GOAL.yaw) * DEG)) / DEG * Math.min(1, dt * 9); const r = Math.round(GOAL.yaw); if (r !== GOAL.r) { GOAL.r = r; w.firstElementChild.style.transform = `rotate(${r}deg)`; }
+}
+const WAY_HTML = '<div class="w" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 1.5 20.5 11.5H15.2V22H8.8V11.5H3.5z"/></svg><span></span></div>';
+function goalWay(el) { el.insertAdjacentHTML('beforeend', WAY_HTML); GOAL.w = el.lastElementChild; GOAL.dT = 0; GOAL.r = null; }
+function buildGoal() { // the radio's red light: you can see it from the doors
+  const t = tx('soft', { repeat: false }), m = new THREE.SpriteMaterial({ map: t, color: 0xff2a14, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), p = FB.radio.position;
+  GOAL.halo = new THREE.Sprite(m); GOAL.halo.scale.setScalar(.5); GOAL.halo.position.set(p.x, .16, p.z); scene.add(GOAL.halo);
+  GOAL.pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, color: 0xb01808, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 })); GOAL.pool.position.set(p.x, .012, p.z); GOAL.pool.renderOrder = 3; scene.add(GOAL.pool); GOAL.halo.visible = GOAL.pool.visible = false;
+}
+
+// ============================================================ THE BEGINNING, LOUDER: three things that happen because of something you do
+// 1. you pick up the flashlight and the power goes out. At the end of the hallway somebody small is standing with their face to the wall
+// 2. three knocks, and the front door won't open until you've looked through the peephole. There's nobody there. Not at eye level
+// 3. on the drive, every street light you pass shows you the back seat in the mirror
+// "Softer" jumpscares and "Reduce flashing" are respected in all three. Nothing here is a threat: you can't be hurt at home.
+const FRT = { armed: false, aT: 0, cut: 0, t: 0, st: '', see: 0, hemi: 1, cam: '', pt: 0, peeped: false, rode: false, fl: true, mul: 1, ride: null, cue: {}, log: [], rk: 0, dT: 0 };
+Object.assign(IS.en, { fPeep: 'Look through the peephole', fOpen: 'Open the door', back: 'From the back seat' }); Object.assign(IS.es, { fPeep: 'Mirar por la mirilla', fOpen: 'Abrir la puerta', back: 'Desde el asiento de atrás' });
+BLIP.back = [760, 'triangle', .03];
+const FRT_CUT = [{ who: 'you', en: ['Police! Who’s there?', 'Hey! Who’s in here?'], es: ['¡Policía! ¿Quién anda ahí?', '¡Oye! ¿Quién está ahí?'] }];
+const FRT_NONE = [{ who: 'you', en: ['There’s nobody there.', 'Nobody. So who’s knocking?'], es: ['No hay nadie.', 'Nadie. ¿Entonces quién toca?'] }];
+const FRT_WHO = [{ who: 'carradio', en: 'Who is missing?', es: '¿Quién falta?' }], FRT_HIM = [{ who: 'back', en: ['He is.', 'She is.'], es: ['Él.', 'Ella.'] }];
+const FRT_SEAT = { who: 'you', en: ['I checked the back seat. Twice. There’s nobody.', 'The back seat’s empty. The seat belt was still swinging.'], es: ['Revisé el asiento de atrás. Dos veces. No hay nadie.', 'El asiento de atrás está vacío. El cinturón todavía se movía.'] };
+
+// ---------------------------------------------------------------- the kid, borrowed from the security camera
+const _frV = new THREE.Vector3();
+function frtKid(x, y, z, rot, o = {}) { // y: the floor, or with o.eye the height its eyes should be at
+  const K = SB.kid; if (!K) return; camOnly(K.root, true); figPose(K, 0, 0); K.root.rotation.set(0, rot, 0); K.head.rotation.set(o.hx ?? .3, o.hy || 0, o.hz || 0); K.root.position.set(x, y, z); K.eyes.visible = !!o.eyes; K.eyes.scale.set(.96, .8, .5); fcSet(K, o.open ?? .05); K.root.visible = true;
+  if (o.eye) { K.root.updateMatrixWorld(true); K.head.localToWorld(_frV.set(0, FC.CY + FC.EY, .08)); K.root.position.set(2 * x - _frV.x, y - _frV.y + y, 2 * z - _frV.z); }
+}
+function frtKidOff() { const K = SB.kid; if (!K || !FRT.kid) return; FRT.kid = false; K.root.visible = false; K.eyes.visible = false; K.head.rotation.set(.45, 0, 0); fcSet(K, .05); camOnly(K.root); }
+
+// ---------------------------------------------------------------- sounds
+function sfxPowerOut() { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, .06, 420, 1.2, .9, .35); tone(t, .3, 110, 38, 'sine', .7, .3); tone(t + .03, 1.7, 122, 31, 'sawtooth', .05, .3); nburst(t + .3, .04, 2600, 3, .16, .4); }
+function sfxPowerOn() { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, .05, 700, 1.5, .55, .3); tone(t, 1.2, 58, 60, 'sawtooth', .03, .2); }
+function sfxNeck(p) { if (!AU.ctx) return; const t = AU.ctx.currentTime; for (let i = 0; i < 9; i++) nburst(t + i * .06 + RV.f(0, .03), .018, RV.f(1500, 3400), 5, RV.f(.3, .75), .15, p); tone(t, .9, 71, 52, 'sine', .35, .4); }
+function sfxBare() { if (!AU.ctx) return; const t = AU.ctx.currentTime; for (let i = 0; i < 9; i++) { const u = i / 8, v = .16 + .8 * Math.exp(-(((u - .55) / .3) ** 2)); nburst(t + i * .115, .05, 760, .9, v * .75, .15, Math.sin(u * 6) * .5); tone(t + i * .115, .07, 120, 70, 'sine', v * .5, .15); } nburst(t + .55, .5, 900, .4, .2, .1); } // small bare feet, straight at you, and past
+function sfxRide(d) { // the engine and the road under you, and wind
+  if (!AU.ctx) return; const c = AU.ctx, t = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.setValueAtTime(47, t); o.frequency.linearRampToValueAtTime(54, t + d); o2.frequency.value = 94; lp.type = 'lowpass'; lp.frequency.value = 210; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .9); g.gain.setValueAtTime(1, t + d - .1); g.gain.linearRampToValueAtTime(0, t + d);
+  o.connect(lp); o2.connect(lp); lp.connect(g); out(g, .3, .05); o.start(t); o2.start(t); o.stop(t + d + .05); o2.stop(t + d + .05); FRT.eng = [g, o, o2]; for (let i = 0; i < d; i += 1.4) nburst(t + i, 1.7, 380, .5, .085, .05, 0, 'lowpass');
+}
+function sfxBrake() { if (!AU.ctx) return; const t = AU.ctx.currentTime; for (const f of [1180, 1390, 1710]) tone(t, 1, f, f * .82, 'sawtooth', .05, .25); nburst(t, 1, 2300, 1.2, .35, .2); tone(t, .5, 80, 34, 'sine', .7, .2); }
+function sfxLow(f = 46, d = 2.4, v = .34) { if (!AU.ctx) return; const t = AU.ctx.currentTime; tone(t, d, f, f * .82, 'sine', v, .4); tone(t, d, f * 1.06, f * .84, 'sine', v * .7, .4); }
+
+// ---------------------------------------------------------------- 1: the power goes out
+function frtLights(on) {
+  for (const l of HOUSE.lights) l.ko = on ? 1 : 0; const c = MAT; for (const [m, k, a] of [[c.h_shade, 'emissive', 0xb08850], [c.h_bulb, 'color', 0xfff0d8], [c.h_litwin, 'color', 0x9a7444]]) if (m) for (const n of Object.keys(MAT)) if (MAT[n] === m || n.startsWith((m === c.h_shade ? 'h_shade' : m === c.h_bulb ? 'h_bulb' : 'h_litwin') + '_')) MAT[n][k].setHex(on ? a : 0x040404);
+  if (HOUSE.tvLight && !on) setTV(false); bgLamp(on ? 1 : 0); FRT.hemi = on ? 1 : .34; applyWorld();
+}
+function frtCutStart() {
+  FRT.armed = false; FRT.cut = 1; FRT.t = 0; FRT.see = 0; FRT.st = 'wait'; FRT.log.push('cut'); frtLights(false); sfxPowerOut(); if (!FL.on) { FL.on = true; $('bLight').classList.add('on'); } FL.uv = false; $('bUV').classList.remove('on');
+  FRT.kid = true; frtKid(hX(.62), HOUSE.fl, hZ(6.02), -Math.PI / 2, { hx: .26 });
+}
+function frtCutEnd() { if (!FRT.cut) return; FRT.cut = 0; FRT.st = ''; FRT.zoom = 0; FL.mul = 1; frtKidOff(); frtLights(true); sfxPowerOn(); FRT.log.push('lights'); }
+function frtCut(dt) {
+  const K = SB.kid, kx = hX(.62), kz = hZ(6.02), d = Math.hypot(PL.x - kx, PL.z - kz), hall = PL.zone && PL.zone.type === 'h_hall'; FRT.t += dt;
+  if (FRT.st === 'wait') {
+    if (hall && bgFacing(kx, HOUSE.fl + 1.1, kz) > .955 && lbLOS(camera.position.x, camera.position.y, camera.position.z, kx + .3, HOUSE.fl + 1.1, kz)) { if (!FRT.see) sfxLow(44, 2.6, .4); FRT.see += dt; } // there's somebody there
+    FRT.zoom = Math.min(.45, FRT.see * .2); if (FRT.see > 3.4 || (hall && d < 4.5 && FRT.see > .35) || (hall && d < 3)) { FRT.st = 'turn'; FRT.t = 0; sfxNeck(sndAt(kx, HOUSE.fl + 1.2, kz)); FRT.log.push('turn'); }
+    else if (FRT.t > 45) frtCutEnd(); return;
+  }
+  if (FRT.st === 'turn') { // the head comes round. Only the head
+    const k = sstep(0, .75, FRT.t); PL.move = 0; PL.vx = PL.vz = 0; FRT.zoom = lerp(.45, 1.95, sstep(0, 1.15, FRT.t)); { const dy = Math.atan2(-(kx - PL.x), -(kz - PL.z)) - PL.yaw, q = Math.min(1, dt * 6); PL.yaw += Math.atan2(Math.sin(dy), Math.cos(dy)) * q; PL.pitch += (Math.atan2(HOUSE.fl + 1.18 - camera.position.y, d) - PL.pitch) * q; } // you can't look away
+     K.head.rotation.set(lerp(.26, -.06, k), 2.75 * k, .2 * k); K.eyes.visible = k > .55; fcSet(K, .05 + .5 * sstep(.75, 1.25, FRT.t));
+    if (FRT.t > 1.3) { FRT.st = 'run'; FRT.t = 0; FRT.zoom = 0; frtKidOff(); FL.mul = 0; sfxBare(); if (!jsSoft()) jsScream('student', true); musSting('flash', .4); FRT.log.push('run'); }
+    return;
+  }
+  if (FRT.st === 'run') { FL.mul = FRT.t < 1.25 ? (!SET.calm && FRT.t > .25 && hash1(Math.floor(FRT.t * 21)) > .8 ? .5 : 0) : 1; if (FRT.t > 1.9 && !FRT.cue.who) { FRT.cue.who = 1; say(FRT_CUT); } if (FRT.t > 4.4) frtCutEnd(); }
+}
+
+// ---------------------------------------------------------------- 2: the peephole
+function frtDoor() { // your hand's on the handle
+  if (FRT.cut) frtCutEnd(); if (!BG.knocked) { frtKnock(); return; }
+  sayStop(); FRT.cam = 'peep'; FRT.pt = 0; FRT.cue = {}; FRT.fl = FL.on; FL.on = false; VM.hide = true; PL.move = 0; document.body.classList.add('cine'); $('peep').style.opacity = 1; FRT.log.push('peep'); sfxClick();
+}
+function frtKnock() { BG.knocked = true; BG.shake = 1.4; BG.slip.visible = true; BG.log.push('knock'); sfxBgKnock(); cc('bgKnock', HOUSE.frontDoor.x, HOUSE.frontDoor.y + 1.4, HOUSE.frontDoor.z); }
+const FRT_P = () => { const d = HOUSE.frontDoor; return [d.x + .44, d.y + 1.5, d.z - .13]; };
+function frtPeep(dt) {
+  const t = FRT.pt += dt, c = FRT.cue, [x, y, z] = FRT_P(), soft = jsSoft(), K = SB.kid; PL.move = 0; $('peep').style.setProperty('--r', (47 * sstep(0, .5, t) * (1 - sstep(8.02, 8.1, t))).toFixed(1) + 'vmin'); HOUSE.lights[7].base = 1.1 + 1.5 * sstep(0, .4, t);
+  if (t > 1.5 && !c.k) { c.k = 1; sfxBgKnock(); cc('bgKnock', x, y, z); FRT.jolt = 1.4; } // knocking, right there, and nobody on the step
+  if (t > 3.2 && !c.n) { c.n = 1; say(FRT_NONE); }
+  if (t > 5.1 && !c.up) { c.up = 1; FRT.kid = true; sfxLow(41, 2.8, .42); }
+  if (t > 5.1 && t < 8.1) { // it was never tall enough to be seen. It gets up on its toes
+    const k = sstep(5.1, 6.7, t), go = sstep(7.05, 7.17, t), n = Math.floor(clock.t * 34), sh = go * (soft ? .15 : 1);
+    frtKid(x + (hash1(n) - .5) * .02 * sh, lerp(y - .34, y - .01, k) + .052 * go, z - lerp(.33, .2, go), 0, { eye: true, hx: lerp(.5, -.02, k), hz: .07 + (hash1(n + 5) - .5) * .12 * sh, eyes: k > .72, open: go > 0 ? .1 + .9 * sstep(7.05, 7.25, t) : .05 }); K.eyes.scale.set(.96, .8, .5);
+    FL.on = true; FL.uv = false; FL.mul = lerp(.0045, .02, go);
+    if (t > 7.05 && !c.go) { c.go = 1; jsScream('student', soft); musSting('flash', soft ? .5 : 1); cc('jscream'); sfxSlam(); FRT.jolt = soft ? 0 : 1.4; FRT.log.push('face'); }
+  }
+  if (t > 8.1 && FRT.kid) { frtKidOff(); FL.on = false; }
+  if (t > 8.9) { FRT.peeped = true; frtCamOff(); FL.on = FRT.fl; const d = HOUSE.frontDoor; PL.x = d.x + .44; PL.z = d.z + 1.15; PL.yaw = 0; PL.pitch = 0; PL.vx = PL.vz = 0; PL.move = 1; BG.shake = .5; sfxLocked(); FRT.log.push('back'); }
+}
+
+// ---------------------------------------------------------------- 3: the drive. A road in front of you, and in the mirror, the back seat
+function buildFright() {
+  const P = new PB(), F = 0x2b2c30, D = 0x1c1d20, O = [hX(30), 40, hZ(30)];
+  P.box(1.5, .3, .62, 0, .5, .86, F); for (const s of [-1, 1]) P.cush(.72, .66, .2, .07, s * .365, .72, 1.17, F, .02, -.16).cush(.46, .5, .1, .045, s * .365, .73, 1.09, 0x303136, .03, -.16).cush(.29, .19, .12, .05, s * .37, 1.13, 1.25, F, .012, -.1).cyl(.008, .008, .12, 6, s * .37 - .06, 1.03, 1.24, 0x6a6c70).cyl(.008, .008, .12, 6, s * .37 + .06, 1.03, 1.24, 0x6a6c70).box(.045, .42, .012, s * .68, .82, 1.03, 0x101113, -.2, 0, s * .5); P // the bench, two backs, two headrests
+    .box(1.7, .04, .7, 0, .98, 1.6, D).box(1.9, .07, 2.4, 0, 1.56, .6, 0x3a3a3c).box(.12, .6, .16, -.8, 1.24, 1.5, D, .3, 0, -.2).box(.12, .6, .16, .8, 1.24, 1.5, D, .3, 0, .2) // the shelf, the roof, the pillars either side of the back window
+    .box(.08, .75, 1.6, -.86, .66, .5, D).box(.08, .75, 1.6, .86, .66, .5, D).box(1.7, .5, .05, 0, .72, 1.95, D); // the doors and the boot
+  const G = FRT.set = new THREE.Group(); G.position.set(...O); G.add(new THREE.Mesh(P.build(), MAT.h_soft)); G.visible = false; HOUSE.group.add(G);
+  const gm = INTRO.glints.keys.material; FRT.glow = [0, 1].map(() => { const s = new THREE.Sprite(gm.clone()); s.material.color.setHex(0xffb060); s.scale.setScalar(.5); s.visible = false; G.add(s); return s; });
+  FRT.light = { x: O[0], y: O[1] + 2, z: O[2], col: [1, .72, .4], base: 0, range: 6, mode: 'steady', ph: 2, pri: -9 }; LIVE.push(FRT.light); FRT.O = O;
+  const d = HOUSE.frontDoor; ACTS.push(FRT.act = { x: d.x + .44, y: d.y + 1.4, z: d.z + .12, r: 1.75, on: () => BG.auto && INTRO.on && INTRO.step === 'leave' && !FRT.peeped && !FRT.cam && PL.zone && !PL.zone.outside && Math.abs(d.ang) < .06, label: () => it_(BG.knocked ? 'fPeep' : 'fOpen'), use: frtDoor });
+}
+function frtRide() { FRT.rode = true; INTRO.step = 'ride'; INTRO.t = 0; FRT.cue = {}; BG.radio = true; BG.log.push('radio'); FRT.fl = FL.on; setTimeout(() => { if (INTRO.step === 'ride') sfxRide(10.9); }, 900); }
+const SWEEP = [2.3, 3.9, 5.5, 7.1, 8.9]; // when a street light goes by
+function frtRideStep(dt) {
+  const t = INTRO.t, c = FRT.cue, O = FRT.O, calm = SET.calm, soft = jsSoft(), L = FRT.light; PL.move = 0;
+  $('fade').style.opacity = (t < 1 ? t : t < 1.25 ? 1 : t < 2 ? 1 - (t - 1.25) / .75 : t > 10.32 ? 1 : 0).toFixed(3);
+  if (t > 1.05 && FRT.cam !== 'ride' && t < 10.4) { FRT.cam = 'ride'; FL.on = false; VM.hide = true; document.body.classList.add('cine'); $('ride').classList.remove('hidden'); FRT.set.visible = true; FRT.hemi = .1; WORLD.k = 0; applyWorld(); }
+  if (t > 2.1 && !c.r) { c.r = 1; sfxBgStatic(0, .8); say(BG_RADIO); }
+  // the lights: in through the windshield, over your shoulder, out of the back
+  let k = 0, u = 0, n = -1; SWEEP.forEach((s, i) => { const q = (t - s) / 1.05; if (q > 0 && q < 1) { n = i; u = q; k = Math.sin(q * Math.PI) ** 1.4; } }); if (calm && n >= 0) k = .8 * k;
+  L.x = O[0] - 1.1; L.y = O[1] + 1.95 - .5 * u; L.z = O[2] - 1.4 + 4.2 * u; L.base = 4.2 * k;
+  FRT.glow.forEach((s, i) => { const a = t - SWEEP.reduce((b, v, j) => (j % 2 === i && t > v + .9 ? v + .9 : b), -9); s.visible = a < 3.5; if (s.visible) { s.position.set(-1.6 - a * .4, 1.9 - a * .1, 2.4 + a * 9); s.material.opacity = Math.max(0, .9 - a * .26); } });
+  if (n >= 0 && n !== c.n) { c.n = n; if (n === 2) { sfxLow(45, 3, .4); FRT.log.push('seat'); } if (AU.ctx) nburst(AU.ctx.currentTime, .9, 520, .5, .07, .05); }
+  const where = t > 5.35 && t < 6.75 ? 1 : t > 8.7 && t < 10.4 ? 2 : 0; // empty, empty, somebody, empty, closer
+  if (where === 1) { FRT.kid = true; frtKid(O[0] + .04, O[1] + 1.1, O[2] + .84, Math.PI, { eye: true, hx: .42, hz: .12 }); }
+  else if (where === 2) { FRT.kid = true; const o = sstep(9.55, 10.2, t), j = o * (soft ? .1 : 1), q = Math.floor(clock.t * 30); frtKid(O[0] + .1 + (hash1(q) - .5) * .014 * j, O[1] + 1.1 + .035 * o, O[2] + lerp(.5, .29, sstep(9.6, 10.2, t)), Math.PI, { eye: true, hx: lerp(.2, -.04, sstep(8.9, 9.3, t)), hz: -.16, eyes: t > 9.2, open: .05 + .95 * o }); L.x = O[0] - .35; L.y = O[1] + 1.5; L.z = O[2] - .5; L.base = Math.max(L.base, 1.5 * sstep(8.9, 9.3, t)); }
+  else frtKidOff();
+  if (t > 7.35 && !c.w) { c.w = 1; sayStop(); sfxBgStatic(0, .5); say(FRT_WHO); }
+  if (t > 9.3 && !c.h) { c.h = 1; sayStop(); say(FRT_HIM); FRT.log.push('him'); }
+  if (t > 9.85 && !c.b) { c.b = 1; jsScream('student', true); if (!soft) sfxBrake(); musSting('flash', soft ? .4 : .9); FRT.jolt = soft ? 0 : 1.4; }
+  if (t > 10.4 && FRT.cam) { sayStop(); frtKidOff(); frtCamOff(); FRT.set.visible = false; L.base = 0; FL.on = false; }
+  if (t > 11.3) { INTRO.step = 'drive'; INTRO.t = 1.2; INTRO.arrived = false; }
+  FRT.dT -= dt; if (FRT.cam === 'ride' && FRT.dT <= 0) { FRT.dT = 1 / 32; rideDraw(t); }
+}
+function rideHole() { const W = innerWidth, H = innerHeight, w = W > H ? Math.min(W * .62, H * 1.45) : W * .9, h = w * .275; return { W, H, w, h, x: W / 2, y: Math.max(H * .21, h * .62) }; }
+function rideDraw(t) { // the road at night, the dashboard, and a hole where the mirror is
+  const C = $('rideC'), Q = rideHole(), s = Math.min(1, 760 / Q.W), W = Math.round(Q.W * s), H = Math.round(Q.H * s); if (C.width !== W || C.height !== H) { C.width = W; C.height = H; } const g = C.getContext('2d'), y0 = H * .6, f = H * .95, go = Math.min(1, Math.max(0, (10.1 - t) * 3)), D = FRT.rk += .031 * 15 * go, jy = Math.sin(t * 23) * .0016 * H + (FRT.jolt > 0 ? (Math.random() - .5) * .03 * H : 0);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; const sk = g.createLinearGradient(0, 0, 0, y0); sk.addColorStop(0, '#04050a'); sk.addColorStop(1, '#10131f'); g.fillStyle = sk; g.fillRect(0, 0, W, H); g.fillStyle = '#050607'; g.fillRect(0, y0, W, H); g.translate(0, jy);
+  const px = (x, z) => W / 2 + x / z * f, py = z => y0 + 1.15 / z * f, quadP = (x0, x1, z0, z1, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(px(x0, z0), py(z0)); g.lineTo(px(x1, z0), py(z0)); g.lineTo(px(x1, z1), py(z1)); g.lineTo(px(x0, z1), py(z1)); g.fill(); };
+  const T = []; for (let i = 0; i < 34; i++) { const z = ((i * 1.7 - D) % 58 + 58) % 58 + 1.4; T.push([z, (i % 2 ? 1 : -1) * (4.1 + lvH(i, 1, 1) * 4.5), 4 + lvH(i, 2, 7) * 5]); } T.sort((a, b) => b[0] - a[0]);
+  quadP(-3.1, 2.1, 1, 70, '#0d0e11'); const hl = g.createRadialGradient(W * .52, y0 + H * .2, 4, W * .52, y0 + H * .16, W * .42); hl.addColorStop(0, 'rgba(190,176,140,.34)'); hl.addColorStop(.5, 'rgba(120,110,90,.14)'); hl.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.beginPath(); g.moveTo(px(-3.1, 1), py(1)); g.lineTo(px(2.1, 1), py(1)); g.lineTo(px(2.1, 70), py(70)); g.lineTo(px(-3.1, 70), py(70)); g.clip(); g.fillStyle = hl; g.fillRect(0, y0, W, H); g.restore();
+  for (let i = 0; i < 12; i++) { const z = ((i * 4.8 - D) % 57.6 + 57.6) % 57.6 + 1.1, a = Math.max(0, .75 - z / 26); if (a > 0) quadP(-.62, -.5, z, z + 1.9, `rgba(206,170,80,${a.toFixed(2)})`); } quadP(1.86, 1.95, 1, 26, 'rgba(190,190,180,.22)');
+  for (const [z, x, h] of T) { const X = px(x, z), Y = py(z), hh = h / z * f, w = hh * .26, b = Math.max(0, 1 - z / 13), c = `rgb(${5 + 26 * b | 0},${7 + 25 * b | 0},${9 + 18 * b | 0})`; g.fillStyle = c; g.beginPath(); g.moveTo(X, Y - hh); for (let q = 1; q <= 4; q++) { g.lineTo(X + w * q / 4, Y - hh + hh * .22 * q); g.lineTo(X + w * q / 4 * .55, Y - hh + hh * .22 * q); } g.lineTo(X, Y); for (let q = 4; q >= 1; q--) { g.lineTo(X - w * q / 4 * .55, Y - hh + hh * .22 * q); g.lineTo(X - w * q / 4, Y - hh + hh * .22 * q); } g.fill(); }
+  // inside: the pillars, the dashboard, the wheel, a clock
+  g.fillStyle = '#030304'; g.beginPath(); g.moveTo(-9, -9); g.lineTo(W * .07, -9); g.lineTo(-9, H * .7); g.fill(); g.beginPath(); g.moveTo(W + 9, -9); g.lineTo(W * .93, -9); g.lineTo(W + 9, H * .7); g.fill(); g.beginPath(); g.moveTo(-9, H * .9); g.quadraticCurveTo(W * .5, H * .8, W + 9, H * .9); g.lineTo(W + 9, H + 30); g.lineTo(-9, H + 30); g.fill();
+  g.strokeStyle = '#08090b'; g.lineWidth = H * .045; g.beginPath(); g.arc(W * .32, H * 1.16, H * .36, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); g.strokeStyle = 'rgba(70,74,80,.5)'; g.lineWidth = 1; g.beginPath(); g.arc(W * .32, H * 1.16, H * .382, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+  g.fillStyle = 'rgba(255,150,60,.75)'; g.font = `${Math.round(H * .038)}px ui-monospace, monospace`; g.textAlign = 'center'; g.fillText('12:2' + (4 + Math.floor(t / 4)), W * .6, H * .93); g.fillStyle = 'rgba(90,210,150,.22)'; g.fillRect(W * .27, H * .895, W * .1, H * .012);
+  // the mirror
+  const mx = Q.x * s, my = Q.y * s, mw = Q.w * s, mh = Q.h * s, rr = (w, h, r) => { g.beginPath(); g.moveTo(mx - w / 2 + r, my - h / 2); g.lineTo(mx + w / 2 - r, my - h / 2); g.quadraticCurveTo(mx + w / 2, my - h / 2, mx + w / 2 - r * .12, my - h / 2 + r); g.lineTo(mx + w / 2 - r * .5, my + h / 2 - r); g.quadraticCurveTo(mx + w / 2 - r * .7, my + h / 2, mx + w / 2 - r * 1.5, my + h / 2); g.lineTo(mx - w / 2 + r * 1.5, my + h / 2); g.quadraticCurveTo(mx - w / 2 + r * .7, my + h / 2, mx - w / 2 + r * .5, my + h / 2 - r); g.lineTo(mx - w / 2 + r * .12, my - h / 2 + r); g.quadraticCurveTo(mx - w / 2, my - h / 2, mx - w / 2 + r, my - h / 2); g.closePath(); };
+  g.fillStyle = '#060607'; g.fillRect(mx - mh * .09, -20, mh * .18, my); rr(mw + mh * .13, mh * 1.13, mh * .26); g.fillStyle = '#0b0c0e'; g.fill(); g.strokeStyle = 'rgba(120,126,134,.35)'; g.lineWidth = 1.2; g.stroke(); g.globalCompositeOperation = 'destination-out'; rr(mw, mh, mh * .2); g.fillStyle = '#000'; g.fill(); g.globalCompositeOperation = 'source-over';
+}
+
+// ---------------------------------------------------------------- the camera, while it isn't yours
+function frtCam() {
+  if (!FRT.cam) return false; const j = FRT.jolt > 0 && SET.bob !== false ? 1 : 0, r = () => (Math.random() - .5) * j;
+  if (FRT.cam === 'peep') { const [x, y, z] = FRT_P(), k = FRT.cue.k && !FRT.cue.go ? .25 : 1; camera.position.set(x + r() * .006 * k, y + r() * .006 * k, z); camera.rotation.set(-.04 + r() * .03 * k, r() * .03 * k, r() * .04 * k, 'YXZ'); { const f = FRT.cue.go ? 70 : 96, a = innerWidth / innerHeight; frtFov(a < 1 ? 2 * Math.atan(Math.tan(f * DEG / 2) / a) / DEG : f); }; return true; }
+  const Q = rideHole(), O = FRT.O; camera.position.set(O[0], O[1] + 1.14 + Math.sin(INTRO.t * 23) * .0012, O[2] - .02); camera.rotation.set(-.03 + r() * .04, Math.PI + r() * .05, r() * .05, 'YXZ');
+  const fv = 2 * Math.atan(Math.tan(15 * DEG) * Q.H / Q.h) / DEG; if (Math.abs(camera.fov - fv) > .01 || !camera.view || !camera.view.enabled || camera.view.offsetY !== Q.H / 2 - Q.y) { camera.fov = fv; camera.setViewOffset(Q.W, Q.H, 0, Q.H / 2 - Q.y, Q.W, Q.H); } return true;
+}
+function frtFov(f) { if (Math.abs(camera.fov - f) > .01) { camera.fov = f; camera.updateProjectionMatrix(); } }
+function frtCamOff() { FRT.cam = ''; FRT.jolt = 0; FL.mul = 1; VM.hide = false; document.body.classList.remove('cine'); $('peep').style.opacity = 0; $('ride').classList.add('hidden'); if (camera.view && camera.view.enabled) camera.clearViewOffset(); frtFov(innerWidth / innerHeight < 1 ? SET.fov + 10 : SET.fov); FRT.hemi = 1; applyWorld(); if (HOUSE.lights[7]) HOUSE.lights[7].base = 1.1; }
+function frtReset() {
+  if (FRT.eng) { const [g, a, b] = FRT.eng; FRT.eng = null; try { g.gain.cancelScheduledValues(0); g.gain.value = 0; a.stop(); b.stop(); } catch (e) {} }
+  if (FRT.cut) { FRT.cut = 0; frtLights(true); } frtKidOff(); if (FRT.cam) frtCamOff(); if (FRT.set) FRT.set.visible = false; if (FRT.light) FRT.light.base = 0; FL.mul = 1; Object.assign(FRT, { armed: false, aT: 0, st: '', see: 0, t: 0, pt: 0, peeped: false, cue: {}, hemi: 1, jolt: 0, rk: 0, zoom: 0, log: [] });
+}
+function frtUpdate(dt) { // → true: nothing else at home runs while the camera isn't yours
+  if (FRT.jolt > 0) FRT.jolt -= dt; if (INTRO.step === 'ride') { frtRideStep(dt); return true; } if (FRT.cam === 'peep') { frtPeep(dt); return true; }
+  if (FRT.armed) { FRT.aT += dt; if (FRT.aT > 1.3 && PL.zone && !PL.zone.outside && !SAY.cur) frtCutStart(); } if (FRT.cut) frtCut(dt);
+  const d = HOUSE.frontDoor; if (INTRO.step === 'leave' && !BG.knocked && !FRT.cut && !FRT.armed && Math.abs(d.target) > .1 && Math.hypot(PL.x - d.x - .45, PL.z - d.z) > 1.7 && PL.zone && !PL.zone.outside) { d.target = 0; d.ang *= .4; sfxSlam(); FRT.log.push('shut'); } // you left it open. It isn't any more
+  return false;
 }
 
 
@@ -16954,7 +17302,7 @@ function requestLock() {
 
 function pause() {
   if (STATE !== 'play') return;
-  STATE = 'pause'; show('pause', true); show('touch', false); show('hud', false); show('bSkip', INTRO.on && INTRO.step !== 'drive' && INTRO.step !== 'left'); syncSettings();
+  STATE = 'pause'; show('pause', true); show('touch', false); show('hud', false); show('bSkip', INTRO.on && INTRO.step !== 'drive' && INTRO.step !== 'left' && !(INTRO.step === 'ride' && INTRO.t > 10)); syncSettings();
   if (document.pointerLockElement) document.exitPointerLock();
   if (AU.ctx) AU.ctx.suspend();
 }
@@ -17289,13 +17637,15 @@ async function svContinue() {
 // ============================================================ AUTO QUALITY: if the school runs slow, step the quality down (until you pick one yourself)
 const AQ = { t: 0, n: 0, warm: 12, drops: 0 };
 function autoQuality(dt) {
+  const stuck = SWF.auto !== false && swfTick(dt); // first, a softer picture
   if (SET.qUser || SET.q === 'low' || AQ.drops >= 2 || document.hidden) return;
+  if (!stuck && SWF.k > swfMin() + .02 && IS_TOUCH && !SWF.cpu) { AQ.t = AQ.n = 0; return; } // there's still some to give
   if (AQ.warm > 0) { AQ.warm -= dt; return; } // shaders still compiling, the scene still settling
   AQ.t += dt; AQ.n++;
   if (AQ.t < 8 && !(AQ.t > 3 && AQ.n / AQ.t < 15)) return; // very slow: don't make them wait
   const fps = AQ.n / AQ.t; AQ.t = 0; AQ.n = 0;
   if (fps >= 26) return;
-  SET.q = SET.q === 'high' ? 'med' : 'low'; AQ.drops++; AQ.warm = 6; applyQuality(); saveSet(); syncSettings();
+  SWF.keep = Math.min(devicePixelRatio || 1, QUALITY[SET.q].pr) * SWF.k; SET.q = SET.q === 'high' ? 'med' : 'low'; AQ.drops++; AQ.warm = 6; applyQuality(); saveSet(); syncSettings();
   toast(T_('aq').replace('{q}', T_(SET.q)));
 }
 
@@ -17348,17 +17698,17 @@ function updateAttract(dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - clock.last) / 1000; clock.last = now;
-  if (!(dt > 0)) return; if (dt > .1) dt = .1;
+  if (!(dt > 0)) return; const raw = Math.min(dt, .6); if (dt > .1) dt = .1; // raw: how long the frame really took
   clock.t += dt; const t = clock.t;
   pollPad(dt); updateMusic(dt);
   const crc = !!(CREDITS.el && CREDITS.cam); // the credits drive the camera while they roll
   if (JS.cur && STATE !== 'play' && STATE !== 'pause') jsAbort();
   if (crc) {}
   else if (STATE === 'play' && JS.cur) { jsUpdate(dt); updateHUD(dt); } // a jumpscare: everything else holds still
-  else if (STATE === 'play') { updateIntro(dt); updatePlayer(dt); introCam(); updateDoors(dt); updateHUD(dt); updateFirstBell(dt); updateSecondBell(dt); updateThirdBell(dt); updateFourthBell(dt); updateCDs(dt); updateDetention(dt); updateAssembly(dt); updateLastBell(dt); updateLeft(dt); updateAwake(dt); updateLockdown(dt); updateGuide(dt); updateDread(dt); updateTension(dt); updateMore(dt); updateReal(dt); updateLook(dt); updateSave(dt); updateVary(dt); updateExtras(dt); autoQuality(dt); }
+  else if (STATE === 'play') { updateIntro(dt); updatePlayer(dt); introCam(); updateDoors(dt); updateHUD(dt); updateFirstBell(dt); updateSecondBell(dt); updateThirdBell(dt); updateFourthBell(dt); updateCDs(dt); updateDetention(dt); updateAssembly(dt); updateLastBell(dt); updateLeft(dt); updateAwake(dt); updateLockdown(dt); updateGuide(dt); updateDread(dt); updateTension(dt); updateMore(dt); updateReal(dt); updateLook(dt); updateSave(dt); updateVary(dt); updateExtras(dt); autoQuality(raw); }
   else if (STATE === 'title') { updateAttract(dt); renderer.toneMappingExposure = 1.45 * SET.bright; if (DET.building && !DET.ready && (clock.frames & 1)) { clock.frames++; return; } }
   else if (STATE === 'map') { if ((clock.frames & 7) === 0) drawMap(); }
-  updateWorld(dt);
+  updateWorld(dt); swfWarm(dt);
   if (STATE === 'select') { if (DET.ready) { luUpdate(dt); luRender(); } else { renderer.setClearColor(0); renderer.clear(); } clock.frames++; return; }
   if (STATE === 'pause' || STATE === 'map' || STATE === 'paper') { clock.frames++; if (clock.frames % 3) return; }
   updateFlashlight(dt, t); updateLights(t); updateAudio(dt, t); updateOutdoor(t);
@@ -17384,8 +17734,8 @@ async function main() {
   setProgress(.64, 5); await nextFrame();
   emitDecals(); emitWear();
   setProgress(.74, 6); await nextFrame();
-  initRenderer(); buildMaterials(); buildMeshes(); buildProps(); buildOutdoorDynamic(); buildLook(); buildHouseDynamic(); buildFirstBell(); buildSecondBell(); buildThirdBell(); buildFourthBell(); buildCast(); buildCDs(); buildDetention(); buildAssembly(); buildLastBell(); buildDrill(); buildPapers(); buildPhones(); lvTapes(); lvInside(); buildEli(); buildBegin(); buildSight(); buildLeaves(); buildSky(); buildFixtures(); buildFlashlight(); buildHash();
-  envInit();
+  initRenderer(); buildMaterials(); buildMeshes(); buildProps(); buildOutdoorDynamic(); buildLook(); buildHouseDynamic(); buildFirstBell(); buildSecondBell(); buildThirdBell(); buildFourthBell(); buildCast(); buildCDs(); buildDetention(); buildAssembly(); buildLastBell(); buildDrill(); buildPapers(); buildPhones(); lvTapes(); lvInside(); buildEli(); buildBegin(); buildGoal(); buildFright(); buildSight(); buildLeaves(); buildSky(); buildFixtures(); buildFlashlight(); buildHash();
+  swfSplit(); envInit();
   applyQuality(); bindUI(); syncSettings();
   $('fps').style.display = SET.fps ? 'block' : 'none';
   setProgress(.9, 7); await nextFrame();
@@ -17401,7 +17751,7 @@ async function main() {
 }
 window.__dbg = {
   ready: false,
-  start: () => { AW.auto = false; DR.auto = false; PHN.auto = false; RM.auto = false; EL.auto = false; BG.auto = false; return startGame(); },
+  start: () => { AW.auto = false; DR.auto = false; PHN.auto = false; RM.auto = false; EL.auto = false; BG.auto = false; SWF.auto = false; return startGame(); },
   tp: (x, y, z, yaw = 0, pitch = 0) => { STATE = 'play'; IN.tdx = IN.tdy = 0; INTRO.sit = INTRO.sitTo = 0; if (INTRO.step !== 'drive') PL.move = 1; PL.x = x; PL.y = y; PL.z = z; PL.yaw = yaw; PL.pitch = pitch; PL.vx = PL.vz = PL.vy = 0; PL.camY = y + CFG.EYE; updatePlayer(1 / 60); updateHUD(1 / 60); },
   sim: (secs, input = {}) => { Object.assign(IN, input); const dt = 1 / 30; for (let i = 0; i < secs * 30; i++) { updatePlayer(dt); updateDoors(dt); } for (const k of ['f', 'b', 'l', 'r']) IN[k] = 0; IN.run = false; updateHUD(dt); return { x: +PL.x.toFixed(2), y: +PL.y.toFixed(2), z: +PL.z.toFixed(2), zone: PL.zone && PL.zone.name }; },
   frame: (t = 1 / 60) => { clock.t += t; if (STATE === 'select') { luRender(); return; } updateFlashlight(.2, clock.t); updateLights(clock.t); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderWorld(clock.t); if (STATE === 'play' || STATE === 'pause') { vmUpdate(1 / 60); vmRender(); } },
@@ -17417,6 +17767,8 @@ window.__dbg = {
   CAST, CDS, DT, dtReset: s => dtReset(s), AS, asReset: s => asReset(s), LB, lbReset: s => lbReset(s), LEFT, lb_: k => lb_(k), lv_: k => lv_(k), ALL_DISCS, lvStart: () => lvStart(), lvCan: () => lvCan(), lvUse: () => lvUse(), AW, awReset: () => awReset(), awPhase: () => awPhase(), awWeights: P => awWeights(P), awHunters: P => awHunters(P), awGlimpse: (t, v) => awGlimpse(t, v), awHunter: t => awHunter(t), act: () => { const a = nearestAct(); return a ? a.label() : null; },
   DOL, dolReset: () => dolReset(), dolDoor: id => dolDoor(id),
   TN, tnEvent: k => tnEvent(k), tnReset, updateTension, tnQuiet,
+  nearDoor: () => nearestLeaf(), FRT, frtReset: () => frtReset(), frtDoor: () => frtDoor(), takeItem: k => takeItem(k), useCar: () => useCar(), GOAL, wayNow: k => { const T = gdTarget(k || INTRO.obj); return T ? wayNow(T) : null; }, wayField: k => wayField(gdTarget(k)), goalNew: k => goalNew(k),
+  SWF, swfTick: dt => swfTick(dt), swfSet: k => swfSet(k), swfLate: () => swfLate(), swfTarget: (r, o) => swfTarget(r, o),
   SV, svLoad: () => svLoad(), svSave: () => svSave(svMilestone(), true), svMilestone: () => svMilestone(), svApply: S => svApply(S), svClear: () => svClear(), svContinue: () => svContinue(), AQ, autoQuality: dt => autoQuality(dt), PAD, pollPad: dt => pollPad(dt),
   GD: GUIDE, gdReset: () => gdReset(), guideGoal: () => guideGoal(), guideRules: () => GD_RULES.filter(gdKnown), setObj: k => setObj(k), applyLang: () => applyLang(), SET, MAPV, mapPx: (x, z, L) => gdMapPx(x, z, L), pinXZ: () => { const G = guideGoal(); return G ? gdPinXZ(G) : null; }, pause: () => pause(), resume: () => resume(), openSettings: f => openSettings(f), closeSettings: () => closeSettings(), openMap: () => openMap(),
   EL, elStage: () => elStage(), elFigOn: k => elFigOn(k), elHumStart: () => elHumStart(), elGrad: L => elGrad(L), elEndTxt: (e, t) => elEndTxt(e, t), LBL, elReset: () => elReset(),
