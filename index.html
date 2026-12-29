@@ -82,7 +82,7 @@ input[type=range]{width:150px;accent-color:var(--acc)}
 #obj .h{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
 #ride{position:fixed;inset:0;pointer-events:none}#rideC{width:100%;height:100%;display:block}#peep{position:fixed;inset:0;pointer-events:none;opacity:0;--r:0vmin;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) calc(var(--r)*.62),rgba(6,5,3,.45) calc(var(--r)*.86),rgba(3,2,1,.92) calc(var(--r)*.985),#4a3a1c var(--r),#1c150a calc(var(--r) + .7vmin),#000 calc(var(--r) + 1.5vmin))}
 body.cine #hud>*:not(#talk):not(#cc),body.cine #touch{visibility:hidden}body.cine #talk{min-width:min(420px,86vw)}
-#obj.hold{opacity:0!important}#obj .w{display:flex;align-items:center;gap:8px;margin-top:5px;color:#f2c14e;font-size:.95em}#obj .w svg{width:1.35em;height:1.35em;fill:#f2c14e;stroke:rgba(0,0,0,.7);stroke-width:1.2;filter:drop-shadow(0 1px 2px #000);flex:none}
+#obj.hold .i{opacity:0}#obj .i{transition:opacity .4s}#obj .w{display:flex;align-items:center;gap:8px;margin-top:5px;color:#f2c14e;font-size:.95em}#obj .w svg{width:1.35em;height:1.35em;fill:#f2c14e;stroke:rgba(0,0,0,.7);stroke-width:1.2;filter:drop-shadow(0 1px 2px #000);flex:none}
 #goal{position:absolute;left:50%;top:max(15%,calc(var(--st) + 52px));transform:translateX(-50%);width:max-content;max-width:min(74vw,680px);text-align:center;font-family:'Special Elite','Courier New',monospace;padding:12px 44px 14px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.72) 18%,rgba(0,0,0,.72) 82%,rgba(0,0,0,0));text-shadow:0 1px 4px #000;opacity:0;transition:opacity .55s}
 #goal .k{font-size:clamp(11px,1.4vh,17px);letter-spacing:.36em;text-transform:uppercase;color:#f2c14e;margin-bottom:5px}#goal .t{font-size:clamp(18px,2.7vh,36px);line-height:1.35;color:var(--ink)}
 @media (pointer:coarse){#obj{font-size:15px;max-width:min(46vw,400px)}}
@@ -9460,7 +9460,7 @@ function renderObj() {
   if (!k) { el.style.opacity = 0; return; }
   let h = '';
   if (k === 'prep') h = `<div class="h">${it_('oPrep')}</div>` + ['badge', 'light', 'keys'].map(x => `<div class="i${INTRO.has[x] ? ' done' : ''}">${INTRO.has[x] ? '✓' : '·'} ${it_('i_' + x)}</div>`).join('');
-  else h = `<div class="i">▸ ${fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', enter: 'oEnter', find: 'oFind' }[k])}</div>`;
+  else h = `<div class="i">▸ ${clrText(k) || fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', enter: 'oEnter', find: 'oFind' }[k])}</div>`;
   el.innerHTML = h; el.style.opacity = 1; goalWay(el);
 }
 
@@ -10310,10 +10310,12 @@ const TBL = {
   coach: [{ who: 'coach', en: 'Line up. Laps until the bell.', es: 'Fórmense. Vueltas hasta la campana.' }],
   out: [{ who: 'coach', en: 'You’re OUT.', es: 'Estás FUERA.' }],
   again: [{ who: 'coach', en: 'Again.', es: 'Otra vez.' }],
+  why: [{ who: 'you', en: ['I stopped, and that’s all it took. Don’t stop moving. That’s what he meant.', 'Standing still gets you out. Keep moving, in circles if I have to.'], es: ['Me detuve, y con eso bastó. No dejar de moverme. A eso se refería.', 'El que se queda quieto queda fuera. No voy a parar, aunque sea en círculos.'] }],
+  whyR: [{ who: 'you', en: ['When the whistle stops, he comes after me. That’s when I have to run.', 'He only chases me when the whistle stops. Walk, and then run.'], es: ['Cuando se calla el silbato, viene por mí. Ahí es cuando tengo que correr.', 'Solo me persigue cuando para el silbato. Camino, y luego corro.'] }],
   after: [{ who: 'you', en: ['He was right there. And they took him.', 'I had him. I had him, and they took him.'], es: ['Estaba ahí mismo. Y se lo llevaron.', 'Ya lo tenía. Ya lo tenía, y se lo llevaron.'] }],
   rosa: [{ who: 'radio', en: 'Detective? Your signal’s back. I heard a whistle.', es: '¿Detective? Ya regresó su señal. Escuché un silbato.' },
     { who: 'you', en: ['The first officer’s gone. His partner went up the bell tower.', 'We lost the first officer, Rosa. His partner’s in the bell tower. I’m going up.'], es: ['El primer oficial ya no está. Su compañera subió a la torre del campanario.', 'Perdimos al primer oficial, Rosa. Su compañera está en la torre del campanario. Voy a subir.'] },
-    { who: 'radio', en: 'The tower door is on the lobby roof, third floor. Be careful.', es: 'La puerta de la torre está en la azotea del vestíbulo, tercer piso. Tenga cuidado.' }],
+    { who: 'radio', en: 'Third floor, West Gallery: there’s a door out onto the lobby roof. The tower’s at the far end. Be careful.', es: 'Tercer piso, galería oeste: hay una puerta que sale a la azotea del vestíbulo. La torre está hasta el fondo. Tenga cuidado.' }],
 };
 const TB = { xL: { value: new THREE.Vector4(0, -99, 0, 1) }, xK: { value: 0 }, step: 'wait', t: 0, aim: null, act: null, dustHold: false, puffT: 0, puffs: 0, revealed: 0, fade: [], offRev: 0, offCnt: 0, offTot: 1, nearT: 0, whT: 0, whispered: false, saidEnter: false, saidPow: false, saidHands: false,
   gone: false, lights: 0, outs: 0, phase: 0, dt: 0, left: 0, stillT: 0, v: 0, lx: 0, lz: 0, wh: null, cs: 'off', cutU: { value: 99 }, gymL: [], westDoors: [], lockerDoors: [] };
@@ -10577,19 +10579,19 @@ function updateDrill(dt) {
   if (ph[0] === 'W') {
     if (!TB.wh) whistleOn(); poseCoach('blow', dt); coachFace(PL.x, PL.z, dt);
     TB.stillT = TB.v < .9 ? TB.stillT + dt : Math.max(0, TB.stillT - dt * 2);
-    if (TB.stillT > (TB.phase === 0 ? 1.2 : .55)) { coachPlace(); tbCaught(); return; } // stop and you're out
+    if (TB.stillT > (TB.phase === 0 ? 1.2 : .55)) { coachPlace(); TB.how = 'still'; tbCaught(); return; } // stop and you're out
   } else {
     if (TB.wh) whistleOff();
-    const sp = coachMove(PL.x, PL.z, TB.dt < 1 ? 2.8 : 3.6, dt); poseCoach('run', dt, sp); TB.stillT = 0;
+    const sp = coachMove(PL.x, PL.z, TB.dt < 1 ? 2.8 : Math.max(2.9, 3.6 - .2 * TB.outs), dt); poseCoach('run', dt, sp); TB.stillT = 0;
     if (Math.floor(C.F.ph / Math.PI) !== (TB.stepPh || 0)) { TB.stepPh = Math.floor(C.F.ph / Math.PI); sfxCoachStep(); }
-    if (Math.hypot(PL.x - C.x, PL.z - C.z) < .95 && Math.abs(PL.y - C.y) < 1.2) { coachPlace(); tbCaught(); return; }
+    if (Math.hypot(PL.x - C.x, PL.z - C.z) < .95 && Math.abs(PL.y - C.y) < 1.2) { coachPlace(); TB.how = 'reach'; tbCaught(); return; }
   }
   coachPlace();
   if (TB.dt >= ph[1]) { TB.phase++; TB.dt = 0; if (TB.phase >= DRILL.length) tbOver(); }
 }
 function updateThirdBell(dt) {
   if (!TB.pr || INTRO.on || WORLD.cur !== 'school') return;
-  TB.t += dt;
+  TB.t += dt; if (TB.step === 'drill') { STAM.adrTest = 1; TB.adrSet = true; } else if (TB.adrSet) { STAM.adrTest = 0; TB.adrSet = false; } /* P.E. gets the blood going: you run for twelve seconds, not seven */
   const inGym = PL.zone === SPECIAL.gym && levelOf(PL.y + .4) === 0, dOff = Math.hypot(PL.x - OFF_SEAT.x, PL.z - OFF_SEAT.z);
   for (const M of [TB.pr, TB.sm, TB.hp]) { const u = M.mat.uniforms; u.uOn.value = FL.on ? 1 : 0; u.uUv.value = FL.uv ? 1 : 0; u.uCos.value = Math.cos(flash.angle * .92); u.uLit.value = TB.lights; }
   if (TB.fade.length) { TB.fade = TB.fade.filter(([D, i]) => { D.rev[i] = Math.min(1, D.rev[i] + dt * 2.4); D.attr.needsUpdate = true; return D.rev[i] < 1; }); }
@@ -10635,7 +10637,7 @@ function updateThirdBell(dt) {
       if (TB.t > 1.8) {
         PL.x = CHECK4[0]; PL.y = CHECK4[1]; PL.z = CHECK4[2]; PL.yaw = -Math.PI / 2; PL.pitch = 0; PL.vx = PL.vz = PL.vy = 0; PL.camY = PL.y + CFG.EYE; PL.move = 1;
         Object.assign(TB.coach, { x: 97, y: 0, z: 36, rot: -Math.PI / 2 }); poseCoach('blow', 0); TB.coach.F.whistle.visible = false; coachPlace();
-        $('card').classList.add('hidden'); $('fade').style.opacity = 0; TB.phase = 0; TB.dt = 0; TB.left = DRILL_T; drawScore(DRILL_T); TB.step = 'restart'; TB.t = 0; say(TBL.again);
+        $('card').classList.add('hidden'); $('fade').style.opacity = 0; TB.phase = 0; TB.dt = 0; TB.left = DRILL_T; drawScore(DRILL_T); TB.step = 'restart'; TB.t = 0; STAM.s = 1; STAM.out = false; { const k = TB.how === 'reach' ? 'whyR' : 'why', first = !(TB.said || (TB.said = {}))[k]; TB.said[k] = 1; say(first ? [...TBL.again, ...TBL[k]] : TBL.again); } renderObj(); // rested, and you know why it happened
       }
       break;
     case 'restart': if (TB.t > 1.6) tbStartDrill(); break;
@@ -10657,7 +10659,7 @@ function updateThirdBell(dt) {
 function tbReset(step = 'enter') { // test hook: put the chapter in a known state
   sayStop(); whistleOff(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; LIGHT_MUL = 1; TB.cue = {};
   for (const m of TB.off.meshes) { m.a.fill(0); m.attr.needsUpdate = true; }
-  Object.assign(TB, { offCnt: 0, offRev: 0, gone: false, whispered: false, nearT: 0, whT: 0, saidEnter: false, saidPow: false, saidHands: false, outs: 0, lights: 0, puffs: 0, revealed: 0, fade: [], dustHold: false, cs: 'off' });
+  STAM.s = 1; STAM.out = false; Object.assign(TB, { said: {}, how: '', offCnt: 0, offRev: 0, gone: false, whispered: false, nearT: 0, whT: 0, saidEnter: false, saidPow: false, saidHands: false, outs: 0, lights: 0, puffs: 0, revealed: 0, fade: [], dustHold: false, cs: 'off' });
   TB.cutU.value = 99; TB.off.root.visible = true; TB.pile.visible = false; TB.offCol[4] = TB.offColTop; TB.flLight.base = 2.6; TB.xK.value = 1; TB.fl.beam.visible = TB.fl.glint.visible = true; TB.fl.lens.material.color.setHex(0xfff3dc); TB.hp.im.visible = true;
   for (const D of [TB.pr, TB.hp]) { D.rev.fill(0); D.tgt.fill(0); D.attr.needsUpdate = true; } TB.board.visible = false; TB.coach.F.root.visible = false;
   for (const d of TB.westDoors) { d.locked = false; d.msg = null; }
@@ -10691,8 +10693,8 @@ function buildThirdBell() {
 // ============================================================ CHAPTER 5 · FOURTH BELL
 // The bell tower: small prints up to the belfry → a backpack and a CD → the bell tolls by itself → the second officer climbs after you.
 const TFS = {
-  en: { bag: 'Look at the backpack', cd: 'Take the CD', down: 'Get down from the tower', how: 'Don’t stay in the tower. Down the stairs, out onto the roof, then run east to the gallery door. Keep running: she’s slower than you.', students: 'Find the missing students', nopass: 'NO HALL PASS' },
-  es: { bag: 'Revisar la mochila', cd: 'Tomar el CD', down: 'Baja de la torre', how: 'No te quedes en la torre. Baja las escaleras, sal a la azotea y corre al este hasta la puerta de la galería. No pares: ella es más lenta que tú.', students: 'Encuentra a los alumnos desaparecidos', nopass: 'SIN PASE' },
+  en: { bag: 'Look at the backpack', cd: 'Take the CD', down: 'Get down from the tower and run to the gallery door', how: 'Don’t stay in the tower. Down the stairs, out onto the roof, then run east to the gallery door. Keep running: she’s slower than you.', students: 'Find the missing students', nopass: 'NO HALL PASS' },
+  es: { bag: 'Revisar la mochila', cd: 'Tomar el CD', down: 'Baja de la torre y corre a la puerta de la galería', how: 'No te quedes en la torre. Baja las escaleras, sal a la azotea y corre al este hasta la puerta de la galería. No pares: ella es más lenta que tú.', students: 'Encuentra a los alumnos desaparecidos', nopass: 'SIN PASE' },
 };
 const tf_ = k => (TFS[SET.lang] || TFS.en)[k] ?? TFS.en[k];
 const TFL = {
@@ -10712,6 +10714,7 @@ const TF = { step: 'wait', t: 0, tt: 0, hasCD: false, sawBag: false, tolls: 0, l
 const TF_BAG = [3.6, 14.4, 44.2], TF_CD = [3.98, 14.406, 44.52], TF_CHECK = [5.4, 14.4, 44.7], TF_START = [42, 0, 37], TF_ARCH = [7.3, 14.4, 45.6];
 const TF_LOOP = [[46.6, 37.2], [38.2, 36.9]]; // up and down the walk between the east beds: the part of the courtyard you can see from the belfry over the lobby roof
 const inTower = () => PL.zone && (PL.zone.type === 'belfry' || PL.zone.type === 'tower');
+const tfUpHere = () => inTower() && PL.y > 11.8; // with her in the belfry, or on the top flight; lower down, you still have a chance
 const onRoof = () => PL.zone && PL.zone.type === 'roof';
 const inGallery2 = () => PL.x > 48.25 && levelOf(PL.y + .4) === 2;
 const tfDoor = () => doors.find(d => d.L === 2 && d.x === 48 && d.z === 45); // the roof door, West Gallery
@@ -10862,7 +10865,7 @@ function updateRoute(dt) { // true when she reaches the east arch
 function tfToll() { TF.tolls++; OUTDYN.swing = Math.min(.55, (OUTDYN.swing || 0) + .3); OUTDYN.swingT = clock.t; sfxTowerBell(); TF.shake = .6; }
 function tfStartToll() { TF.step = 'toll'; TF.t = 0; TF.tt = 0; TF.cue = {}; tfToll(); }
 function tfLookUp() { TF.looked = true; offPose('up', 0); offAim(5, 16, 46); }
-function tfHunt() { TF.step = 'hunt'; TF.t = 0; sfxWhistleNear(1.2); }
+function tfHunt() { TF.step = 'hunt'; TF.t = 0; TF.halt = Math.hypot(PL.x - TF.off.x, PL.z - TF.off.z) < 17 ? TF_EASY.halt : 0; STAM.s = 1; STAM.out = false; sfxWhistleNear(1.2); } /* the whistle comes first: she stops you with her light, and then she runs. And the fright gives you your breath back: from the tower it's a long way to the door */
 function tfCaught() {
   if (jsGate('officer', tfCaught, [], TF.off)) return;
   TF.outs++; TF.step = 'caught'; TF.t = 0; PL.move = 0; sfxWhistleNear(2.2); $('fade').style.opacity = 1; // a hard cut: her light in your eyes, then nothing
@@ -10871,7 +10874,7 @@ function tfCaught() {
 function tfSafe() { TF.step = 'safe'; TF.t = 0; const rd = tfDoor(); if (rd) lockDoors([rd], true); }
 function tfResetOfficer() { Object.assign(TF.off, { x: TF_START[0], y: 0, z: TF_START[2], rot: Math.PI }); TF.off.F.root.visible = true; tfLookUp(); }
 /* easier: on the roof she is slower than you can run (4.8), so running straight for the door always works */
-const TF_EASY = { hunt: 4.4 };
+const TF_EASY = { hunt: 4.4, head: 4.2, again: 3, halt: 1.4 }; /* head, again: how long she stands there looking up at you before she comes, so you have time to read the goal and find the stairs */
 function tfHints() { /* Hints on: after the first time she gets you, Rosa tells you where to run; after the second, the whole plan */
   if (SET.hints === false || SAY.cur || TF.step !== 'chase') return; const C = TF.hc || (TF.hc = {});
   if (!C.h1 && TF.outs >= 1 && TF.tt > 2.5) { C.h1 = 1; sfxSquelch(); say(TFL.hint); return; }
@@ -10899,20 +10902,20 @@ function updateFourthBell(dt) {
     }
     case 'toll':
       if (TF.t > .6 && !TF.cue.look) { TF.cue.look = 1; tfLookUp(); setObj('down'); if (PL.zone && PL.zone.type === 'belfry') say(TFL.look); const rd = tfDoor(); if (rd) doorPush(rd, 49.2, 46); sfxWhistleFar(1.6); }
-      if (TF.t > 2.2) { TF.step = 'chase'; TF.t = 0; tfRoute(); }
+      if (TF.t > TF_EASY.head) { TF.step = 'chase'; TF.t = 0; tfRoute(); }
       break;
-    case 'look': if (TF.t > 1.6) { TF.step = 'chase'; TF.t = 0; tfRoute(); } break;
+    case 'look': if (TF.t > TF_EASY.again) { TF.step = 'chase'; TF.t = 0; tfRoute(); } break;
     case 'chase': {
       if (TF.tt > 1.8 && TF.tolls < 2) tfToll(); if (TF.tt > 3.6 && TF.tolls < 3) tfToll();
       if (inGallery2()) { tfSafe(); break; }
       const end = updateRoute(dt);
       const nx = TF.route[TF.ri], leg = nx ? nx.leg : 'belfry';
       if (leg === 'roof' && onRoof() && PL.y > 7.6) { tfHunt(); break; } // she's up, and you're out in the open
-      if (leg === 'belfry' && inTower()) { tfCaught(); break; }          // she's in the tower with you
+      if (leg === 'belfry' && tfUpHere()) { tfCaught(); break; }          // she's up there with you
       if (end) { TF.step = 'look2'; TF.t = 0; offPose('run', 0); offAim(PL.x, PL.y + 1.2, PL.z); sfxWhistleNear(1.3); }
       break;
     }
-    case 'look2': if (inGallery2()) { tfSafe(); break; } if (inTower()) { tfCaught(); break; } offFace(PL.x, PL.z, dt); offPlace(); offAim(PL.x, PL.y + 1.2, PL.z); if (TF.t > .8) { TF.step = 'jump'; TF.t = 0; } break;
+    case 'look2': if (inGallery2()) { tfSafe(); break; } if (tfUpHere()) { tfCaught(); break; } offFace(PL.x, PL.z, dt); offPlace(); offAim(PL.x, PL.y + 1.2, PL.z); if (TF.t > .8) { TF.step = 'jump'; TF.t = 0; } break;
     case 'jump': { // over the sill and down onto the roof
       const k = Math.min(1, TF.t / .6); O.x = lerp(TF_ARCH[0], 10.2, k); O.z = lerp(TF_ARCH[2], 46, k); O.y = lerp(TF_ARCH[1], 8.4, k * k) + Math.sin(k * Math.PI) * 1.3; offPlace();
       if (k >= 1) { O.y = 8.4; tfHunt(); }
@@ -10920,6 +10923,7 @@ function updateFourthBell(dt) {
     }
     case 'hunt': {
       if (inGallery2()) { tfSafe(); break; }
+      if (TF.t < TF.halt && PL.y > 6) { offFace(PL.x, PL.z, dt * 2); offPose('up', dt, 0); offAim(PL.x, PL.y + 1.2, PL.z); offPlace(); break; }
       const sp = offWalk(PL.x, PL.z, TF_EASY.hunt, dt); offPose('run', dt, sp); offAim(PL.x, PL.y + 1.1, PL.z); offPlace();
       const sph = Math.floor(O.F.ph / Math.PI); if (sph !== TF.stepPh) { TF.stepPh = sph; sfxOffStep(); }
       if ((Math.hypot(PL.x - O.x, PL.z - O.z) < 1.3 && Math.abs(PL.y - O.y) < 1.5) || (PL.y < 6 && !inGallery2())) tfCaught();
@@ -10943,7 +10947,7 @@ function updateFourthBell(dt) {
   offLight();
 }
 function tfReset(step = 'climb') { // test hook: put the chapter in a known state
-  sayStop(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; TF.cue = {}; TF.hc = {}; TF.t = 0; TF.tt = 0;
+  sayStop(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; TF.cue = {}; TF.hc = {}; TF.t = 0; TF.tt = 0; TF.halt = 0;
   const rd = tfDoor(); if (rd) { rd.locked = false; rd.msg = null; }
   tfCourt(step !== 'done' && step !== 'wait');
   if (step === 'hunt') { TF.step = 'hunt'; TF.looked = true; setObj('down'); Object.assign(TF.off, { x: 12, y: 8.4, z: 46, rot: Math.PI / 2 }); TF.off.F.root.visible = true; offPlace(); }
@@ -11417,7 +11421,7 @@ const dt_ = k => (DTS[SET.lang] || DTS.en)[k];
 function dtObjText(k) { return ['sent', 'follow', 'clock', 'aud'].includes(k) ? dt_(k) : asObjText(k); }
 const DTL = {
   page: [ln('you', ['I never got detention. If that’s where they are, I need to get caught.', 'So that’s where they keep them. Fine. I’ll get myself caught.'], ['A mí nunca me mandaron a detención. Si ahí están, necesito que me atrapen.', 'Así que ahí los tienen. Muy bien. Que me atrapen.'])],
-  pa1: [ln('crane', 'Students, the tardy bell will ring in one minute. Please be in your classrooms.', 'Alumnos, la campana de retardo sonará en un minuto. Estén en sus salones.')],
+  pa1: [ln('crane', 'Students, the tardy bell will ring in less than a minute. Please be in your classrooms.', 'Alumnos, la campana de retardo sonará en menos de un minuto. Estén en sus salones.')],
   miss: [ln('you', ['The bell. I wasn’t in the hall.', 'I missed it. I have to be out in the hall when it rings.'], ['La campana. No estaba en el pasillo.', 'Se me pasó. Tengo que estar en el pasillo cuando suene.']), ln('crane', 'The tardy bell will ring again in thirty seconds.', 'La campana de retardo volverá a sonar en treinta segundos.')],
   wake: [ln('smiley', 'Hey. You came in on purpose, didn’t you? Nobody does that.', 'Oye. Entraste a propósito, ¿verdad? Nadie hace eso.'),
     ln('smiley', 'Everyone’s here. They’re all in class.', 'Todos están aquí. Todos están en clase.'),
@@ -11426,6 +11430,7 @@ const DTL = {
   walk2: [ln('smiley', 'When one isn’t, that’s the way out.', 'Cuando uno no lo esté, esa es la salida.')],
   wait: [ln('smiley', 'Come on. Stay close.', 'Ándale. No te alejes.')],
   kill: [ln('smiley', 'No. Not him.', 'No. Él no.'), ln('frowny', 'Nobody leaves. Not again.', 'Nadie se va. Otra vez no.'), ln('smiley', 'Run!', '¡Corre!')],
+  look: [ln('you', ['He only moves when I’m not looking at him.', 'I looked away. He only moves when nobody’s watching him.'], ['Solo se mueve cuando no lo veo.', 'Dejé de verlo. Solo se mueve cuando nadie lo está viendo.'])],
   back: [ln('frowny', 'Back to your seat.', 'Regresa a tu lugar.')],
   saw: [ln('you', [DTS.en.sawClock, '8:01. That one’s still alive. This is the door.'], [DTS.es.sawClock, '8:01. Ese sí camina. Es esta puerta.'])],
   out: [ln('radio', 'Detective? You dropped off the air for twenty minutes. Where were you?', '¿Detective? Desapareció del radio veinte minutos. ¿Dónde estaba?'),
@@ -11488,7 +11493,7 @@ function buildDetention() {
   for (let i = 0; i < 4; i++) { const c = cv(64, 64); drawClock(c, 0, null); const t = mkTex(c, { repeat: false }), d = { i, x: slotX(i), leaves: [], clock: { c, t, m: 0 }, col: null };
     for (let k = -1; k <= 1; k++) { d.leaves.push(leaf(d.x + k * DP, 3.68, 0)); const cm = new THREE.Mesh(clockG, new THREE.MeshBasicMaterial({ map: t, color: 0xd8d2c0 })); cm.position.set(d.x + k * DP, 2.55, 3.57); cm.rotation.y = Math.PI; scene.add(cm); }
     d.col = COL.length; COL_NOAO = true; addCol(d.x - .6, 0, 3.6, d.x + .6, 2.15, 3.8); COL_NOAO = false; DT.doors.push(d);
-    ACTS.push({ x: d.x, y: 1.2, z: 3.5, r: 2.2, on: () => (DT.step === 'hunt' || DT.step === 'follow') && DT.lure !== i && !DT.trap, label: () => dt_('door'), use: () => { if (DT.exit === i && DT.step === 'hunt') dtExit(); else { sfxLocked(); toast(dt_('locked')); } } }); }
+    ACTS.push({ x: d.x, y: 1.2, z: 3.5, r: 2.4, wide: .55, on: () => (DT.step === 'hunt' || DT.step === 'follow') && DT.lure !== i && !DT.trap, label: () => dt_('door'), use: () => { if (DT.exit === i && DT.step === 'hunt') dtExit(); else { sfxLocked(); toast(dt_('locked')); } } }); }
   for (const k of [-1, 1]) leaf(X + 17 + k * DP, -.1, 0); leaf(X + 17, -.1, 1.45); // Room 000's own door stands open
   const fixM = new THREE.MeshBasicMaterial({ color: 0xfff1cf }); DT.fixM = fixM; const fx = [];
   for (let x = x0 + 3; x < x1; x += 6) { fx.push([x, 1.8]); LIVE.push({ x, y: 2.85, z: 1.8, col: [1, .92, .74], base: 2.1, range: 7, mode: Math.random() < .2 ? 'dying' : 'buzz', ph: Math.random() * 9 }); }
@@ -11502,7 +11507,7 @@ function buildDetention() {
   const first = LV_FIRST, last = LV_LAST; // the same names as on the lockers
   const ac = cv(512, 320), ag = cx(ac); ag.fillStyle = '#ece6d6'; ag.fillRect(0, 0, 512, 320); ag.fillStyle = '#1c1a18'; ag.font = 'bold 15px sans-serif'; ag.textAlign = 'center';
   const cards = [], me = det_().name.toUpperCase();
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) { const n = r * 6 + c, dx = X + 11.8 + 2 * c, dz = -7.2 + 1.4 * r, mine = c === 3 && r === 3;
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) { const n = r * 6 + c, dx = X + 11.8 + 2 * c, dz = -7.2 + 1.4 * r, mine = c === 3 && r === 3; if (r === 4 && c === 3) continue; // no desk between yours and the door (there was a gap of twenty centimeters to get out by)
     deskPB(P, dx, dz, true); COL_NOAO = true; addCol(dx - .36, 0, dz - .26, dx + .36, .76, dz + .66); COL_NOAO = false;
     const text = mine ? me : first[n % first.length] + ' ' + last[(n * 7) % last.length]; ag.fillText(text, (n % 4) * 128 + 64, Math.floor(n / 4) * 40 + 26);
     const u0 = (n % 4) / 4, v0 = 1 - (Math.floor(n / 4) + 1) / 8; for (const ry of [0, Math.PI]) { const g = new THREE.PlaneGeometry(.2, .062), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, u0 + uv.getX(i) / 4, v0 + uv.getY(i) / 8); g.rotateY(ry); g.translate(dx, .79, dz - .17); cards.push(g); }
@@ -11524,7 +11529,7 @@ function buildDetention() {
   DT.page = { x: 50.6, y: 8.4, z: 42.4, stand: [50.6, 8.4, 43.5, 0, Math.atan2(.005 - CFG.EYE, 1.1)] };
   const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: dtStarTex(), color: 0xfff0d0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); // it catches your flashlight, like the things in the house
   gl.position.set(50.6, 8.5, 42.4); gl.scale.setScalar(.5); gl.visible = false; scene.add(gl); DT.glint = gl;
-  ACTS.push({ x: 50.6, y: 8.45, z: 42.4, r: 3.2, on: () => DT.step === 'page', label: () => dt_('page'), use: () => { DT.step = 'reading'; sfxPickup(); openPaper(hbRead('tardy'), DTL.page, () => { setObj('sent'); DT.step = 'tardy'; DT.T = 60; say(DTL.pa1); }); } });
+  ACTS.push({ x: 50.6, y: 8.45, z: 42.4, r: 3.2, on: () => DT.step === 'page', label: () => dt_('page'), use: () => { DT.step = 'reading'; sfxPickup(); openPaper(hbRead('tardy'), DTL.page, () => { setObj('sent'); DT.step = 'tardy'; DT.T = 45; DT.missed = 0; say(DTL.pa1); }); } });
   DT.testHall = [50.6, 8.4, 43.5];
   const B = zoneBoxes(), cr = zones.find(z => z.type === 'classroom' && B[z.id]); if (cr) { const b = B[cr.id]; DT.testRoom = [(b[1] + b[3]) / 2, FY(b[0]), (b[2] + b[4]) / 2]; }
   DT.built = true;
@@ -11582,7 +11587,7 @@ function updateDetention(dt) {
     case 'tardy': DT.T -= dt; if (DT.T <= 0) {
       sfxSchoolBell(2.4);
       if (PL.zone && HALLISH.has(PL.zone.type)) { DT.step = 'sent'; DT.t = 0; PL.move = 0; DT.back = { x: PL.x, y: PL.y, z: PL.z, yaw: PL.yaw }; whistleAt(.2, 3); const c = $('card'); c.firstElementChild.textContent = dt_('cardK'); c.lastElementChild.textContent = dt_('card'); }
-      else { DT.T = 30; say(DTL.miss); } } break;
+      else { DT.T = 30; DT.missed = 1; say(DTL.miss); } } break;
     case 'sent':
       if (DT.t > .4 && !DT.cue.card) { DT.cue.card = 1; $('fade').style.opacity = 1; const c = $('card'); c.classList.remove('hidden'); c.style.opacity = 1; }
       if (DT.t > 2.6) { dtEnter(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; smileyStart(); DT.step = 'room'; DT.t = 0; DT.cue = {}; say(DTL.wake, () => { if (DT.step === 'room') { DT.step = 'follow'; setObj('follow'); } }); }
@@ -11609,12 +11614,14 @@ function updateDetention(dt) {
       if (PL.z > 3.9 && DT.lure >= 0 && Math.abs(PL.x - slotX(DT.lure)) < 3.2) { DT.trap = .7; const L = DT.lure; for (const l of DT.doors[L].leaves) l.rotation.y = 0; DT.lureL[L].base = 0; sfxSlam(); Object.assign(Fr, { x: PL.x + .9, z: PL.z + .4 }); turnTo(Fr, PL.x, PL.z, 1); break; } // Teddy's room: a trap
       if (inRoom) { DT.hideT += dt; if (DT.hideT > 10) { DT.hideT = 0; DT.flick = 1; sfxGlitch(); Object.assign(Fr, { x: PL.x - Math.sin(PL.yaw) * -1.6, z: clamp(PL.z + Math.cos(PL.yaw) * 1.6, -9.5, -.4) }); } } else DT.hideT = 0;
       if (!inRoom && d > 22 && DT.aheadT <= 0) { DT.aheadT = DT_EASY.aheadCd; DT.flick = .8; sfxGlitch(); const fx = -Math.sin(PL.yaw), dir = Math.abs(fx) > .2 ? Math.sign(fx) : (Math.random() < .5 ? 1 : -1); Object.assign(Fr, { x: PL.x + dir * 14, z: 1.8 }); } // he's in front of you now, down the hall
-      if (DT.grace <= 0 && (!inRoom || Fr.z < -.1)) v = stepTo(Fr, PL.x, inRoom ? PL.z : clamp(PL.z, .45, 3.15), DT_EASY.frowny, dt); else turnTo(Fr, PL.x, PL.z, dt);
+      const watched = !DT.frFree && awSeen(Fr.x, 1.5, Fr.z, .6); DT.watched = watched; /* the page on the desk is true: he doesn't move while you're watching him */
+      if (watched) { const a = Math.atan2(PL.x - Fr.x, PL.z - Fr.z) - Fr.rot; fr.head.rotation.y = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); }
+      else if (DT.grace <= 0 && (!inRoom || Fr.z < -.1)) v = stepTo(Fr, PL.x, inRoom ? PL.z : clamp(PL.z, .45, 3.15), DT_EASY.frowny, dt); else turnTo(Fr, PL.x, PL.z, dt);
       figAt(fr, Fr, dt, v);
       if (d < 1.1) dtCaught();
       break;
     }
-    case 'caught': if (DT.t > 1.8) { dtPutAtDesk(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; Object.assign(Fr, { x: X + (VR.run.fr ? 1 : 33), z: 1.8 }); setLure(-1); DT.huntLoops = 0; DT.exitAt = 2; DT.grace = DT_EASY.grace; DT.hideT = 0; DT.trap = 0; DT.sawDone = false; dtPickExit(); DT.step = 'hunt'; DT.t = 0; } break;
+    case 'caught': if (DT.t > 1.8) { dtPutAtDesk(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; dtPickExit(); Object.assign(Fr, { x: X + (DT.exit === 0 ? 28 : DT.exit === 3 ? 7 : VR.run.fr ? 1 : 33), z: 1.8 }); /* never beside the door you're looking for */ setLure(-1); DT.huntLoops = 0; DT.exitAt = 2; DT.grace = DT_EASY.grace; DT.hideT = 0; DT.trap = 0; DT.sawDone = false; dtPickExit(); DT.step = 'hunt'; DT.t = 0; if (!DT.lookSaid) { DT.lookSaid = 1; say(DTL.look); } } break;
     case 'exit':
       $('fade').style.opacity = DT.t < .9 ? Math.min(1, DT.t / .5).toFixed(3) : Math.max(0, 1 - (DT.t - 1.2) / .8).toFixed(3);
       if (DT.t > .9 && !DT.cue.tp) { DT.cue.tp = 1; const b = DT.back || { x: 50.6, y: 8.4, z: 43.5, yaw: 0 }; Object.assign(PL, { x: b.x, y: b.y, z: b.z, yaw: b.yaw, pitch: 0, vx: 0, vz: 0, vy: 0 }); PL.camY = PL.y + CFG.EYE; CAST.frowny.root.visible = false; setLure(-1); setExit(-1); sfxSchoolBell(1.5); }
@@ -11638,7 +11645,7 @@ function updateDetention(dt) {
 function dtReset(step) { // test hook: put the chapter in a known state
   sayStop(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; DT.cue = {}; DT.t = 0; DT.dark = 0; DT.flick = 0; DT.trap = 0; DT.hideT = 0; DT.aheadT = 0;
   setLure(-1); setExit(-1); CAST.smiley.root.visible = false; CAST.frowny.root.visible = false;
-  if (step === 'tardy') { DT.step = 'tardy'; DT.T = 60; setObj('sent'); }
+  if (step === 'tardy') { DT.step = 'tardy'; DT.T = 45; DT.missed = 0; setObj('sent'); }
   else if (step === 'room' || step === 'follow') { dtEnter(); smileyStart(); DT.step = step; if (step === 'follow') setObj('follow'); }
   else if (step === 'hunt') { dtEnter(); Object.assign(PL, { x: DX + 8, z: 1.8, yaw: -Math.PI / 2 }); Object.assign(DT.fr, { x: DX + 30, z: 1.8, rot: -Math.PI / 2 }); CAST.frowny.root.visible = true; DT.step = 'hunt'; DT.huntLoops = 0; DT.exitAt = 2; DT.grace = 0; setObj('clock'); }
   else DT.step = step;
@@ -11649,8 +11656,8 @@ function dtReset(step) { // test hook: put the chapter in a known state
 // Every seat is full. Principal Crane tells you the truth and makes her offer: sign the attendance sheet, or say no.
 // Say no and the doors lock, the room stands up, and the only way out is the stage door behind the school play's jack-in-the-box.
 const ASS = {
-  en: { sign: 'Sign the attendance sheet, or say no', out: 'Get out', clock: 'Get to the master clock in the Main Office', sheet: 'Sign the attendance sheet', no: 'Say no', push: 'Push the box', door: 'Open the door', held: 'HELD AFTER CLASS', heldK: 'Ending', seat: 'TAKE YOUR SEAT', seatK: 'Ashgrove Academy · Assembly' },
-  es: { sign: 'Firma la lista de asistencia, o di que no', out: 'Sal de aquí', clock: 'Llega al reloj maestro en la Dirección', sheet: 'Firmar la lista de asistencia', no: 'Decir que no', push: 'Empujar la caja', door: 'Abrir la puerta', held: 'TE QUEDAS DESPUÉS DE CLASES', heldK: 'Final', seat: 'TOME SU ASIENTO', seatK: 'Academia Ashgrove · Asamblea' },
+  en: { sign: 'Sign the attendance sheet, or say no', out: 'Get out through the stage door, behind the box', clock: 'Get to the master clock in the Main Office', sheet: 'Sign the attendance sheet', no: 'Say no', push: 'Push the box (hold)', door: 'Open the door', held: 'HELD AFTER CLASS', heldK: 'Ending', seat: 'TAKE YOUR SEAT', seatK: 'Ashgrove Academy · Assembly' },
+  es: { sign: 'Firma la lista de asistencia, o di que no', out: 'Sal por la puerta del escenario, atrás de la caja', clock: 'Llega al reloj maestro en la Dirección', sheet: 'Firmar la lista de asistencia', no: 'Decir que no', push: 'Empujar la caja (mantén)', door: 'Abrir la puerta', held: 'TE QUEDAS DESPUÉS DE CLASES', heldK: 'Final', seat: 'TOME SU ASIENTO', seatK: 'Academia Ashgrove · Asamblea' },
 };
 const as_ = k => (ASS[SET.lang] || ASS.en)[k];
 function asObjText(k) { return { asSign: 'sign', asOut: 'out', asClock: 'clock' }[k] ? as_({ asSign: 'sign', asOut: 'out', asClock: 'clock' }[k]) : lbObjText(k); } // own keys: 'clock' and 'office' already belong to earlier chapters
@@ -11667,9 +11674,12 @@ const ASL = {
   held: [ln('crane', 'Welcome to Ashgrove.', ['Bienvenido a Ashgrove.', 'Bienvenida a Ashgrove.'])],
   heldOut: [ln('sfx', 'Your name is on the attendance sheet now. Tomorrow at 3:07 AM, the PA will read it.', 'Tu nombre ya está en la lista de asistencia. Mañana a las 3:07 de la madrugada, el altavoz lo leerá.')],
   no: [ln('you', ['No.', 'No. They’re children.'], ['No.', 'No. Son niños.']), ln('crane', 'Then you will stay after class.', 'Entonces se quedará después de clases.')],
+  rise: [ln('you', ['She locked the doors. There’s an exit on the stage, behind that box!', 'We’re locked in. There’s a way out back there, behind that box!'], ['Cerró las puertas. ¡Hay una salida en el escenario, atrás de esa caja!', 'Nos encerró. ¡Hay una salida allá atrás, detrás de esa caja!'])],
+  box: [ln('you', ['It moves. I just have to keep pushing.', 'It slides. Keep pushing.'], ['Sí se mueve. Nada más hay que seguir empujando.', 'Se desliza. Hay que seguir empujando.'])],
   calm: [ln('crane', 'Walk, please.', 'Camine, por favor.'), ln('crane', 'Running is against the rules.', 'Correr va contra las reglas.'), ln('crane', 'Take your seat.', 'Tome su asiento.')],
   out: [ln('crane', 'Running in the halls will be reported.', 'Correr en los pasillos será reportado.'), ln('you', ['Someone rang the tower bell last night, and it only woke them up.', 'The tower bell only woke them up. It’s the wrong bell.'], ['Anoche alguien tocó la campana de la torre, y solo los despertó.', 'La campana de la torre solo los despertó. No es esa.']), ln('you', ['The last bell of the year rings from the master clock, in the Main Office. I heard it four times.', 'She said the last bell of the year. That one rings from the master clock, in the Main Office.'], ['La última campana del año se toca desde el reloj maestro, en la Dirección. Yo la escuché cuatro veces.', 'Dijo la última campana del año. Esa se toca desde el reloj maestro, en la Dirección.'])],
 };
+const AS_EASY = { wait: 2.2, k: .9, min: .6 }; /* they all stand up at once, then a breath before they come; a little slower every time they get you */
 const AS_EYE = (y, ty, d) => Math.atan2(ty - (y + CFG.EYE), d);
 const AS = { step: 'wait', t: 0, outs: 0, speed: 1, boxK: 0, boxDone: false, pushing: false, cue: {}, crowd: null, calmT: 5, calmI: 0, mus: {},
   sheetStand: [108.5, -.3, 56.1, -Math.PI / 2, AS_EYE(-.3, .445, .9)], craneStand: [108.9, -.3, 58.4, Math.atan2(-1.85, .4), AS_EYE(-.3, 1.25, 1.89)],
@@ -11743,14 +11753,14 @@ function crowdPose() {
 }
 const _cg = new Map(), _ct = new THREE.Vector3();
 function crowdMove(dt) { // they stand row by row, front first, then come for you over the seats
-  const C = AS.crowd, t = AS.t; let standing = 0; _cg.clear();
+  const C = AS.crowd, t = AS.t, ease = Math.max(AS_EASY.min, AS_EASY.k - .1 * AS.outs); let standing = 0; _cg.clear();
   for (let i = 0; i < C.n; i++) {
     if (C.st[i] === 0 && t > .2 + C.seats[i][3] * .12) C.st[i] = 1;
-    if (C.st[i] === 1) { C.k[i] = Math.min(1, C.k[i] + dt * 2.2); if (C.k[i] >= 1 && t > 1.4 + C.seats[i][3] * .12) C.st[i] = 2; }
+    if (C.st[i] === 1) { C.k[i] = Math.min(1, C.k[i] + dt * 2.2); if (C.k[i] >= 1 && t > 1.4 + AS_EASY.wait + C.seats[i][3] * .12) C.st[i] = 2; }
     if (C.st[i] >= 1) standing++;
     if (C.st[i] !== 2) continue;
     const tx = PL.x + Math.cos(C.ang[i]) * .35, tz = PL.z + Math.sin(C.ang[i]) * .35, dx = tx - C.px[i], dz = tz - C.pz[i], d = Math.hypot(dx, dz);
-    if (d > .05) { const s = Math.min(d, C.sp[i] * AS.speed * dt), x0 = C.px[i], z0 = C.pz[i], py = C.py[i]; let x = x0 + dx / d * s, z = z0 + dz / d * s;
+    if (d > .05) { const s = Math.min(d, C.sp[i] * AS.speed * ease * dt), x0 = C.px[i], z0 = C.pz[i], py = C.py[i]; let x = x0 + dx / d * s, z = z0 + dz / d * s;
       nearCols(x, z, .25, b => { if (b[4] <= py + 1.3 || b[1] >= py + 1.7) return; const qx = clamp(x, b[0], b[3]), qz = clamp(z, b[2], b[5]), ex = x - qx, ez = z - qz, e2 = ex * ex + ez * ez; if (e2 >= .0625) return; if (e2 > 1e-8) { const q = Math.sqrt(e2), p = (.25 - q) / q; x += ex * p; z += ez * p; } else { x = x0; z = z0; } });
       C.px[i] = x; C.pz[i] = z; if (s > 1e-4) { C.yaw[i] = Math.atan2(dx, dz); C.ph[i] += s * 5.2; }
       const g = groundAt(x, z, py + 1.3); if (g > -1e8) C.py[i] = g > py ? Math.min(g, py + dt * 2.2) : Math.max(g, py - dt * 5); }
@@ -11797,18 +11807,18 @@ function buildAssembly() {
   const dl = new THREE.Group(); dl.position.set(110.98, 0, 72.17); dl.add(new THREE.Mesh(new PB().box(1.04, 2.08, .04, .52, 1.05, 0, 0x6b5134).box(.12, .04, .05, .92, 1.02, .04, 0x8c8f90).build(), MAT.prop)); scene.add(dl); LB.door2 = dl; const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 2.08), new THREE.MeshBasicMaterial({ color: 0x030303 })); hole.position.set(111.5, 1.05, 72.106); scene.add(hole);
   scene.add(new THREE.Mesh(P.build(), MAT.prop)); COL_NOAO = false;
   const ec = cv(64, 24), eg = cx(ec); eg.fillStyle = '#2a0606'; eg.fillRect(0, 0, 64, 24); eg.fillStyle = '#ff3b2a'; eg.font = 'bold 17px sans-serif'; eg.textAlign = 'center'; eg.fillText('EXIT', 32, 19);
-  const ex = new THREE.Mesh(new THREE.PlaneGeometry(.42, .16), new THREE.MeshBasicMaterial({ map: mkTex(ec, { repeat: false }) })); ex.position.set(111.5, 2.15, 71.85); ex.rotation.y = Math.PI; scene.add(ex);
+  const ex = new THREE.Mesh(new THREE.PlaneGeometry(.62, .235), new THREE.MeshBasicMaterial({ map: mkTex(ec, { repeat: false }), fog: false })); ex.position.set(111.5, 2.16, 71.85); ex.rotation.y = Math.PI; scene.add(ex); AS.exit = ex;
   ACTS.push({ x: 109.4, y: .445, z: 56.1, r: 2.0, on: () => AS.step === 'offer', label: () => as_('sheet'), use: () => asAccept() });
   ACTS.push({ x: 110.75, y: 1.25, z: 58.0, r: 2.6, on: () => AS.step === 'offer', label: () => as_('no'), use: () => asRefuse() });
-  ACTS.push({ x: 111.5, y: .45, z: 70.6, r: 2.2, on: () => AS.step === 'rise' && !AS.boxDone && !AS.pushing, label: () => as_('push'), use: () => { AS.pushing = true; asScrape(); } });
-  ACTS.push({ x: 111.5, y: .95, z: 71.85, r: 2.0, on: () => AS.step === 'rise' && AS.boxDone, label: () => as_('door'), use: () => { AS.step = 'exit'; AS.t = 0; AS.cue = {}; PL.move = 0; sfxDoor(true); } });
+  ACTS.push({ x: 111.5, y: .45, z: 70.6, r: 2.2, wide: .4, /* running for your life you don't look down at it */ on: () => AS.step === 'rise' && !AS.boxDone && !AS.pushing, label: () => as_('push'), use: () => { AS.pushing = true; asScrape(); } });
+  ACTS.push({ x: 111.5, y: .95, z: 71.85, r: 2.0, wide: .5, on: () => AS.step === 'rise' && AS.boxDone, label: () => as_('door'), use: () => { AS.step = 'exit'; AS.t = 0; AS.cue = {}; PL.move = 0; sfxDoor(true); } });
 }
 function asScrape() { if (AU.ctx) nburst(AU.ctx.currentTime, .14, RV.f(280, 520), 1.1, .16, .3); }
 function asBox(k) { const J = CAST.jack; J.root.position.x = BOX0[0] + 1.3 * k; const c = COL[J.col]; c[0] = J.root.position.x - .46; c[3] = J.root.position.x + .46; }
 function asShow(on) { crowdShow(on); CAST.crane.root.visible = on; AS.spot.visible = on; AS.lights[0].base = on ? 1.2 : 0; AS.lights[0].pri = undefined; AS.lights[1].base = AS.lights[2].base = on ? 1.4 : 0; AS.lights[1].mode = AS.lights[2].mode = 'buzz'; AS.lights[3].base = 0; }
 function asAccept() { AS.step = 'accept'; AS.t = 0; AS.cue = {}; PL.move = 0; sfxClick(); say(ASL.held); }
 function asRefuse() { AS.step = 'refuse'; AS.t = 0; AS.cue = {}; say(ASL.no, () => { if (AS.step === 'refuse') asRise(); }); }
-function asRise() { crowdMouth(true); AS.step = 'rise'; AS.t = 0; AS.calmT = 5; lockDoors(AUD_DOORS(), true); crowdSit(); AS.crowd.lookK = 1; setObj('asOut'); sfxThud(.6); AS.lights[1].mode = AS.lights[2].mode = 'dying'; AS.lights[3].base = 1.2; }
+function asRise() { crowdMouth(true); AS.step = 'rise'; AS.t = 0; AS.calmT = 5; lockDoors(AUD_DOORS(), true); crowdSit(); AS.crowd.lookK = 1; setObj('asOut'); sfxThud(.6); AS.lights[1].mode = AS.lights[2].mode = 'dying'; AS.lights[3].base = 2.6; AS.lights[3].range = 9; }
 function asOnStage(x, z, yaw) { Object.assign(PL, { x, y: -.3, z, yaw, pitch: 0, vx: 0, vz: 0, vy: 0 }); PL.camY = PL.y + CFG.EYE; }
 function asCaught() { // one of them rises out of the rows and has you
   if (jsGate('student', asCaught, [], asNearest())) return;
@@ -11824,7 +11834,7 @@ function updateAssembly(dt) {
     case 'wait': if (DT.step === 'done') { AS.step = 'go'; AS.t = 0; asShow(true); } break;
     case 'go': if (inAud && !drActive()) { AS.step = 'seats'; AS.t = 0; crowdMouth(false); say(ASL.enter); } break;
     case 'seats':
-      if (!AS.cue.come && (AS.t > 8 || (PL.x > 101.5 && PL.y < -.9))) { AS.cue.come = 1; say(ASL.come); }
+      if (!AS.cue.come && (AS.t > 5 || (PL.x > 101.5 && PL.y < -.9))) { AS.cue.come = 1; say(ASL.come); setObj('asStage'); }
       if (PL.y > -.5 && PL.x > 106.5 && Math.hypot(PL.x - 110.75, PL.z - 58) < 4) { AS.step = 'talk'; AS.t = 0; say(ASL.talk, () => { if (AS.step === 'talk') { AS.step = 'offer'; AS.t = 0; setObj('asSign'); } }); }
       break;
     case 'offer': if (AS.t > 2 && (Math.hypot(PL.x - 110, PL.z - 58) > 7 || PL.y < -.9)) asRefuse(); break;
@@ -11837,6 +11847,9 @@ function updateAssembly(dt) {
         if (!IN.useHeld || d > 2.6) AS.pushing = false;
         else { AS.boxK = Math.min(1, AS.boxK + dt / 1.6); asBox(AS.boxK); jackPose(CAST.jack, .12 * Math.abs(Math.sin(AS.t * 9))); lullaby(AS.mus, dt, .07); if (Math.random() < dt * 4) asScrape();
           if (AS.boxK >= 1) { AS.boxDone = true; AS.pushing = false; jackPose(CAST.jack, 0); buildHash(); } } }
+      if (AS.t > .9 && !AS.cue.rise) { AS.cue.rise = 1; if (SAY.cur) sayStop(); say(ASL.rise); }
+      if (!AS.pushing && AS.boxK > .02 && AS.boxK < 1 && !AS.cue.box && !SAY.cur) { AS.cue.box = 1; say(ASL.box); }
+      if (AS.exit) AS.exit.material.color.setScalar(calm() ? 1 : .7 + .5 * Math.abs(Math.sin(AS.t * 2.4)));
       crowdMove(dt); crowdPose();
       AS.calmT -= dt; if (AS.calmT <= 0 && !SAY.cur) { AS.calmT = 6; say([ASL.calm[AS.calmI++ % ASL.calm.length]]); }
       if (crowdNear()) asCaught();
@@ -11883,14 +11896,14 @@ function asReset(step) { // test hook: put the chapter in a known state
 for (let x = 60; x < 63; x++) noRail.add(ek('h', 1, x, 44)); // the bridge's broken railing (this runs before the architecture is built)
 
 const LBS = {
-  en: { dolHow: 'Face Dollie with your flashlight on while you hold the bell: in the light she can barely move.', jackObj: 'Get rid of Jack: the broken railing on the bridge', jackHow: 'Stand with your back to the broken railing on the bridge. Jack waits for his song to end. When the music stops, step aside.', bell: 'Ring the last bell at the master clock', playLast: 'Play the last CD', ring: 'Ring the last bell', curtain: 'CURTAIN', tuned: 'STAY TUNED', kick: 'Ashgrove Academy · The Last Bell',
+  en: { dolHow: 'Face Dollie with your flashlight on while you hold the bell: in the light she can barely move.', jackObj: 'Get rid of Jack: the broken railing on the bridge', jackHow: 'Stand with your back to the broken railing on the bridge. Jack waits for his song to end. When the music stops, step aside.', bell: 'Ring the last bell at the master clock', playLast: 'Play the last CD', ring: 'Ring the last bell', ringH: 'Ring the last bell (hold)', curtain: 'CURTAIN', tuned: 'STAY TUNED', kick: 'Ashgrove Academy · The Last Bell',
     endK: 'Ending', dismissed: 'DISMISSED', closed: 'CASE CLOSED', end: 'THE END', again: 'Play again', caught: 'Times caught',
     dTxt: 'You rang the last bell, and the school year finally ended. The dead can rest at last. The possessed, the two officers among them, woke up as themselves and walked out with you at dawn.',
     cTxt: 'You rang the last bell and filed the full report. Ashgrove is demolished, and the Handbook is entered into evidence.',
     file: 'Case file · Ashgrove Academy', ev: 'Evidence', named: 'Named in the report', who: 'the student who walked out before the bell, and came back last night to ring it',
     grad: 'GRADUATION', gTxt: 'You found every disc and rang the last bell. At dawn, the student who walked out came out with you: Eli Navarro, alive, a year older, holding the bear that plays his song. This time, everyone left Ashgrove on time.',
     allEv: 'every disc, all 11, and “Left Early”', gWho: 'Eli Navarro, the student who walked out before the bell on his birthday, and came back last night to ring it', discs: 'CDs found' },
-  es: { dolHow: 'Mira a Dollie con la linterna encendida mientras mantienes la campana: con la luz casi no se puede mover.', jackObj: 'Deshazte de Jack: el barandal roto del puente', jackHow: 'Párate de espaldas al barandal roto del puente. Jack espera a que acabe su canción. Cuando pare la música, hazte a un lado.', bell: 'Toca la última campana en el reloj maestro', playLast: 'Poner el último CD', ring: 'Tocar la última campana', curtain: 'TELÓN', tuned: 'NO CAMBIES DE CANAL', kick: 'Academia Ashgrove · La última campana',
+  es: { dolHow: 'Mira a Dollie con la linterna encendida mientras mantienes la campana: con la luz casi no se puede mover.', jackObj: 'Deshazte de Jack: el barandal roto del puente', jackHow: 'Párate de espaldas al barandal roto del puente. Jack espera a que acabe su canción. Cuando pare la música, hazte a un lado.', bell: 'Toca la última campana en el reloj maestro', playLast: 'Poner el último CD', ring: 'Tocar la última campana', ringH: 'Tocar la última campana (mantén)', curtain: 'TELÓN', tuned: 'NO CAMBIES DE CANAL', kick: 'Academia Ashgrove · La última campana',
     endK: 'Final', dismissed: 'PUEDEN RETIRARSE', closed: 'CASO CERRADO', end: 'FIN', again: 'Jugar de nuevo', caught: 'Veces atrapado',
     dTxt: 'Tocaste la última campana y el año escolar por fin terminó. Los muertos por fin pueden descansar. Los poseídos, entre ellos los dos policías, despertaron siendo ellos mismos y salieron contigo al amanecer.',
     cTxt: 'Tocaste la última campana y entregaste el informe completo. Ashgrove es demolida y el Reglamento queda como prueba.',
@@ -11948,6 +11961,7 @@ function lbLOS(ax, ay, az, bx, by, bz) { // nothing tall in between
     nearCols(x, z, 0, b => { if (!hit && x >= b[0] && x <= b[3] && z >= b[2] && z <= b[5] && y >= b[1] && y <= b[4]) hit = true; }); if (hit) return false; }
   return true;
 }
+function lbFloor(ax, az, bx, bz, y) { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / .3)); for (let k = 1; k < n; k++) if (groundAt(ax + (bx - ax) * k / n, az + (bz - az) * k / n, y + .6) < y - .9) return false; return true; } // floor all the way there, no gaps
 const _lbf = new THREE.Vector3();
 function lbSees(x, y, z) { const cp = camera.position; camera.getWorldDirection(_lbf); const dx = x - cp.x, dy = y + 1.2 - cp.y, dz = z - cp.z, d = Math.hypot(dx, dy, dz) || 1; return (dx * _lbf.x + dy * _lbf.y + dz * _lbf.z) / d > .5 && lbLOS(cp.x, cp.y, cp.z, x, y + 1.2, z); }
 function lbBlocked(x, y, z, r) { let hit = false; nearCols(x, z, r, b => { if (hit || b[4] <= y + .95 || b[1] >= y + 1.7) return; const qx = clamp(x, b[0], b[3]), qz = clamp(z, b[2], b[5]); if ((x - qx) ** 2 + (z - qz) ** 2 < r * r) hit = true; }); return hit; }
@@ -11986,7 +12000,7 @@ function lbJackCatch() { if (jsGate('jack', lbJackCatch, [], LB.J)) return; LB.o
 function lbJackBreak() { const J = LB.J, F = CAST.jack; J.ph = 'broken'; J.t = 0; LB.jackGone = true; jackSet(F, 1, .15, 1); F.body.rotation.x = 1.5; F.root.rotation.set(0, J.ry, 1.35); F.root.position.set(J.x, J.y + .3, J.z); sfxJackCrash(); LB.step = 'office'; LB.t = 0; setObj('asClock'); say(LBL.fell); }
 function lbJackMove(dt, v) { // along the trail, or straight at you when he can see you on the same floor
   const J = LB.J, T = LB.trail; let s = v * dt, mx = 0, mz = 0;
-  const see = Math.abs(PL.y - J.y) < .6 && Math.hypot(PL.x - J.x, PL.z - J.z) < 12 && lbLOS(J.x, J.y + 1.2, J.z, PL.x, PL.y + 1.2, PL.z);
+  const see = Math.abs(PL.y - J.y) < .6 && Math.hypot(PL.x - J.x, PL.z - J.z) < 12 && lbLOS(J.x, J.y + 1.2, J.z, PL.x, PL.y + 1.2, PL.z) && lbFloor(J.x, J.z, PL.x, PL.z, J.y); // over a railing he can see you, but he can't get to you that way: he takes your trail (he used to walk off the edge by himself)
   if (see) { const dx = PL.x - J.x, dz = PL.z - J.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(s, d) / d, [x, z] = lbSlide(J.x, J.z, J.x + dx * k, J.z + dz * k, J.y, .4); mx = x - J.x; mz = z - J.z; J.x = x; J.z = z; } J.i = Math.max(J.i, T.length - 1); }
   else while (s > 1e-4 && J.i < T.length) { const c = T[J.i], dx = c[0] - J.x, dz = c[2] - J.z, d = Math.hypot(dx, dz); if (d < .04) { J.i++; continue; } const k = Math.min(s, d) / d; J.x += dx * k; J.z += dz * k; mx += dx * k; mz += dz * k; J.y += (c[1] - J.y) * Math.min(1, k * 1.2); s -= d * k; }
   const g = groundAt(J.x, J.z, J.y + .5); if (g > -1e8) { if (g < J.y - 2.5) { J.ph = 'fall'; J.t = 0; J.vx = mx / dt * .6; J.vz = mz / dt * .6; J.vy = 0; return; } J.y += (g - J.y) * Math.min(1, dt * 10); }
@@ -12172,7 +12186,7 @@ function buildLastBell() {
   { const c = cv(256, 48), g = cx(c); g.fillStyle = '#b9b19c'; g.fillRect(0, 0, 256, 48); g.strokeStyle = '#4a4436'; g.lineWidth = 3; g.strokeRect(3, 3, 250, 42); g.fillStyle = '#221e16'; g.font = 'bold 21px sans-serif'; g.textAlign = 'center'; g.fillText('MASTER CLOCK · BELLS', 128, 32);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(.34, .064), new THREE.MeshStandardMaterial({ map: mkTex(c, { repeat: false }), roughness: .6 })); pl.position.set(C.x - .062, C.y + .29, C.z); pl.rotation.y = -Math.PI / 2; scene.add(pl); } // a plate over it, so you know it when you see it in chapter 3
   LB.lamps = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(.011, 8, 6), new THREE.MeshBasicMaterial({ color: 0x2a1210 })); m.position.set(C.x - .085, C.y - .24, C.z - .06 + i * .04); scene.add(m); return m; });
-  ACTS.push({ x: C.x - .1, y: C.y, z: C.z, r: 1.9, on: () => (LB.step === 'office' || LB.step === 'hunt') && !LB.ringing, any: () => LB.step === 'hunt', label: () => lb_('ring'), /* with Dollie coming you can ring it facing her */ use: () => { if (LB.step === 'office') lbBreakout(); else LB.ringing = true; } });
+  ACTS.push({ x: C.x - .1, y: C.y, z: C.z, r: 1.9, on: () => (LB.step === 'office' || LB.step === 'hunt') && !LB.ringing, any: () => LB.step === 'hunt', label: () => lb_(LB.step === 'hunt' ? 'ringH' : 'ring'), /* with Dollie coming you can ring it facing her */ use: () => { if (LB.step === 'office') lbBreakout(); else LB.ringing = true; } });
   LB.Dol = buildDollie();
   // the two officers, as themselves, for the morning
   const om = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
@@ -12309,7 +12323,7 @@ function updateLastBell(dt) {
     case 'jack0': lbCrumb(); lbJack(dt); break;
     case 'jack':
       lbCrumb(); lbJack(dt);
-      if (!LB.cp && PL.zone && PL.zone.type === 'atrium') LB.cp = 1;
+      if (!LB.cp && ((PL.zone && PL.zone.type === 'atrium') || (PL.x > 50 && PL.x < 78 && PL.z > 38 && PL.z < 66))) LB.cp = 1; // the Commons, or the galleries round it: you got that far, whichever way you came
       if (!LB.cue.notYet && PL.zone && PL.zone.id === 139) { LB.cue.notYet = 1; say(LBL.notYet); }
       LB.jT = (LB.jT || 0) + dt; lbJackHints();
       break;
@@ -12899,7 +12913,7 @@ function drPA(id, real, then) {
 function drOrder(i) { DR.i = i; DR.said = false; DR.wT = 0; drPA(DR_SEQ[i].id, true, () => { DR.said = true; }); }
 function drStart() {
   if (AW.cur) awEnd(); if (AW.hunter) awHunterEnd();
-  DR.start = { x: PL.x, y: PL.y, z: PL.z, yaw: PL.yaw }; DR.step = 'pa'; DR.t = 0; setObj('drill'); drRun();
+  DR.start = { x: PL.x, y: PL.y, z: PL.z, yaw: PL.yaw }; DR.step = 'pa'; DR.t = 0; DR.i = 0; DR.said = false; setObj('drill'); drRun();
 }
 function drRun() { DR.step = 'pa'; DR.t = 0; DR.cue = {}; DR.room = null; DR.moved = 0; DR.seenT = 0; DR.trap = ''; DR.why = ''; DR.fake = DR_FAKES[DR.runs % DR_FAKES.length]; DR.checked = new Set(); drOrder(0); }
 
@@ -13235,6 +13249,7 @@ const GD_RULES = [ // the rules you've already run into: met in their chapter, o
   { ok: () => VR.told, en: 'Dollie moved the discs. A TV that still has one hums and flickers: listen near the doors.', es: 'Dollie movió los discos. Una tele que todavía tiene uno zumba y parpadea: escucha cerca de las puertas.' },
   { ok: () => (FB.catches || 0) > 0 || FB.step === 'done', hb: 'monitor', en: 'The hall monitor: after the bell, stay out of the halls.', es: 'El prefecto: después de la campana, no salgas a los pasillos.' },
   { ok: () => (TB.outs || 0) > 0 || TB.step === 'done', hb: 'coach', en: 'The coach: when the whistle blows, don’t stop moving.', es: 'El entrenador: cuando suena el silbato, no dejes de moverte.' },
+  { ok: () => !!(TB.said && TB.said.whyR), en: 'The coach only chases you when the whistle stops. That’s when to run.', es: 'El entrenador solo te persigue cuando para el silbato. Ahí es cuando hay que correr.' },
   { ok: () => TB.saidHands || TB.offRev > .1 || (TB.step !== 'wait' && TB.step !== 'enter'), en: 'Some of them can’t be seen. Fingerprint powder sticks to them.', es: 'A algunos no se les ve. El polvo para huellas se les pega.' },
   { ok: () => (TF.outs || 0) > 0 || TF.step === 'done', hb: 'officer', en: 'The officer: stay out of her light.', es: 'La oficial: no te pongas en su luz.' },
   { ok: () => DT.step === 'done' || (DT.outs || 0) > 0, hb: 'tardy', en: 'The tardy bell: anyone in the halls when it rings goes to Detention.', es: 'La campana de retardo: quien esté en los pasillos cuando suena se va a detención.' },
@@ -13248,11 +13263,13 @@ const gdKnown = r => r.ok() || (!!r.hb && PP.hb.has(r.hb)); // you've met it, or
 const GUIDE = { k: null, t: 0, level: 0, lit: false, best: Infinity, log: [], cache: {} };
 
 function gdTarget(k) { // the goal as a point (and the room, if it's a room), resolved once
-  const G = GD_GOALS[k]; if (!G) return null; if (GUIDE.cache[k]) return GUIDE.cache[k];
+  const G = GD_GOALS[k]; if (!G) return null; const place = typeof G.place === 'function' ? G.place() : !!G.place;
+  if (G.now) { const P = G.now(); return P ? { k, wk: k + P.join(), L: P[0], x: P[1], z: P[2], zone: null, B: null, place, nudge: G.nudge !== false, name: G.name, lines: G.lines, wait: G.wait || [80, 55] } : null; }
+  if (GUIDE.cache[k]) { GUIDE.cache[k].place = place; return GUIDE.cache[k]; }
   let L = 0, x = 0, z = 0, zone = null, B = null;
   if (G.zone) { zone = G.zone() || null; if (zone) { B = zoneBoxes()[zone.id]; L = zone.L; x = (B[1] + B[3]) / 2; z = (B[2] + B[4]) / 2; } }
   if (G.at) [L, x, z] = G.at;
-  return (GUIDE.cache[k] = { k, L, x, z, zone, B, place: !!G.place, nudge: G.nudge !== false, name: G.name, lines: G.lines, wait: G.wait || [80, 55] });
+  return (GUIDE.cache[k] = { k, L, x, z, zone, B, place, nudge: G.nudge !== false, name: G.name, lines: G.lines, wait: G.wait || [80, 55] });
 }
 function guideGoal() { const T = gdTarget(INTRO.obj); if (!T) return null; return { ...T, show: SET.hints !== false && (T.place || GUIDE.lit), lit: GUIDE.lit, label: T.name[SET.lang === 'es' ? 1 : 0] }; }
 function gdDist(T) { // how far from the goal: across the room or hall, plus 30 m for every floor in between
@@ -13262,7 +13279,7 @@ function gdDist(T) { // how far from the goal: across the room or hall, plus 30 
 }
 function gdReset() { GUIDE.k = INTRO.obj; GUIDE.t = 0; GUIDE.level = 0; GUIDE.lit = false; GUIDE.best = Infinity; }
 function updateGuide(dt) {
-  goalUpdate(dt);
+  clrUpdate(dt); goalUpdate(dt);
   if (INTRO.obj !== GUIDE.k) gdReset(); // a new goal starts over
   const T = gdTarget(GUIDE.k); if (!T || !T.nudge || SET.hints === false) return;
   if (INTRO.on || WORLD.cur !== 'school' || PL.move !== 1 || PL.x > 250 || CDS.playing || drActive()) return; // only while you're free to walk around the school
@@ -13271,7 +13288,7 @@ function updateGuide(dt) {
   if (GUIDE.level < 3 && GUIDE.t >= T.wait[GUIDE.level === 0 ? 0 : 1] && !SAY.cur && !AW.hunter && !AW.caught) gdNudge(T);
 }
 function gdNudge(T) {
-  GUIDE.level++; GUIDE.t = 0; GUIDE.log.push({ k: T.k, level: GUIDE.level }); sfxSquelch(); say([T.lines[GUIDE.level - 1]]);
+  GUIDE.level++; GUIDE.t = 0; GUIDE.log.push({ k: T.k, level: GUIDE.level }); sfxSquelch(); { const G = GD_GOALS[T.k]; say([(G.here && G.here() ? G.hereLines : T.lines)[GUIDE.level - 1]]); }
   if (GUIDE.level >= 3) { GUIDE.lit = true; toast(IS_TOUCH ? gd_('mapHintT') : gd_('mapHint')); }
 }
 function sfxSquelch() { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, .12, 2300, .9, .07, .1); tone(t + .1, .06, 1300, 1300, 'square', .02, .05); }
@@ -13291,7 +13308,7 @@ function gdPinXZ(G) { const room = !!(G.B && G.zone && !GD_GOALS[G.k].at); retur
 function gdMapPx(x, z, L) { const lay = mapLayer(L); return lay ? [(x + lay.ox) * lay.s, (z + lay.oz) * lay.s] : null; }
 
 // ---------------------------------------------------------------- case notes (pause menu)
-function gdObjText(k) { if (!k) return '—'; return k === 'prep' ? it_('oPrep') : (fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', enter: 'oEnter', find: 'oFind' }[k]) || '—'); }
+function gdObjText(k) { if (!k) return '—'; const s = clrText(k); if (s) return s; return k === 'prep' ? it_('oPrep') : (fbObjText(k) || it_({ phone: 'oPhone', car: 'oCar', enter: 'oEnter', find: 'oFind' }[k]) || '—'); }
 function guideNotes() {
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), T = gdTarget(INTRO.obj), es = SET.lang === 'es';
   let h = `<div class="nh">${gd_('goal')}</div><div class="ng">▸ ${esc(gdObjText(INTRO.obj))}</div>`;
@@ -16986,7 +17003,7 @@ function wayHit(L, x, z, r) { const y = wayY(L, x, z); let hit = false; nearCols
 function wayLeaf(B, x, z, r) { for (const b of B) if (x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r) return true; return false; }
 const wayLeaves = L => { const y = FY(L), B = []; for (const l of LEAVES) if (Math.abs(l.y - y) < 1.8 && Math.abs(l.ang) > .4) { const b = leafBox(l); if (b) B.push(b); } return B; }; // doors standing open: you walk round those too
 function wayField(T) {
-  const key = T.k; if (GOAL.map.has(key)) return GOAL.map.get(key); const N = WAY_N * LV, LB_ = [0, 1, 2].map(wayLeaves), D = new Int16Array(N).fill(-1), M = new Int16Array(N), Q = []; wayPrep(); const blk = WAYS.B, LF = new Set(); // which steps an open door is in the way of
+  const key = T.wk || T.k; if (GOAL.map.has(key)) return GOAL.map.get(key); const N = WAY_N * LV, LB_ = [0, 1, 2].map(wayLeaves), D = new Int16Array(N).fill(-1), M = new Int16Array(N), Q = []; wayPrep(); const blk = WAYS.B, LF = new Set(); // which steps an open door is in the way of
   LB_.forEach((B, L) => { for (const b of B) for (let x = Math.max(1, Math.floor(b[0]) - 1); x <= Math.min(GW - 2, b[2] + 1); x++) for (let z = Math.max(1, Math.floor(b[1]) - 1); z <= Math.min(GD - 2, b[3] + 1); z++) AW_N4.forEach(([ax, az], q) => { if (wayLeaf([b], x + .5 + ax * .5, z + .5 + az * .5, .22)) LF.add((L * WAY_N + z * GW + x) * 4 + q); }); });
   const put = (i, d, m = 0) => { if (D[i] !== -1 && D[i] <= d) return; D[i] = d; M[i] = m; (Q[d] || (Q[d] = [])).push(i); }; // D: the cost, which steers clear of furniture and locked doors; M: the metres
   const tx = clamp(Math.floor(T.x), 0, GW - 1), tz = clamp(Math.floor(T.z), 0, GD - 1); put(T.L * WAY_N + tz * GW + tx, 0);
@@ -17006,19 +17023,20 @@ function wayClear(L, ax, az, bx, bz) { // can you walk there in a straight line?
   return true;
 }
 function wayNow(T) { // → where to walk next: { x, z, d } , or { st: 1 | -1, d } on the stairs you need
+  { const G = GD_GOALS[T.k], W = G && G.way ? G.way() : null; if (W) return W; } // the tower, the stage: a way of its own
   const L = levelOf(PL.y + .4), line = (x, z, extra = 0) => ({ x, z, d: Math.hypot(x - PL.x, z - PL.z) + extra });
   if (PL.x < .3 || PL.z < 0 || PL.x >= GW || PL.z >= GD) { const D = wayField(T), e = D.m[45 * GW]; return T.x < 1.5 && T.L === 0 ? line(T.x, T.z) : line(.2, 45, Math.max(0, e)); } // outside: the front doors first (not the post between them)
   let x = Math.floor(PL.x), z = Math.floor(PL.z); const D = wayField(T), at = (l, X, Z) => D[l * WAY_N + Z * GW + X]; let d = at(L, x, z);
   if (d < 0) { let b = 1e6; for (const [ax, az] of AW_N4) { const v = at(L, clamp(x + ax, 0, GW - 1), clamp(z + az, 0, GD - 1)); if (v >= 0 && v < b) { b = v; } } if (b === 1e6) return T.L === L ? line(T.x, T.z) : null; d = b; }
   if (d < 1 || (T.L === L && Math.hypot(T.x - PL.x, T.z - PL.z) < 7 && wayClear(L, PL.x, PL.z, T.x, T.z))) return line(T.x, T.z);
-  d = D.m[L * WAY_N + z * GW + x] || d; const S = cellZ(L, x, z).type === 'stair'; let l = L, best = null;
+  d = D.m[L * WAY_N + z * GW + x] || d; const S = cellZ(L, x, z).type === 'stair'; let l = L, best = null, LQ = -1, LS = null;
   for (let k = 0; k < 15; k++) { // downhill
-    let nx = 0, nz = 0, nl = l, m = at(l, x, z); if (m < 0) m = 1e6; const o = m;
-    for (const [ax, az] of AW_N4) { const X = x + ax, Z = z + az; if (X < 0 || Z < 0 || X >= GW || Z >= GD || !wayEdge(l, x, z, ax, az)) continue; const v = at(l, X, Z); if (v >= 0 && v < m) { m = v; nx = ax; nz = az; nl = l; } }
+    let nx = 0, nz = 0, nl = l, m = at(l, x, z); if (m < 0) m = 1e6; const o = m; let cb = 1e9; if (l !== LQ) { LQ = l; LS = wayLeaves(l); }
+    for (const [ax, az] of AW_N4) { const X = x + ax, Z = z + az, w = X < 0 || Z < 0 || X >= GW || Z >= GD ? 0 : wayEdge(l, x, z, ax, az); if (!w) continue; const v = at(l, X, Z); if (v < 0 || v >= o) continue; const c = v + w + (wayLeaf(LS, x + .5 + ax * .5, z + .5 + az * .5, .22) ? 9 : 0); if (c < cb) { cb = c; m = v; nx = ax; nz = az; nl = l; } } // the cheapest step, counting what it takes to get there (an open door in the way)
     if (cellZ(l, x, z).type === 'stair') for (const q of [l - 1, l + 1]) if (q >= 0 && q < LV) { const v = at(q, x, z); if (v >= 0 && v < m) { m = v; nx = nz = 0; nl = q; } }
     if (l === 0 && z === 48 && x >= 56 && x < 68 && at(1, x, 47) >= 0 && at(1, x, 47) < m) { best = { x: x + .5, z: 47.5 }; break; } if (l === 1 && z === 47 && x >= 56 && x < 68 && at(0, x, 48) >= 0 && at(0, x, 48) < m) { best = { x: x + .5, z: 52 }; break; }
     if (l === 1 && z === 59 && x >= 75 && x < 79 && at(2, x, 58) >= 0 && at(2, x, 58) < m) { best = { x: x + .5, z: 58.5 }; break; } if (l === 2 && z === 58 && x >= 75 && x < 79 && at(1, x, 59) >= 0 && at(1, x, 59) < m) { best = { x: x + .5, z: 62 }; break; }
-    if (k === 0 && (nx || nz) && clock.t > (GOAL.fixT || 0) && wayLeaf(wayLeaves(L), x + .5 + nx * .5, z + .5 + nz * .5, .2)) { GOAL.fixT = clock.t + 2; GOAL.map.delete(T.k); return wayNow(T); } // a door's been opened across the way since
+    if (k === 0 && (nx || nz) && clock.t > (GOAL.fixT || 0) && wayLeaf(wayLeaves(L), x + .5 + nx * .5, z + .5 + nz * .5, .2)) { GOAL.fixT = clock.t + 2; GOAL.map.delete(T.wk || T.k); return wayNow(T); } // a door's been opened across the way since
     if (m >= o) break; if (nl !== l) { if (S) return { st: nl > l ? 1 : -1, d }; break; }
     x += nx; z += nz; if (k === 0 || wayClear(L, PL.x, PL.z, x + .5, z + .5)) best = { x: x + .5, z: z + .5 }; else if (k > 5) break;
   }
@@ -17035,14 +17053,14 @@ function goalUpdate(dt) {
   if (GOAL.slam > 0 && PL.x > 1.7) { GOAL.slam -= dt; if (GOAL.slam <= 0) { const L = SPECIAL.entrance ? leavesOf(SPECIAL.entrance) : []; for (const l of L) { l.target = 0; l.ang *= .35; } sfxSlam(); sfxThud(1); FB.flick = Math.max(FB.flick, 1.1); GOAL.log.push('slam'); } } // the doors, behind you
   if (GOAL.inT > 0) { GOAL.inT -= dt; if (GOAL.inT <= 0) { if (SAY.cur) GOAL.inT = .4; else if (FB.step === 'arrive') { sfxSquelch(); say(GOAL_IN); } } }
   // the arrow
-  const w = GOAL.w; if (!w) return; const G = !INTRO.on && WORLD.cur === 'school' && PL.x < 250 && !CDS.playing ? guideGoal() : null;
+  const w = GOAL.w; if (!w) return; const G = !INTRO.on && WORLD.cur === 'school' && (PL.x < 250 || (GD_GOALS[INTRO.obj] || {}).any) && !CDS.playing ? guideGoal() : null;
   if (!G || !G.show) { if (w.style.display !== 'none') w.style.display = 'none'; GOAL.next = null; return; }
-  GOAL.dT -= dt; if (GOAL.dT <= 0) { GOAL.dT = .25; const N = GOAL.next = wayNow(G), L = levelOf(PL.y + .4); w.style.display = N ? '' : 'none'; if (N) { const s = N.st ? it_(N.st > 0 ? 'up' : 'dn') : `${Math.max(1, Math.round(N.d))} m` + (G.L !== L ? ' · ' + it_('fl').replace('{n}', G.L + 1) : ''); if (w.lastElementChild.textContent !== s) w.lastElementChild.textContent = s; } }
+  GOAL.dT -= dt; if (GOAL.dT <= 0) { GOAL.dT = .25; const N = GOAL.next = wayNow(G), L = levelOf(PL.y + .4), here = N && !N.st && !N.s && !G.B && N.d < 1.3; w.style.display = N ? '' : 'none'; if (GOAL.here !== here) { GOAL.here = here; w.style.visibility = here ? 'hidden' : ''; } /* you're standing on it: nothing left to point at */ if (N) { const s = N.s ? it_(N.s) : N.st ? it_(N.st > 0 ? 'up' : 'dn') : `${Math.max(1, Math.round(N.d))} m` + (G.L !== L ? ' · ' + it_('fl').replace('{n}', G.L + 1) : ''); if (w.lastElementChild.textContent !== s) w.lastElementChild.textContent = s; } }
   const N = GOAL.next; if (!N) return; let a = N.st ? (N.st > 0 ? 0 : 180) : (PL.yaw - Math.atan2(-(N.x - PL.x), -(N.z - PL.z))) / DEG; if (GOAL.yaw === null || !Number.isFinite(GOAL.yaw)) GOAL.yaw = a;
   GOAL.yaw += Math.atan2(Math.sin((a - GOAL.yaw) * DEG), Math.cos((a - GOAL.yaw) * DEG)) / DEG * Math.min(1, dt * 9); const r = Math.round(GOAL.yaw); if (r !== GOAL.r) { GOAL.r = r; w.firstElementChild.style.transform = `rotate(${r}deg)`; }
 }
 const WAY_HTML = '<div class="w" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 1.5 20.5 11.5H15.2V22H8.8V11.5H3.5z"/></svg><span></span></div>';
-function goalWay(el) { el.insertAdjacentHTML('beforeend', WAY_HTML); GOAL.w = el.lastElementChild; GOAL.dT = 0; GOAL.r = null; }
+function goalWay(el) { el.insertAdjacentHTML('beforeend', WAY_HTML); GOAL.w = el.lastElementChild; GOAL.dT = 0; GOAL.r = null; GOAL.here = null; }
 function buildGoal() { // the radio's red light: you can see it from the doors
   const t = tx('soft', { repeat: false }), m = new THREE.SpriteMaterial({ map: t, color: 0xff2a14, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), p = FB.radio.position;
   GOAL.halo = new THREE.Sprite(m); GOAL.halo.scale.setScalar(.5); GOAL.halo.position.set(p.x, .16, p.z); scene.add(GOAL.halo);
@@ -17202,6 +17220,101 @@ function frtUpdate(dt) { // → true: nothing else at home runs while the camera
   return false;
 }
 
+// ============================================================ THE SECOND HALF, CLEAR: from the gym to the last bell, what to do and where to walk
+// Rosa and the arrow used to stop helping halfway: the arrow sent you back off the roof, and some goals never said what to do.
+// Same rule as ever: it tells you where to go and what you've already been told to do, never how a threat works before you've met it.
+const CLS = {
+  en: { belfry: 'Look around the bell tower', page: 'Read the page on the floor', sent: 'Get sent to Detention. Tardy bell: ', sent2: 'Stay in the hall until the tardy bell: ', stage: 'Go up on the stage', bell: 'Ring the last bell at the master clock', keep: 'Keep moving until the bell', keepR: 'Keep moving. When the whistle stops, run from him',
+    d0: 'Lockdown drill: listen to the PA', go: 'Get into the nearest classroom', shut: 'Close the door', lock: 'Lock the door', lights: 'Turn off your flashlight', down: 'Hide in the corner by the door and don’t move', still: 'Don’t move and don’t make a sound', end: 'The drill is over' },
+  es: { belfry: 'Revisa el campanario', page: 'Lee la hoja que está en el piso', sent: 'Haz que te manden a detención. Campana de retardo: ', sent2: 'Quédate en el pasillo hasta la campana de retardo: ', stage: 'Sube al escenario', bell: 'Toca la última campana en el reloj maestro', keep: 'No dejes de moverte hasta que suene la campana', keepR: 'No dejes de moverte. Cuando pare el silbato, corre lejos de él',
+    d0: 'Simulacro de encierro: escucha el altavoz', go: 'Métete al salón más cercano', shut: 'Cierra la puerta', lock: 'Ponle seguro a la puerta', lights: 'Apaga la linterna', down: 'Escóndete en la esquina junto a la puerta y no te muevas', still: 'No te muevas ni hagas ruido', end: 'Terminó el simulacro' },
+};
+const cl_ = k => (CLS[SET.lang] || CLS.en)[k];
+const CLR = { txt: '', key: '', t: 0, room: null };
+const inZone = t => !!PL.zone && PL.zone.type === t;
+function clrText(k) { // what the goal says right now, when it depends on where you are or how far you've got
+  switch (k) {
+    case 'survive': return TB.outs > 0 ? cl_(TB.said && TB.said.whyR ? 'keepR' : 'keep') : null;
+    case 'tower': return inZone('belfry') ? cl_('belfry') : null;
+    case 'students': return DT.step === 'page' ? cl_('page') : null;
+    case 'sent': return DT.step !== 'tardy' ? null : cl_(DT.missed || DT.T <= 20 ? 'sent2' : 'sent') + Math.max(0, Math.ceil(DT.T));
+    case 'asStage': return cl_('stage');
+    case 'asClock': return LB.step === 'office' && inZone('office') ? cl_('bell') : null;
+    case 'drill': return cl_(drTodo());
+  }
+  return null;
+}
+function drTodo() { // the orders so far, in order: the first one you haven't done
+  if (DR.step === 'clear') return 'end'; if (DR.step === 'pa' && DR.i === 0 && !DR.said) return 'd0';
+  const z = drRoomOf(), i = DR.step === 'pa' ? DR.i : 9; if (DR.step === 'door' || DR.step === 'check' || DR.step === 'wait') return 'still';
+  return !z ? 'go' : !awClosed(z.door) ? 'shut' : i >= 1 && DR.lockedDoor !== z.door ? 'lock' : i >= 2 && FL.on ? 'lights' : i >= 3 ? 'down' : 'd0';
+}
+
+// ---------------------------------------------------------------- where the arrow points, where the way isn't plain floor
+const line_ = (x, z, extra = 0, s = '') => ({ x, z, d: Math.hypot(x - PL.x, z - PL.z) + extra, s });
+const byRoofDoor = () => inZone('gallery') && levelOf(PL.y + .4) === 2 && Math.hypot(PL.x - 48.6, PL.z - 46) < 3;
+function towerUp() { // out the gallery door, the lobby roof, the tower's foot, two flights, the backpack
+  if (byRoofDoor()) return Math.abs(PL.z - 46) > .7 ? line_(48.9, 46, 58) : line_(46.5, 46, 56);
+  if (inZone('roof') || (inZone('tower') && PL.y < 8.7 && PL.x > 6.7)) return PL.x > 7.5 ? line_(6.9, 46, 14) : PL.z > 45.5 && PL.x > 6.95 ? line_(6.75, 45.8, 13, 'up') : line_(6.3, 44.6, 12, 'up'); /* round the open door, not through it */
+  if (inZone('tower')) return PL.z < 46 ? (PL.x > 3.5 ? line_(3, 44.5, 9, 'up') : line_(3, 47.5, 7, 'up')) : line_(7, 47.5, 4, 'up');
+  return inZone('belfry') ? (PL.z > 46.4 && PL.x > 6.2 ? line_(7.1, 45.3, 3) : line_(TF_BAG[0], TF_BAG[2])) : null;
+}
+function towerDown() { // back the same way, then east along the roof
+  const R = 46;
+  if (inZone('belfry')) return PL.z < 46.6 ? (PL.x > 6.6 ? line_(7.1, 47.5, R + 11, 'dn') : line_(7.1, 45.4, R + 13, 'dn')) : line_(3, 47.5, R + 7, 'dn');
+  if (inZone('tower') && PL.y > 8.9) return PL.z > 46 ? (PL.x > 3.4 ? line_(3, 47.5, R + 7, 'dn') : line_(3, 44.5, R + 5, 'dn')) : line_(6.9, 44.5, R, 'dn');
+  if (inZone('tower')) return PL.z < 45.7 && PL.x < 7.8 ? line_(6.8, 46, 41) : line_(9.4, 46, 39);
+  return null;
+}
+const inAud_ = () => inZone('auditorium');
+function toStage(z0, x, z) { // the steps at one end of the stage, then across it
+  if (!inAud_() || PL.x < 102 || (PL.y < -1.42 && Math.hypot(PL.x - 103.4, PL.z - z0) > 1.1)) return null;
+  return PL.x < 105.7 && Math.abs(PL.z - z0) < 1.2 ? line_(106.6, z0, Math.hypot(106.6 - x, z0 - z)) : line_(x, z);
+}
+Object.assign(GD_GOALS.tower, { way: towerUp, wait: [60, 45] }); Object.assign(GD_GOALS.down, { way: towerDown });
+GD_GOALS.tower.lines[1] = r_('Third floor, West Gallery. There’s a door out onto the lobby roof, and the tower’s at the far end.', 'Tercer piso, galería oeste. Hay una puerta que sale a la azotea del vestíbulo, y la torre está hasta el fondo.');
+GD_GOALS.officer.wait = [35, 30];
+Object.assign(GD_GOALS.students, { place: () => DT.step === 'page', wait: [45, 40] });
+GD_GOALS.getout = { place: true, nudge: false, at: [0, 14.5, 35.4], name: ['Main Lobby', 'Vestíbulo'], lines: [] };
+GD_GOALS.asStage = { place: true, at: [0, 103.4, 56.4], wait: [30, 30], way: () => toStage(56.4, 109.4, 58), name: ['Stage · Auditorium', 'Escenario · Auditorio'], lines: [
+  r_('Detective, who’s that talking? Is somebody on the stage?', 'Detective, ¿quién está hablando? ¿Hay alguien en el escenario?'),
+  r_('There are steps up to the stage at both ends. Go see what she wants.', 'Hay escalones a los dos lados del escenario. Suba a ver qué quiere.'),
+  r_('I don’t like it either. But she knows what happened there. Go up.', 'A mí tampoco me gusta. Pero ella sabe qué pasó ahí. Suba.')] };
+GD_GOALS.asSign = { place: true, nudge: false, at: [0, 109.2, 57.7], way: () => toStage(56.4, 109.2, 57.7), name: ['Stage · Auditorium', 'Escenario · Auditorio'], lines: [] }; // from the top of the steps she's out of reach: walk up to her
+GD_GOALS.asOut = { place: true, nudge: false, at: [0, 103.4, 67.6], way: () => toStage(67.6, 111.5, AS.boxDone ? 71 : 69.5), name: ['Stage door', 'Puerta del escenario'], lines: [] };
+const CLOCK_AT = [0, 18.6, 30.2];
+Object.assign(GD_GOALS.asClock, { zone: null, at: CLOCK_AT, wait: [50, 40], here: () => inZone('office'), hereLines: [
+  r_('You’re in the office? The master clock’s on the wall. A gray box, stopped at 3:07.', '¿Ya está en la Dirección? El reloj maestro está en la pared. Una caja gris, detenida a las 3:07.'),
+  r_('It says “Master clock, bells” on it. There’s a red button under the dial.', 'Dice «Master clock, bells». Tiene un botón rojo debajo de la carátula.'),
+  r_('It’s on your map, detective. Ring it.', 'Está en su mapa, detective. Tóquela.')] });
+Object.assign(GD_GOALS.lbBell, { zone: null, at: CLOCK_AT });
+GD_GOALS.drill = { place: true, nudge: false, now: clrRoom, name: ['Nearest classroom', 'Salón más cercano'], lines: [] };
+GD_GOALS.follow = { place: true, nudge: false, any: true, now: () => [0, DX, 1.8], way: () => PL.x < 250 ? null : PL.z < -.1 && DT.sm.z > -.8 ? line_(DX + 17, .7, Math.max(0, DT.sm.x - DX - 17)) : line_(DT.sm.x, DT.sm.z), name: ['Detention', 'Detención'], lines: [] };
+GD_GOALS.clock = { place: () => (DT.clockT || 0) > 110 || (PL.x > 250 && PL.z < -.1), nudge: false, any: true, now: () => [0, DX, 1.8], way: clrClock, name: ['Detention', 'Detención'], lines: [] };
+function clrRoom() { // the lockdown drill: the closest room with a door you can lock, until you're in one
+  if (!drActive() || !(DR.step === 'pa' || DR.step === 'approach')) { CLR.room = null; return null; }
+  const todo = drTodo(), me = drRoomOf(); if (todo === 'down') { const c = drCorner(me.id); return c && Math.hypot(PL.x - c.x, PL.z - c.z) > .45 ? [me.L, c.x, c.z] : null; } // the corner by the door, as the poster says
+  if (todo === 'd0' || me) { CLR.room = null; return null; }
+  const L = awFloor(); if (CLR.room && CLR.room.L === L && Math.hypot(PL.x - CLR.room.x, PL.z - CLR.room.z) < 16) return CLR.room.at; // chosen once: working out the way there costs a phone a moment
+  let b = null, bd = 1e9; const all = DR.byL[L] || [], cls = all.filter(z => z.type !== 'bathroom' && z.type !== 'storage'), near = (cls.length ? cls : all).map(z => { const S = drSpots(z.id); return [Math.hypot(S.stand[0] - PL.x, S.stand[1] - PL.z), z, S]; }).sort((p, q) => p[0] - q[0]).slice(0, 2);
+  const cx_ = clamp(Math.floor(PL.x), 0, GW - 1), cz_ = clamp(Math.floor(PL.z), 0, GD - 1);
+  for (const [, z, S] of near) { const at = [L, S.W.x + S.W.nx * 1.3, S.W.z + S.W.nz * 1.3], D = wayField({ k: 'dr' + z.id, L, x: at[1], z: at[2] }), v = D[L * WAY_N + cz_ * GW + cx_], d = v < 0 ? 900 : v; if (d < bd) { bd = d; b = { L, at, id: z.id, x: PL.x, z: PL.z }; } } // the closest on foot, not through a wall
+  CLR.room = b; return b ? b.at : null;
+}
+function clrClock() { // a long time lost in Detention: the arrow gives in and shows you the door
+  if (DT.exit < 0 || PL.x < 250) return null; const ex = slotX(DT.exit), k = [-1, 0, 1].reduce((b, q) => Math.abs(PL.x - ex - q * DP) < Math.abs(PL.x - ex - b * DP) ? q : b, 0);
+  return PL.z < -.1 ? line_(DX + 17, .6, 8) : line_(ex + k * DP, 3.2);
+}
+
+// ---------------------------------------------------------------- a goal that changes as you go: the corner follows it, and a new step is announced like a new goal
+const CLR_STEP = new Set(['drill', 'students', 'asClock']);
+function clrUpdate(dt) {
+  CLR.t -= dt; if (CLR.t > 0 || !INTRO.obj) return; CLR.t = .2;
+  const k = INTRO.obj, s = clrText(k) || '', key = k + s.replace(/:?\s*\d+$/, ''); if (CLR.txt === k + s) return;
+  const same = CLR.txt.startsWith(k), step = CLR.key !== key; CLR.txt = k + s; CLR.key = key; if (!same && !s) return;
+  renderObj(); if (same && step && s && CLR_STEP.has(k) && !(k === 'drill' && (s === cl_('still') || s === cl_('d0') || s === cl_('end')))) { GOAL.k = null; goalNew(k); }
+}
+
 
 // ============================================================ UI
 const STR = {
@@ -17247,9 +17360,10 @@ function nearestAct() {
   let best = null, bs = 1e9;
   for (const a of ACTS) {
     if (!a.on()) continue;
-    const dx = a.x - cp.x, dy = a.y - cp.y, dz = a.z - cp.z, d = Math.hypot(dx, dy, dz);
+    const dx = a.wide ? a.x + clamp(cp.x - a.x, -a.wide, a.wide) - cp.x : a.x - cp.x, dy = a.y - cp.y, dz = a.z - cp.z, d = Math.hypot(dx, dy, dz);
     if (d > a.r || d < .01) continue;
-    const dot = (dx * _af.x + dy * _af.y + dz * _af.z) / d;
+    const h = Math.hypot(dx, dz), flat = a.wide || (h < .75 && Math.abs(dy) < .8); // a door, or something on the wall right in your face: which way you're turned is what counts, not whether you're looking up or down (pressed against the way out of Detention, or looking up at its clock, the prompt used to go away)
+    const dot = flat ? (h < .06 ? 1 : (dx * _af.x + dz * _af.z) / h / (Math.hypot(_af.x, _af.z) || 1)) : (dx * _af.x + dy * _af.y + dz * _af.z) / d;
     if (dot < (d < .9 ? .55 : .8) && !(a.any && a.any())) continue; /* close things get a wider aim cone; some need no aim at all */
     const s = d * (2.2 - dot) * (a.w || 1); if (s < bs) { bs = s; best = a; }
   }
