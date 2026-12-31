@@ -113,6 +113,8 @@ body.cine #hud>*:not(#talk):not(#cc),body.cine #touch{visibility:hidden}body.cin
 #bLight{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 30px)}
 #bCrouch{right:calc(var(--sr) + 170px);bottom:calc(var(--sb) + 30px)}
 #bUV{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 100px);font:700 12px/1 system-ui,sans-serif;letter-spacing:.05em;color:var(--ink)}
+#bHorn{right:calc(var(--sr) + 154px);bottom:calc(var(--sb) + 100px);background:rgba(208,106,51,.5);border-color:var(--acc)}#bHorn.hidden{display:none}
+body.epi #touch .tb:not(#bPause),body.epi #prompt,body.epi #area{visibility:hidden}
 #bUV.on{background:rgba(107,76,255,.35);border-color:rgba(160,140,255,.8)}
 #bMap{right:calc(var(--sr) + 14px);top:calc(var(--st) + 12px)}
 #bPause{right:calc(var(--sr) + 66px);top:calc(var(--st) + 12px)}
@@ -161,6 +163,11 @@ body.cine #hud>*:not(#talk):not(#cc),body.cine #touch{visibility:hidden}body.cin
 .sheet.photo{background:#ece7da;text-align:left;font-family:'Caveat',cursive;font-size:clamp(22px,4.6vh,33px);line-height:1.2;color:#24304f;padding:clamp(26px,9vh,64px) clamp(22px,6vw,44px)}.sheet.photo .scr{font:clamp(11px,1.9vh,14px) 'Courier New',monospace;color:#b0672a;text-align:right;transform:none;margin-top:1.6em}
 .sheet.type{font-family:'Courier New',monospace;font-size:clamp(13px,2.4vh,18px)}
 .sheet.slip{background:linear-gradient(165deg,#ecd98f,#e0c771);font-family:Arial,sans-serif}.sheet.slip h4{text-align:center;letter-spacing:.12em;border-bottom:2px solid #3a3015;padding-bottom:.4em}.sheet.slip th{font-weight:400;font-size:.8em;text-align:left;padding:.35em 1em .35em 0;white-space:nowrap;color:#5a4c22}.sheet.slip td{font-family:'Special Elite','Courier New',monospace;border-bottom:1px solid rgba(60,48,18,.45);padding:.35em 0}.sheet.slip .scr{color:#26304f;font-size:1.5em}
+.sheet.back{width:auto;max-width:92vw;padding:0;background:#e2dac5}.sheet.back img{display:block;max-width:100%;max-height:calc(94vh - 70px)}
+.sheet.year{background:linear-gradient(165deg,#f4f0e6,#e6dfce);font-family:'Caveat',cursive;font-size:clamp(20px,4.1vh,31px);line-height:1.12}.sheet.year h4{font:700 .5em Arial,sans-serif;letter-spacing:.34em;text-align:center;color:#7d2a2a;margin:.2em 0 1em}.sheet.year p{margin:0 0 .42em;color:#1f2c55}.sheet.year p:nth-of-type(2n){text-align:right;color:#8c1f3a;transform:rotate(-1.6deg)}.sheet.year p:nth-of-type(3n){color:#2d6a3f;transform:rotate(1.4deg)}.sheet.year p:last-of-type{font-family:'Permanent Marker',cursive;font-size:.72em;color:#22201c;text-align:center}
+.prow{display:flex;gap:12px;align-items:center}.prow .hidden{display:none}
+#notesBody img.mp{display:block;width:min(100%,460px);margin:.5em 0 .9em;border:1px solid rgba(232,226,212,.25)}
+.sheet.map{padding:0!important;width:auto!important;max-width:94vw;max-height:calc(98vh - 58px);background:#e2dac5!important}.sheet.map img{max-height:calc(98vh - 58px)!important}
 .sheet.draw{width:min(560px,90vw);padding:12px;background:#f0ebdc}.sheet.draw img{display:block;width:100%;max-height:calc(94vh - 96px);object-fit:contain}
 @media (max-height:480px){.sheet.slip{font-size:12.5px;line-height:1.35;padding:10px 28px}.sheet.slip h4{margin:.1em 0 .3em;padding-bottom:.2em}.sheet.slip th,.sheet.slip td{padding:.2em 0}.sheet.slip th{padding-right:1em}.sheet.slip .scr{margin:.3em 0 0}}
 #warn{z-index:29;background:rgba(0,0,0,.86)}#warn .card{width:min(560px,94vw);gap:clamp(7px,1.8vh,13px);padding:clamp(12px,3vh,24px)}#warn p{font-size:clamp(13px,2vh,16px);line-height:1.45;color:var(--ink)}#warn p.d{color:var(--dim)}#warn .wh{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -183,6 +190,7 @@ body.crOn > *:not(#c):not(#credits) { visibility: hidden !important; } /* the cr
   <div id="stick"><div id="knob"></div></div>
   <button class="tb" id="bUse" aria-label="Use"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg></button>
   <button class="tb sm" id="bUV" aria-label="UV light">UV</button>
+  <button class="tb sm hidden" id="bHorn" aria-label="Party horn"><svg viewBox="0 0 24 24"><path d="M3 12h3l9-5v10l-9-5"/><path d="M15 9.5h2.5a2.5 2.5 0 1 1 0 5H15"/><path d="M19 5l1.5-1.5M21 9l2-.5M19 19l1.5 1.5"/></svg></button>
   <button class="tb on" id="bLight" aria-label="Flashlight"><svg viewBox="0 0 24 24"><path d="M6 2h12v4l-3 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L6 6z"/><path d="M12 13v2"/></svg></button>
   <button class="tb" id="bRun" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M5 21l3.5-6 3 2.5V22M8 10.5l3.5-3 3 2.2 2 3.3h3.5M11.5 7.5 9 14"/></svg></button>
   <button class="tb" id="bCrouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><path d="M7 21l2.5-5h5L17 21M8.5 12l3.5-2.5 3.5 2.5M10 16l2-6.5"/></svg></button>
@@ -9467,7 +9475,7 @@ function renderObj() {
 // ---------------------------------------------------------------- the TV and the phone (canvas screens), items, glints
 const TVS = { c: null, t: null, last: -1 }, PHS = { c: null, t: null, state: '' };
 function drawTV(t) {
-  const c = TVS.c, g = c.getContext('2d'), w = c.width, h = c.height; if (BG.auto && bgTV(g, w, h, t)) { TVS.t.needsUpdate = true; return; }
+  const c = TVS.c, g = c.getContext('2d'), w = c.width, h = c.height; if ((EPI.on && epTV(g, w, h, t)) || (BG.auto && bgTV(g, w, h, t))) { TVS.t.needsUpdate = true; return; }
   const sky = g.createLinearGradient(0, 0, 0, h * .7); sky.addColorStop(0, '#05080f'); sky.addColorStop(1, '#172033'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
   const blink = (t * 1.6) % 2 < 1; // police lights wash the front of the school
   g.fillStyle = blink ? 'rgba(200,30,30,.22)' : 'rgba(30,60,220,.22)'; g.fillRect(0, h * .3, w, h * .5);
@@ -9590,6 +9598,7 @@ function useCar() {
   INTRO.arrived = false; PL.move = 0; setObj(null); sfxCar('door'); setTimeout(() => sfxCar('engine'), 500); if (BG.auto && FRT.set) { frtRide(); return; } INTRO.step = 'drive'; INTRO.t = 0;
 }
 function introSkip() {
+  if (EPI.on) { epSkip(); return; }
   if (!INTRO.on || INTRO.step === 'left') return;
   frtReset(); sayStop(); for (const k of ['badge', 'light', 'keys']) { INTRO.has[k] = true; INTRO.items[k].visible = false; }
   INTRO.callDone = true; HOUSE.phone.visible = false; VM.hide = false; VM.lift = 1;
@@ -9854,6 +9863,7 @@ function updateFirstBell(dt) {
   }
 }
 function toggleUV() {
+  if (EPI.on) return;
   if (INTRO.on && !INTRO.has.light) { toast(it_('noLight')); return; }
   FL.uv = !FL.uv; if (FL.uv && !FL.on) { FL.on = true; $('bLight').classList.add('on'); }
   sfxClick(); $('bUV').classList.toggle('on', FL.uv); toast(fb_(FL.uv ? 'uvOn' : 'uvOff'));
@@ -11529,7 +11539,7 @@ function buildDetention() {
   DT.page = { x: 50.6, y: 8.4, z: 42.4, stand: [50.6, 8.4, 43.5, 0, Math.atan2(.005 - CFG.EYE, 1.1)] };
   const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: dtStarTex(), color: 0xfff0d0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); // it catches your flashlight, like the things in the house
   gl.position.set(50.6, 8.5, 42.4); gl.scale.setScalar(.5); gl.visible = false; scene.add(gl); DT.glint = gl;
-  ACTS.push({ x: 50.6, y: 8.45, z: 42.4, r: 3.2, on: () => DT.step === 'page', label: () => dt_('page'), use: () => { DT.step = 'reading'; sfxPickup(); openPaper(hbRead('tardy'), DTL.page, () => { setObj('sent'); DT.step = 'tardy'; DT.T = 45; DT.missed = 0; say(DTL.pa1); }); } });
+  ACTS.push({ x: 50.6, y: 8.45, z: 42.4, r: 3.2, on: () => DT.step === 'page', label: () => dt_('page'), use: () => { DT.step = 'reading'; sfxPickup(); const P = hbRead('tardy'); openPaper(P, [...DTL.page, ...ptRead(P, PP.note)], () => { setObj('sent'); DT.step = 'tardy'; DT.T = 45; DT.missed = 0; say(DTL.pa1); }); } });
   DT.testHall = [50.6, 8.4, 43.5];
   const B = zoneBoxes(), cr = zones.find(z => z.type === 'classroom' && B[z.id]); if (cr) { const b = B[cr.id]; DT.testRoom = [(b[1] + b[3]) / 2, FY(b[0]), (b[2] + b[4]) / 2]; }
   DT.built = true;
@@ -12110,6 +12120,7 @@ function lbDolLit() { /* your flashlight on her: she freezes like she's on camer
 }
 LB.text = k => lb_(k);
 function lbDolMove(dt) { // jerky, like stop-motion: she only moves eight times a second
+  if (hornHold(dt)) return; // the party horn: she stops like everybody else (h48)
   const Q = LB.Dol, T = LB.trail; Q.step += dt; if (Q.step < .125) return; const st = Q.step; Q.step = 0;
   let s = 2.5 * LB.dSpeed * st; const far = lbLeft(Q.i, Q.x, Q.y, Q.z) > 12 && !lbSees(Q.x, Q.y, Q.z); if (far) s = 6 * LB.dSpeed * st;
   Q.lit = lbDolLit(); if (Q.lit) { s = .62 * LB.dSpeed * st; LB.dolLit = true; } /* in the light she only creeps */
@@ -12216,11 +12227,12 @@ function lbDawn() {
   LB.offs.forEach((F, i) => { F.root.visible = true; F.root.position.set(.6, 0, 43.1 + i * 1.9); F.root.rotation.y = -Math.PI / 2; F.walk = 0; });
   if (LB.eli) { const G = LB.eli; G.root.visible = LB.ending === 'grad'; G.root.position.set(3.4, 0, 44.1); G.root.rotation.y = -Math.PI / 2; }
   for (const d of doors) if (d.L === 0 && d.x === 0 && d.z === 44) { d.locked = false; doorPush(d, 3, 44); }
+  ptDawn(); // if you went to the party: a piece of cake on the front step
 }
 function lbDawnLight() { // the third bell resets the sky light every frame; at dawn this one has the last word
   scene.background = LB.dawnTex; scene.fog.color.set(0x9a8e97); scene.fog.density = .013; hemi.color.set(0xffd9b8); hemi.groundColor.set(0x6a6070); hemi.intensity = 2.4 * SET.bright; renderer.toneMappingExposure = 1.2 * SET.bright;
 }
-function lbNight() { if (!LB.night) return; const N = LB.night; renderer.toneMappingExposure = N.exp; scene.background = N.bg; scene.fog.color.copy(N.fc); scene.fog.density = N.fd; hemi.color.copy(N.hc); hemi.groundColor.copy(N.hg); hemi.intensity = N.hi; LB.night = null; for (const F of LB.offs) F.root.visible = false; if (LB.eli) LB.eli.root.visible = false; }
+function lbNight() { if (!LB.night) return; const N = LB.night; renderer.toneMappingExposure = N.exp; scene.background = N.bg; scene.fog.color.copy(N.fc); scene.fog.density = N.fd; hemi.color.copy(N.hc); hemi.groundColor.copy(N.hg); hemi.intensity = N.hi; LB.night = null; if (PT.slice) PT.slice.visible = false; for (const F of LB.offs) F.root.visible = false; if (LB.eli) LB.eli.root.visible = false; }
 function lbRing() { LB.step = 'ring'; LB.t = 0; LB.cue = {}; LB.ringing = false; lbLamps(1); LB.ending = lbAllDiscs() ? 'grad' : KEY_DISCS.every(k => CDS.watched.has(k)) ? 'closed' : 'dismissed'; setObj(null); sfxSchoolBell(4.5); PL.move = 0; }
 function lbEndHide() { const e = $('ending'); if (e) e.remove(); creditsClose(true); }
 function lbEnding() {
@@ -12228,18 +12240,19 @@ function lbEnding() {
   e.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;background:rgba(8,8,10,.84);color:#ece7dc;font-family:\'Special Elite\',\'Courier New\',monospace;padding:24px;overflow:auto';
   const title = { closed: lb_('closed'), grad: lb_('grad'), left: lv_('title') }[E] || lb_('dismissed'), txt = { closed: lb_('cTxt'), grad: lb_('gTxt'), left: lv_('txt') }[E] || lb_('dTxt'), txt2 = elEndTxt(['closed', 'grad', 'left'].includes(E) ? E : 'dismissed', txt);
   const ev = grad ? lb_('allEv') : KEY_DISCS.map(k => { const d = CDS.list.find(c => c.id === k); return d ? '“' + d.t + '”' : ''; }).filter(Boolean).join(', ');
-  const discs = `${lb_('discs')}: ${lbDiscN()}/11` + ' · ' + (SET.lang === 'es' ? '«Left Early»' : '“Left Early”') + ' ' + (CDS.watched.has('le') ? '✓' : '✗');
+  const discs = `${lb_('discs')}: ${lbDiscN()}/11` + ' · ' + (SET.lang === 'es' ? '«Left Early»' : '“Left Early”') + ' ' + (CDS.watched.has('le') ? '✓' : '✗') + ' · ' + ep_('nine') + ' ' + (PT.nine ? '✓' : '✗');
   e.innerHTML = `<div style="margin:auto;max-width:560px;text-align:center;line-height:1.45">
     <div style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.7">${lb_('endK')}</div>
     <div style="font-size:clamp(24px,min(6vw,9vh),52px);letter-spacing:.08em;margin:.25em 0 .4em;color:#efe8d8;text-shadow:0 0 26px rgba(208,106,51,.25)">${title}</div>
     <p style="font-size:clamp(13px,2.6vh,15px);margin:0 0 .9em">${txt2}</p>
+    ${epTxt() ? `<p style="font-size:clamp(13px,2.6vh,15px);margin:0 0 1.1em;color:#e3b98c"><span style="display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.75;margin-bottom:.4em">${ep_('close')} · ${det_().name}</span>${epTxt()}</p>` : ''}
     ${file ? `<div style="text-align:left;border:1px solid rgba(236,231,220,.35);padding:12px 14px;margin:0 0 1em;font-size:13px"><div style="letter-spacing:.2em;text-transform:uppercase;font-size:10px;opacity:.75;margin-bottom:6px">${lb_('file')}</div><div><b>${lb_('ev')}:</b> ${ev}</div><div style="margin-top:4px"><b>${lb_('named')}:</b> ${grad ? lb_('gWho') : lb_('who')}</div></div>` : ''}
     <div style="font-size:12px;opacity:.7;margin-bottom:1.2em">${discs}<br>${lb_('caught')}: ${LB.outs + (AS.outs || 0)}</div>
     <div style="font-size:20px;letter-spacing:.4em;margin-bottom:1em">${lb_('end')}</div>
     <button id="endAgain" style="font:inherit;font-size:15px;padding:10px 22px;background:#ece7dc;color:#111;border:0;border-radius:4px;cursor:pointer">${lb_('again')}</button></div>`;
   document.body.appendChild(e); $('endAgain').onclick = () => location.reload();
   LB.endShown = true; LB.step = 'end';
-  const run = { ending: E, t: Math.round(RUN.t), caught: drdCatches(), cds: lbDiscN() }; crRecord(E, run);
+  const run = { ending: E, t: Math.round(RUN.t), caught: drdCatches(), cds: lbDiscN() }; crRecord(E, run); epRecord();
   creditsOpen(null, { run, seen: crSeen() }); // the credits roll over the ending, with your night in numbers; when they finish (or you skip), the case file is here underneath
 }
 
@@ -12309,7 +12322,7 @@ function updateLeft(dt) {
       LIGHT_MUL = t < 3.4 ? (hash1(Math.floor(t * 17)) > .3 ? 1 : .12) : 1; // the bell shakes the lights
       const M = LEFT.M; if (M && t > 2.2 && M.p < 1) { M.p = Math.min(1, M.p + dt / 3.2); drdPaint(M); C.sq = (C.sq || 0) - dt; if (C.sq <= 0) { C.sq = .13; drdSqueak(LEFT.b); } }
       if ((!M || M.p >= 1) && t > 2.2 && !C.pa) { C.pa = 1; setTimeout(() => { sfxChime(); say(LVL.pa, () => { LEFT.cue.paDone = LEFT.t; }); }, 700); }
-      if (C.paDone && t > C.paDone + 1.6) { LEFT.step = 'end'; LB.ending = 'left'; lbEnding(); }
+      if (C.paDone && t > C.paDone + 1.6) { LEFT.step = 'end'; LB.ending = 'left'; epStart(); }
       break; }
   }
 }
@@ -12349,7 +12362,7 @@ function updateLastBell(dt) {
       lbLamps(LB.bellK);
       if (LB.bellK >= 1) { lbRing(); break; }
       LB.dT = (LB.dT || 0) + dt; lbDolHints();
-      if (Q.t > 0 && Math.hypot(PL.x - Q.x, PL.z - Q.z) < .8 && Math.abs(PL.y - Q.y) < 1.5) lbDolCatch();
+      if (Q.t > 0 && PT.frz <= 0 && Math.hypot(PL.x - Q.x, PL.z - Q.z) < .8 && Math.abs(PL.y - Q.y) < 1.5) { if (hornSaves()) hornBlow(true); else lbDolCatch(); }
       break; }
     case 'dcaught': if (LB.t > 1.8) { lbUncard(); lbOn(18.9, 0, 30.2, Math.PI / 2); PL.move = 1; FL.on = true; lbDolPlace(LB.tvSpot[0], LB.tvSpot[1], Math.PI / 2); LB.Dol.t = -.6; lbTrail([[LB.tvSpot[0], 0, LB.tvSpot[1]], [18.9, 0, 30.2]]); LB.step = 'hunt'; LB.t = 0; } break; /* back at the clock, facing her: try again straight away */
     case 'ring': {
@@ -12359,15 +12372,16 @@ function updateLastBell(dt) {
       if (t > 1.6 && !LB.cue.sec) { LB.cue.sec = 1; sfxSchoolBell(2.5); }
       if (t > 2.6 && !LB.cue.pa) { LB.cue.pa = 1; sfxChime(); say(LBL.pa, () => { LB.cue.paDone = LB.t; }); }
       if (LB.cue.paDone && !LB.cue.dawn) { const k = (t - LB.cue.paDone) / 1.4; $('fade').style.background = '#efe9df'; $('fade').style.opacity = Math.min(1, k).toFixed(3); if (k >= 1) { LB.cue.dawn = t; lbDawn(); } }
-      if (LB.cue.dawn) { const k = (t - LB.cue.dawn) / 1.6; if (k < 1.2) $('fade').style.opacity = Math.max(0, 1 - k).toFixed(3); else if (!LB.cue.lines) { LB.cue.lines = 1; lbUncard(); say(LBL.dawn, () => { LB.cue.lineDone = LB.t; }); }
+      if (LB.cue.dawn) { const k = (t - LB.cue.dawn) / 1.6; if (k < 1.2) $('fade').style.opacity = Math.max(0, 1 - k).toFixed(3); else if (!LB.cue.lines) { LB.cue.lines = 1; lbUncard(); say(ptMorning() && LB.ending !== 'grad' ? [...LBL.dawn, ...PTL.candle] : LBL.dawn, () => { LB.cue.lineDone = LB.t; }); }
         LB.offs.forEach((F, i) => { const tx = -5.4 - i * .3, d = F.root.position.x - tx; if (d > .05) { const s = Math.min(d, dt * 1.1); F.root.position.x -= s; F.root.position.z += (42.3 + i * 2.1 - F.root.position.z) * Math.min(1, dt); figPose(F, dt, 1.1); } else { figPose(F, dt, 0); F.root.rotation.y += (Math.atan2(PL.x - F.root.position.x, PL.z - F.root.position.z) - F.root.rotation.y) * Math.min(1, dt * 2); } }); }
       if (LB.cue.dawn && LB.eli && LB.eli.root.visible) { const G = LB.eli, k = t - LB.cue.dawn, tx = -6.9, d = G.root.position.x - tx; // Eli, behind the officers
         if (k > 1 && d > .05) { const s = Math.min(d, dt * 1.3); G.root.position.x -= s; G.root.position.z += (43.6 - G.root.position.z) * Math.min(1, dt); figPose(G, dt, 1.3); }
         else { figPose(G, dt, 0); if (k > 1) G.root.rotation.y += (Math.atan2(PL.x - G.root.position.x, PL.z - G.root.position.z) - G.root.rotation.y) * Math.min(1, dt * 2); }
         G.arms[0].rotation.x = G.arms[1].rotation.x = -.95; } // both arms round the bear
-      if (LB.ending === 'grad' && LB.cue.lineDone && !LB.cue.grad) { LB.cue.grad = 1; say(elGrad(LBL.grad), () => { LB.cue.gradDone = LB.t; }); }
+      if (LB.ending === 'grad' && LB.cue.lineDone && !LB.cue.grad) { LB.cue.grad = 1; say(ptMorningLines(elGrad(LBL.grad)), () => { LB.cue.gradDone = LB.t; }); }
+      ptMorningUpdate(dt, LB.ending === 'grad' ? LB.cue.gradDone : LB.cue.lineDone);
       if (LB.cue.grad && !LB.cue.gradDone) lullaby(LB.mus || (LB.mus = {}), dt, .028); // his song, from the bear
-      if (LB.cue.lineDone && t > LB.cue.lineDone + 1.2 && (LB.ending !== 'grad' || (LB.cue.gradDone && t > LB.cue.gradDone + 1.4))) lbEnding();
+      if (LB.cue.lineDone && t > LB.cue.lineDone + 1.2 && (LB.ending !== 'grad' || (LB.cue.gradDone && t > LB.cue.gradDone + 1.4))) epStart();
       break; }
   }
 }
@@ -12423,7 +12437,7 @@ const AW = { auto: true, cur: null, hunter: null, log: [], outs: 0, next: 35, hT
 // ---------------------------------------------------------------- where we are in the story, and whether it's quiet
 function awProgress() { return LB.step !== 'wait' || AS.step === 'done' ? 6 : DT.step === 'done' ? 5 : TF.step === 'done' ? 4 : TB.step === 'done' ? 3 : (SB.step === 'gym' || SB.step === 'done') ? 2 : FB.step === 'done' ? 1 : 0; }
 function awPhase() {
-  const P = awProgress(), explore = !INTRO.on && WORLD.cur === 'school' && PL.x < 250 && !CDS.playing && !drActive() && AW_Q.FB.includes(FB.step) && AW_Q.SB.includes(SB.step) && AW_Q.TB.includes(TB.step) && AW_Q.TF.includes(TF.step) && AW_Q.DT.includes(DT.step) && AW_Q.AS.includes(AS.step) && AW_Q.LB.includes(LB.step);
+  const P = awProgress(), explore = !INTRO.on && !ptBusy() && WORLD.cur === 'school' && PL.x < 250 && !CDS.playing && !drActive() && AW_Q.FB.includes(FB.step) && AW_Q.SB.includes(SB.step) && AW_Q.TB.includes(TB.step) && AW_Q.TF.includes(TF.step) && AW_Q.DT.includes(DT.step) && AW_Q.AS.includes(AS.step) && AW_Q.LB.includes(LB.step);
   const walk = explore && ((FB.step === 'done' && SB.step === 'idle') || ((SB.step === 'gym' || SB.step === 'done') && TB.step === 'wait') || (TB.step === 'done' && TF.step === 'climb') || (TF.step === 'done' && DT.step === 'page') || (DT.step === 'done' && AS.step === 'go') || LB.step === 'office');
   return { explore, walk, P };
 }
@@ -13317,7 +13331,7 @@ function guideNotes() {
   h += `<div class="nh">${gd_('know')}</div>` + (rules.length || elKnows() ? `<ul>${rules.map(r => `<li>${esc(es ? r.es : r.en)}</li>`).join('')}${elKnows() ? `<li>${esc(el_('know'))}</li>` : ''}</ul>` : `<div class="ni">${gd_('nothing')}</div>`);
   const n = [...CDS.watched].filter(i => typeof i === 'number').length;
   const row = (k, a, b) => a ? `<div class="nd">${pp_(k).replace('{n}', a).replace('{m}', b)}</div>` : '';
-  return h + `<div class="nd">${gd_('discs').replace('{n}', n)}</div>` + row('pages', PP.hb.size, HB_PAGES.length) + row('lockers', PP.lk.size, LK_DOCS.length) + elNotes();
+  return h + `<div class="nd">${gd_('discs').replace('{n}', n)}</div>` + row('pages', PP.hb.size, HB_PAGES.length) + row('lockers', PP.lk.size, LK_DOCS.length) + elNotes() + ptNotes();
 }
 function openNotes() { $('notesBody').innerHTML = guideNotes(); show('pause', false); show('notes', true); }
 function closeNotes() { show('notes', false); show('pause', true); }
@@ -15219,8 +15233,8 @@ function creditsOpen(onDone, opts) {
       <div style="max-width:440px;width:84%;text-align:left">
         <div style="font-size:12px;letter-spacing:.32em;text-transform:uppercase;opacity:.75;text-align:center;margin-bottom:1.6em">${cr_(fromTitle ? 'last' : 'night')}</div>
         ${[[cr_('ending'), crEndName(run.ending)], [cr_('time'), crTime(run.t)], [cr_('caught'), crTimes(run.caught | 0)], [cr_('discs'), `${run.cds | 0} / 11`],
-           [cr_('found'), `${seen.length} / ${CR_ENDINGS.length}`]].map(([k, v], i) => `<div class="crL" style="display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid rgba(236,231,220,.18);padding:.55em 0;opacity:0;font-size:clamp(13px,2.6vh,17px)"><span style="opacity:.7">${k}</span><span>${v}</span></div>`).join('')}
-        <div class="crL" style="opacity:0;margin-top:1.1em;font-size:12px;letter-spacing:.08em;text-align:center;line-height:1.7">${CR_ENDINGS.map(k => seen.includes(k) ? crEndName(k) : '? ? ?').join(' · ')}</div>
+           [cr_('found'), `${Math.max(epSeen().length, seen.length)} / ${EP_ALL.length}`]].map(([k, v], i) => `<div class="crL" style="display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid rgba(236,231,220,.18);padding:.55em 0;opacity:0;font-size:clamp(13px,2.6vh,17px)"><span style="opacity:.7">${k}</span><span>${v}</span></div>`).join('')}
+        <div class="crL" style="opacity:0;margin-top:1.1em;font-size:12px;letter-spacing:.08em;text-align:center;line-height:1.7">${epGrid(seen)}</div>
       </div></div>` : '';
   e.innerHTML = `<div id="crShade" style="position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(6,6,7,.48),rgba(6,6,7,.78));opacity:1"></div>
     <div id="crBlack" style="position:absolute;inset:0;background:#060607;opacity:1"></div>
@@ -16108,7 +16122,7 @@ const LK_BY = Object.fromEntries(LK_DOCS.map(d => [d.k, d]));
 // ---------------------------------------------------------------- the sheet you hold up
 function ppText(s) { const D = det_(), f = D.sex === 'f'; return String(s).replace('{NAME}', D.name.toUpperCase()).replace('{ALUMNO}', f ? 'Alumna' : 'Alumno').replace('{BIEN}', f ? 'Bienvenida' : 'Bienvenido'); }
 function ppHtml(d) {
-  const esc = s => ppText(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), T = SET.lang === 'es' ? d.es : d.en, kind = d.kind || 'hb'; if (kind === 'draw') return `<img src="${d.img}" alt="">`;
+  const esc = s => ppText(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), T = SET.lang === 'es' ? d.es : d.en, kind = d.kind || 'hb'; if (kind.startsWith('draw')) return `<img src="${d.img}" alt="">`;
   if (kind === 'hb') return `<div class="hbh"><b>${pp_('hbT')}</b><span>${pp_('hbS')}</span></div><h4>${esc(T[0])}</h4><p>${esc(T[1])}</p><div class="scr">${esc(T[2])}</div><div class="hbf">${pp_('p')} ${d.no}</div>`;
   const rows = T[1].split('\n'), body = kind === 'plan' || kind === 'slip' ? `<table>${rows.map(r => { const [a, b] = r.split('|'); return `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`; }).join('')}</table>`
     : rows.map(r => `<p${r[0] === '~' ? ' class="o"' : ''}>${esc(r.replace(/^~/, ''))}</p>`).join('');
@@ -16117,7 +16131,7 @@ function ppHtml(d) {
 function openPaper(d, lines, done) { // the world waits; what you think about it comes once you put it down
   if (lines) say(lines, done); if (STATE !== 'play') return; PP.open = d; PP.n++; STATE = 'paper'; IN.f = IN.b = IN.l = IN.r = 0; IN.run = IN.crouch = IN.useHeld = false; IN.jx = IN.jy = 0; IN.jrun = false;
   if (document.pointerLockElement) document.exitPointerLock();
-  const s = $('sheet'); s.className = 'sheet ' + (d.kind || 'hb'); s.innerHTML = ppHtml(d); s.scrollTop = 0; $('bPaper').textContent = pp_('away'); show('touch', false); show('hud', false); show('paper', true); sfxPaper();
+  const s = $('sheet'); s.className = 'sheet ' + (d.kind || 'hb'); s.innerHTML = ppHtml(d); s.scrollTop = 0; $('bPaper').textContent = pp_('away'); ptOpen(d); show('touch', false); show('hud', false); show('paper', true); sfxPaper();
 }
 function closePaper() { if (STATE !== 'paper') return; PP.open = null; show('paper', false); sfxPaper(); STATE = 'pause'; resume(); if (PP.note) { PP.note = false; toast(pp_('got')); } }
 function sfxPaper() { if (!AU.ctx) return; const t = AU.ctx.currentTime; for (let i = 0; i < 5; i++) nburst(t + i * .045 + RV.f(0, .02), .05, RV.f(2600, 5200), 1.2, .09 * (1 - i * .13), .08); }
@@ -16144,7 +16158,7 @@ function buildPapers() {
   const mine = [];
   for (const p of HB_PAGES) { if (p.dt) continue; let at;
     if (p.wall) { const [x, y, z, f] = p.wall; quadG(.205, .298, -1, g => { g.rotateZ((lvH(x, z, 5) - .5) * .1); g.rotateY(f); g.translate(x, y, z); }); at = [x, y, z]; } else { const [x, y, z, t] = p.flat; quadG(.205, .298, -1, g => { g.rotateX(-Math.PI / 2); g.rotateY(t); g.translate(x, y, z); }); at = [x, y + .04, z]; }
-    p.at = at; const rd = () => { const P = hbRead(p.k); openPaper(P, P.say); };
+    p.at = at; const rd = () => { const P = hbRead(p.k); openPaper(P, [...P.say, ...ptRead(P, PP.note)]); };
     ACTS.push({ x: at[0], y: at[1], z: at[2], r: p.wall ? 2 : 2.6, on: () => PL.move === 1 && WORLD.cur === 'school' && !AW.hunter, label: () => pp_('page'), use: rd }); PP.gl.push({ p: at, on: () => !PP.hb.has(p.k) }); }
   const used = new Set(), open = PROPS.lockerOpen.list;
   LK_DOCS.forEach((d, i) => { let best = null, bd = 1e9; for (const e of open) { if (levelOf(e[1] + .5) !== d.L || used.has(e)) continue; const q = Math.hypot(e[0] - d.near[0], e[2] - d.near[1]); if (q < bd) { bd = q; best = e; } } if (!best) return; used.add(best);
@@ -16344,9 +16358,9 @@ function rmUpdate(dt) {
 }
 
 // ---------------------------------------------------------------- one update for all of it; and what the save remembers
-function updateExtras(dt) { lvUpdate(dt); ppUpdate(); phUpdate(dt); rmUpdate(dt); elUpdate(dt); }
-function exSave() { return { hb: [...PP.hb], lk: [...PP.lk], ph: PHN.n, rm: [...RM.done], fr: LIVES.fresh && LIVES.fresh.seen ? 1 : 0, el: elSave() }; }
-function exApply(S) { elApply(S && S.el); PP.hb = new Set(((S && S.hb) || []).filter(k => HB_BY[k])); PP.lk = new Set(((S && S.lk) || []).filter(k => LK_BY[k])); RM.done = new Set((S && S.rm) || []); RM.cd = 14; phReset((S && +S.ph) || 0); if (LIVES.fresh) { LIVES.fresh.seen = !!(S && S.fr); LIVES.fresh.on = LIVES.fresh.seen; } }
+function updateExtras(dt) { lvUpdate(dt); ppUpdate(); phUpdate(dt); rmUpdate(dt); elUpdate(dt); ptUpdate(dt); epUpdate(dt); }
+function exSave() { return { hb: [...PP.hb], lk: [...PP.lk], ph: PHN.n, rm: [...RM.done], fr: LIVES.fresh && LIVES.fresh.seen ? 1 : 0, el: elSave(), pt: ptSave() }; }
+function exApply(S) { ptReset(S && S.pt); elApply(S && S.el); PP.hb = new Set(((S && S.hb) || []).filter(k => HB_BY[k])); PP.lk = new Set(((S && S.lk) || []).filter(k => LK_BY[k])); RM.done = new Set((S && S.rm) || []); RM.cd = 14; phReset((S && +S.ph) || 0); if (LIVES.fresh) { LIVES.fresh.seen = !!(S && S.fr); LIVES.fresh.on = LIVES.fresh.seen; } }
 
 // ---------------------------------------------------------------- before you go in: a warning, with the two settings that matter right there
 function warnSeen() { try { return localStorage.getItem('lastbell.warned') === '1'; } catch (e) { return false; } }
@@ -17241,6 +17255,7 @@ function clrText(k) { // what the goal says right now, when it depends on where 
     case 'asStage': return cl_('stage');
     case 'asClock': return LB.step === 'office' && inZone('office') ? cl_('bell') : null;
     case 'drill': return cl_(drTodo());
+    case 'party': return pt_(PT.step === 'cake' ? 'table' : 'goal');
   }
   return null;
 }
@@ -17315,6 +17330,321 @@ function clrUpdate(dt) {
   renderObj(); if (same && step && s && CLR_STEP.has(k) && !(k === 'drill' && (s === cl_('still') || s === cl_('d0') || s === cl_('end')))) { GOAL.k = null; goalNew(k); }
 }
 
+// ============================================================ THE NINTH PAGE: Eli drew a map on the back of the Handbook pages
+// Each of the eight pages has a piece of a drawing on the back. Together they're a map: across the bridge, down the hall, to
+// the Music Room, where his class was waiting to sing to him when he walked out. Once Jack has fallen, they still are.
+// On the table: the cake, the ninth page of the warnings, and a party horn. When it sounds, everybody in the school stops
+// what they're doing. Everybody. Once.
+const PTS = {
+  en: { turn: 'Turn it over', front: 'Turn it back', mapT: 'On the back of the pages: {n} of {m} pieces', goal: 'Follow Eli’s map: the Music Room', table: 'Look at what’s on the table', take: 'Take the page and the party horn', nine: 'The ninth page', have: 'You have a party horn. It works once.', used: 'You already used the party horn.',
+    keyT: 'Party horn: the horn button. It only works once.', key: 'Party horn: G. It only works once.', notYet: 'Not yet. It only works once.', left: 'Pieces of the drawing on the back of the pages: {n} of 8' },
+  es: { turn: 'Voltear la hoja', front: 'Ver el frente', mapT: 'Atrás de las hojas: {n} de {m} pedazos', goal: 'Sigue el mapa de Eli: el salón de música', table: 'Revisa lo que hay en la mesa', take: 'Tomar la hoja y la corneta', nine: 'La novena hoja', have: 'Traes una corneta de fiesta. Sirve una vez.', used: 'Ya usaste la corneta de fiesta.',
+    keyT: 'Corneta de fiesta: el botón de la corneta. Solo sirve una vez.', key: 'Corneta de fiesta: G. Solo sirve una vez.', notYet: 'Todavía no. Solo sirve una vez.', left: 'Pedazos del dibujo atrás de las hojas: {n} de 8' },
+};
+const pt_ = k => (PTS[SET.lang] || PTS.en)[k];
+const PT = { step: 'off', t: 0, cue: {}, nine: false, horn: false, used: false, said: false, all: false, tip: false, left: false, hum: { t: 0, i: 0 }, look: 0, seats: [], room: null, frz: 0, imgs: {}, blow: 9, log: [] };
+const PT_AT = [41, 4.2, 50.3], PT_ORDER = ['crane', 'monitor', 'officer', 'tardy', 'frowny', 'coach', 'dollie', 'jack']; // by page number: that's how the pieces lie
+const NINE = { k: 'nine', no: 52, en: ['Section 12 · Birthdays', 'On a student’s birthday, everyone stops what they are doing when the party horn sounds. This includes the morning show. Every student has one birthday a year.', 'it works on her too. but only once'],
+  es: ['Sección 12 · Cumpleaños', 'El día del cumpleaños de un alumno, todos dejan de hacer lo que estén haciendo cuando suena la corneta. Esto incluye el programa de la mañana. Cada alumno cumple años una vez al año.', 'a ella tambien le funciona. pero solo una vez'] };
+const PTL = {
+  back: [ln('you', ['There’s something drawn on the back. One piece of something bigger.', 'Somebody drew on the back. It’s a piece of something.'], ['Hay algo dibujado atrás. Es un pedazo de algo más grande.', 'Alguien dibujó atrás de la hoja. Es una parte de algo.'])],
+  all: [ln('you', ['That’s all eight. The drawings fit together. It’s a map.', 'Eight pages. The backs fit together… it’s a map!'], ['Ya son las ocho. Los dibujos embonan. Es un mapa.', 'Ocho hojas. Los dibujos de atrás embonan… ¡es un mapa!'])],
+  call: [ln('you', ['He fell. Just like it says on the map.', 'He fell. The map says he has to fall first.'], ['Ya se cayó. Tal como dice en el mapa.', 'Ya se cayó. El mapa dice que primero se tiene que caer.']), ln('you', ['The Music Room. It’s right down this hall.', 'So now I can go to the Music Room. It’s right here, on this floor.'], ['El salón de música. Está sobre este pasillo.', 'Entonces ya puedo ir al salón de música. Está aquí, en este piso.'])],
+  door: [ln('you', ['Somebody’s singing in there. A lot of them.', 'There are kids in there. They’re humming.'], ['Alguien está cantando ahí adentro. Son muchos.', 'Hay niños ahí adentro. Están tarareando.'])],
+  sup: ln('kids', 'Surprise.', 'Sorpresa.'),
+  after: [ln('you', ['It’s his party. They never cut the cake.', 'The cake’s a year old. Nobody ever cut it.'], ['Es su fiesta. Nunca partieron el pastel.', 'El pastel tiene un año. Nadie lo partió.']), ln('you', ['They’ve been waiting for him this whole time.', 'They’ve been in here the whole time. Waiting for Eli.'], ['Lo han estado esperando todo este tiempo.', 'Llevan aquí todo este tiempo. Esperando a Eli.'])],
+  nine: [ln('you', ['Everybody stops when the horn sounds. Even her. One time.', 'Finally, a rule that works for me. One time only.'], ['Todos se detienen cuando suena la corneta. Hasta ella. Una sola vez.', 'Por fin una regla que me sirve a mí. Una sola vez.'])],
+  leave: [ln('kids', 'Save him a piece.', 'Guárdenle un pedazo.')],
+  horn: [ln('dollie', 'Happy birthday!', '¡Feliz cumpleaños!')],
+  cake: [ln('you', ['Your class saved you a piece of cake.', 'Your friends saved you a piece of cake.'], ['Tu salón te guardó un pedazo de pastel.', 'Tus amigos te guardaron un pedazo de pastel.']), ln('eli', 'They waited for me?', '¿Me esperaron?'), ln('you', ['The whole year.', 'All year. Nobody touched it.'], ['Todo el año.', 'Todo el año. Nadie lo tocó.'])],
+  candle: [ln('you', ['A piece of cake. With the candle still lit.', 'Somebody left a piece of cake out here. The candle’s still burning.'], ['Un pedazo de pastel. Con la vela prendida.', 'Alguien dejó un pedazo de pastel aquí. La vela sigue prendida.'])],
+};
+const ptN = () => PP.hb.size, ptFull = () => PT_ORDER.every(k => PP.hb.has(k));
+
+// ---------------------------------------------------------------- the drawing. True to the building: 22 px to a meter, seen from above
+function ptDraw(sc = 1) {
+  const es = SET.lang === 'es', W = 1104, H = 800, c = cv(W * sc, H * sc), g = cx(c), R = makeRng(909), RED = '#a31d1d', INK = '#1f2c55'; g.scale(sc, sc);
+  for (let i = 0; i < 8; i++) { const x = (i % 4) * 276, y = (i >> 2) * 400, v = R.f(-5, 5); g.fillStyle = `rgb(${233 + v},${227 + v},${209 + v})`; g.fillRect(x, y, 276, 400); g.fillStyle = 'rgba(40,36,28,.05)'; for (let q = 0; q < 17; q++) g.fillRect(x + 30 + R.f(0, 40), y + 60 + q * 17, 200 - R.f(0, 60), 7); const G = g.createLinearGradient(x, 0, x + 276, 0); G.addColorStop(0, 'rgba(90,70,35,.16)'); G.addColorStop(.12, 'rgba(90,70,35,0)'); G.addColorStop(.9, 'rgba(90,70,35,0)'); G.addColorStop(1, 'rgba(90,70,35,.13)'); g.fillStyle = G; g.fillRect(x, y, 276, 400); } // the print shows through
+  for (let i = 0; i < 1300; i++) { g.fillStyle = `rgba(120,100,60,${R.f(0, .08)})`; g.fillRect(R.f(0, W), R.f(0, H), 3, 3); }
+  g.lineCap = g.lineJoin = 'round'; const X = m => (m - 30) * 22, Y = z => (z - 38) * 21;
+  const ln_ = (P, col, w = 4, n = 2) => { for (let k = 0; k < n; k++) { g.strokeStyle = col; g.globalAlpha = .6; g.lineWidth = w * R.f(.7, 1.1); g.beginPath(); P.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x + R.f(-2, 2), y + R.f(-2, 2))); g.stroke(); } g.globalAlpha = 1; };
+  const box = (x0, y0, x1, y1, col, w) => ln_([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], col, w), circ = (x, y, r, col, w = 3) => ln_([...Array(15)].map((_, i) => [x + Math.cos(i / 14 * TAU) * r, y + Math.sin(i / 14 * TAU) * r]), col, w);
+  const T = (t, x, y, s, col = INK, rot = 0, al = 'center') => { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = col; g.textAlign = al; g.font = `${s}px Caveat, cursive`; g.fillText(t, 0, 0); g.restore(); };
+  const kid = (x, y, s, col, name) => { circ(x, y, 11 * s, '#3a2a20'); g.fillStyle = '#222'; for (const d of [-4, 4]) { g.beginPath(); g.arc(x + d * s, y - 2 * s, 1.6 * s, 0, TAU); g.fill(); } ln_([[x - 5 * s, y + 3 * s], [x, y + 6 * s], [x + 5 * s, y + 3 * s]], '#222', 2, 1); ln_([[x - 9 * s, y - 10 * s], [x, y - 30 * s], [x + 9 * s, y - 10 * s]], col, 3); ln_([[x, y + 11 * s], [x, y + 34 * s]], col, 6 * s); ln_([[x - 13 * s, y + 20 * s], [x + 13 * s, y + 20 * s]], col, 3); if (name) T(name, x, y + 56 * s, 23); };
+  // the hall, and the big empty space the bridge goes over
+  ln_([[0, Y(44)], [X(50), Y(44)]], '#34506e', 5); ln_([[X(74), Y(44)], [W, Y(44)]], '#34506e', 5); ln_([[0, Y(48)], [X(40), Y(48)]], '#34506e', 5); ln_([[X(42), Y(48)], [W, Y(48)]], '#34506e', 5);
+  for (let q = 0; q < 9; q++) { const x = X(51 + q * 2.6); ln_([[x, Y(44)], [x, Y(48)]], '#8a7a5a', 3, 1); } ln_([[X(50), Y(44)], [X(60), Y(44)]], '#7a5a3a', 6, 3); ln_([[X(63.4), Y(44)], [X(74), Y(44)]], '#7a5a3a', 6, 3); ln_([[X(60), Y(44)], [X(60.6), Y(42.6)]], '#7a5a3a', 5); ln_([[X(63.4), Y(44)], [X(62.7), Y(42.8)]], '#7a5a3a', 5); // the railing, and where it's broken
+  // him, on the way down
+  g.save(); g.translate(X(61.6), 58); g.rotate(.5); box(-17, -15, 17, 15, '#8e2b2b', 5); ln_([[0, -15], [-9, -23], [9, -30], [-9, -37], [6, -43]], '#6a6a6a', 3); circ(4, -56, 12, '#3a2a20'); ln_([[-1, -60], [3, -56]], '#111', 2.4, 1); ln_([[3, -60], [-1, -56]], '#111', 2.4, 1); ln_([[6, -58], [10, -54]], '#111', 2.4, 1); ln_([[10, -58], [6, -54]], '#111', 2.4, 1); g.restore();
+  T(es ? 'primero se tiene' : 'first he has', X(68.6), 40, 40, RED, .03); T(es ? 'que caer' : 'to fall', X(68.8), 80, 40, RED, .03); T('1', X(56.2), 72, 58, RED); circ(X(56.2), 54, 27, RED, 3);
+  // the way there
+  for (let x = X(78); x > X(42.5); x -= 34) ln_([[x, Y(46.1) + R.f(-4, 4)], [x - 19, Y(46.1) + R.f(-4, 4)]], RED, 6, 2); ln_([[X(41), Y(46.2)], [X(41), Y(51)]], RED, 6, 3); ln_([[X(41) - 13, Y(50)], [X(41), Y(51.3)], [X(41) + 13, Y(50)]], RED, 6, 3); T('2', X(46), Y(46.7), 54, RED); 
+  // my party
+  box(X(34), Y(48), X(48), Y(72), '#8e3b30', 7); ln_([[X(40) + 4, Y(48)], [X(42) - 4, Y(48)]], '#e9e3d1', 13, 3); T(es ? 'mi fiesta' : 'my party', X(41), 96, 66, RED, -.03); ln_([[X(37), 108], [X(45), 104]], RED, 4);
+  const cx0 = X(41), cy0 = Y(57.4); ln_([[cx0 - 62, cy0 + 40], [cx0 + 62, cy0 + 40], [cx0 + 62, cy0 + 4], [cx0 - 62, cy0 + 4], [cx0 - 62, cy0 + 40]], '#3c6a9a', 5, 3); ln_([[cx0 - 62, cy0 + 22], [cx0 + 62, cy0 + 22]], '#d9a5b4', 8, 2); for (let q = 0; q < 6; q++) { const x = cx0 - 46 + q * 18; ln_([[x, cy0 + 2], [x, cy0 - 18]], ['#b8322e', '#d8a531', '#4f8a4a'][q % 3], 4); ln_([[x, cy0 - 22], [x + 1, cy0 - 30]], '#e8a020', 6, 2); }
+  [['Maya', -110, -46, '#b8322e'], ['Luis', -112, 66, '#3d6fa8'], ['Emma', -56, 142, '#d8a531'], ['Noah', 32, 158, '#4f8a4a'], ['Sofia', 106, 92, '#7a4a9a'], ['Ethan', 112, -30, '#c7622d']].forEach(([n, x, y, col]) => kid(cx0 + x, cy0 + y, 1.12, col, n));
+  for (const [x, y, col] of [[X(35.6), Y(50.6), '#b8322e'], [X(36.8), Y(49.8), '#d8a531'], [X(45.6), Y(50), '#3d6fa8'], [X(46.7), Y(51), '#4f8a4a']]) { circ(x, y, 15, col, 6); ln_([[x, y + 16], [x + 5, y + 46]], '#555', 2, 1); }
+  T(es ? 'me estan esperando' : 'theyre waiting for me', X(41), Y(71), 36, INK, -.02);
+  // what he knows
+  T(es ? 'ella no entra aqui' : 'she doesnt go in there', 640, 292, 44, INK, -.03); ln_([[716, 420], [718, 372]], '#2b2b2e', 26, 4); ln_([[718, 452], [700, 520]], '#2b2b2e', 13, 3); ln_([[718, 452], [738, 520]], '#2b2b2e', 13, 3); ln_([[716, 380], [716, 470]], '#2b2b2e', 36, 4); circ(717, 340, 17, '#2b2b2e', 8); for (const d of [-6, 6]) { g.fillStyle = RED; g.beginPath(); g.arc(717 + d, 338, 3, 0, TAU); g.fill(); } ln_([[650, 324], [790, 520]], RED, 8, 3); ln_([[790, 324], [650, 520]], RED, 8, 3);
+  g.save(); g.translate(930, 356); g.rotate(-.28); ln_([[-60, 0], [30, -26], [30, 26], [-60, 0]], '#d8a531', 7, 3); for (const x of [-30, -8, 14]) ln_([[x, -8 - (x + 30) * .3], [x, 8 + (x + 30) * .3]], '#b8322e', 5); ln_([[38, -26], [62, -40]], '#555', 4); ln_([[42, 0], [72, 0]], '#555', 4); ln_([[38, 26], [62, 40]], '#555', 4); g.restore();
+  T(es ? 'la corneta sirve' : 'the horn works', 944, 470, 42, INK, .02); T(es ? 'con todos.' : 'on everybody.', 944, 514, 42, INK, .02); T(es ? 'pero solo una vez' : 'but only once', 940, 560, 42, RED, .02);
+  kid(486, 642, 1.7, '#3c6a9a'); T(es ? 'yo' : 'me', 540, 620, 44); T(es ? 'ya voy tarde' : 'im so late', 660, 690, 46, INK, -.03); T(es ? 'perdon' : 'sorry', 900, 700, 58, INK, .04);
+  return c;
+}
+function ptImg(k) { // a page's own piece, or everything you have so far ('all'); drawn when you ask for it
+  const key = [SET.lang, k, k === 'all' ? [...PP.hb].sort().join() : ''].join('|'); if (PT.imgs[key]) return PT.imgs[key]; const i = PT_ORDER.indexOf(k);
+  if (k !== 'all') { const s = ptDraw(2), c = cv(552, 800); cx(c).drawImage(s, (i % 4) * 552, (i >> 2) * 800, 552, 800, 0, 0, 552, 800); return PT.imgs[key] = c.toDataURL('image/jpeg', .82); }
+  const c = ptDraw(1), g = cx(c); PT_ORDER.forEach((n, j) => { const x = (j % 4) * 276, y = (j >> 2) * 400, P = HB_BY[n]; if (PP.hb.has(n)) { g.strokeStyle = 'rgba(60,45,20,.35)'; g.lineWidth = 1.5; g.strokeRect(x + .5, y + .5, 275, 399); return; }
+    g.fillStyle = '#17181b'; g.fillRect(x, y, 276, 400); g.strokeStyle = 'rgba(232,226,212,.3)'; g.setLineDash([9, 8]); g.lineWidth = 2; g.strokeRect(x + 14, y + 14, 248, 372); g.setLineDash([]); g.fillStyle = 'rgba(232,226,212,.62)'; g.textAlign = 'center'; g.font = '64px "Special Elite", "Courier New", monospace'; g.fillText('?', x + 138, y + 190); const [a, b] = (SET.lang === 'es' ? P.es : P.en)[0].split(' · '); g.font = '21px "Special Elite", "Courier New", monospace'; g.fillText(a, x + 138, y + 252); g.fillText(b, x + 138, y + 284, 236); }); // which one is missing: its section tells you where to look
+  return PT.imgs[key] = c.toDataURL('image/jpeg', .82);
+}
+const ptMapDoc = () => ({ kind: 'draw map', img: ptImg('all') });
+function ptTurn() { // the back of the page you're holding
+  const d = PP.open; if (STATE !== 'paper' || !d || !HB_BY[d.k]) return; PT.back = !PT.back; const s = $('sheet'); s.className = 'sheet ' + (PT.back ? 'back' : d.kind || 'hb'); s.innerHTML = PT.back ? `<img src="${ptImg(d.k)}" alt="">` : ppHtml(d); s.scrollTop = 0; $('bTurn').textContent = pt_(PT.back ? 'front' : 'turn'); sfxPaper();
+}
+function ptOpen(d) { const b = $('bTurn'); PT.back = false; if (!b) return; const on = !!HB_BY[d.k]; b.classList.toggle('hidden', !on); b.textContent = pt_('turn'); } // called by openPaper
+function ptRead(P, fresh) { // → what else you say when you put a new page down
+  if (!fresh) return []; if (ptFull()) { PT.all = true; return PTL.all; } if (!PT.said) { PT.said = true; return PTL.back; } return [];
+}
+function ptNotes() { const n = ptN(); return (n ? `<div class="nh">${pt_('mapT').replace('{n}', n).replace('{m}', 8)}</div><img class="mp" src="${ptImg('all')}" alt="">` : '') + (PT.horn ? `<div class="nd">${pt_(PT.used ? 'used' : 'have')}</div>` : ''); }
+
+// ---------------------------------------------------------------- building it: a table that was always there, and what's on it once they let you see
+function ptLegGeo() { return new PB().cyl(.068, .056, .42, 8, 0, -.01, .2, 0x1a1d24, Math.PI / 2).cyl(.053, .043, .44, 8, 0, -.23, .4, 0x1a1d24).box(.088, .07, .22, 0, -.44, .45, 0x0b0b0c).build(); }
+function ptCakeGeo(old) {
+  const P = new PB(), A = old ? 0x6f675a : 0xf1ece0, B = old ? 0x4a4438 : 0x4f86c4, R = makeRng(old ? 5 : 4), y = old ? .82 : 1; P.cyl(.24, .24, .012, 24, 0, .006, 0, 0xb9b3a4).cyl(.186, old ? .2 : .19, .12 * y, 26, 0, .012 + .06 * y, 0, A, old ? .03 : 0, 0, old ? -.05 : 0);
+  for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; P.sph(.017, Math.cos(a) * .178, .014 + .12 * y - (old ? R.f(0, .02) : 0), Math.sin(a) * .178, B, 7, 5).sph(.019, Math.cos(a) * .194, .022, Math.sin(a) * .194, B, 7, 5); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .2, h = old ? R.f(.006, .024) : R.f(.05, .062), r = .125; P.cyl(.0052, .0052, h, 6, Math.cos(a) * r, .012 + .12 * y + h / 2, Math.sin(a) * r, old ? 0x57524a : [0xc0392b, 0xe0b23c, 0x4f8a4a, 0x3d6fa8][i % 4], old ? R.f(-.3, .3) : 0); if (old) P.cyl(.011, .014, .005, 7, Math.cos(a) * r, .014 + .12 * y, Math.sin(a) * r, 0x8b8474); }
+  if (old) for (let i = 0; i < 9; i++) { const a = R.f(0, TAU), r = R.f(.03, .17); P.box(R.f(.05, .1), .004, .004, Math.cos(a) * r, .017 + .12 * y, Math.sin(a) * r, 0x2c2820, 0, a); } return P.build();
+}
+const PT_BAL = [[38.2, 1.95, 51.3, 0xb8322e], [43.9, 2.1, 51.0, 0x3d6fa8], [39.4, 2.3, 53.6, 0xd8a531], [42.9, 2.2, 53.4, 0x4f8a4a], [37.5, 2.25, 53.0, 0xc7622d], [44.6, 2.0, 53.2, 0xb8322e], [40.35, 1.85, 50.35, 0xd8a531], [41.7, 2.0, 50.4, 0x7a4a9a], [41.0, 2.45, 55.0, 0x3d6fa8]];
+function ptBalGeo(old) { const P = new PB(), R = makeRng(old ? 61 : 60);
+  for (const [x, y, z, c] of PT_BAL) { if (old) { const a = R.f(0, TAU), X = x + Math.cos(a) * .35, Z = z + Math.sin(a) * .35, g = new THREE.SphereGeometry(.07, 9, 7), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const k = 1 + R.f(-.16, .12); q.setXYZ(i, q.getX(i) * k * 1.25, q.getY(i) * k * .62, q.getZ(i) * k); } g.computeVertexNormals(); P.add(g, X, .045, Z, new THREE.Color(c).lerp(new THREE.Color(0x5a5348), .45).getHex(), 0, a); P.cyl(.0016, .0016, .5, 4, X + .22, .006, Z, 0xb9b3a4, 0, a, Math.PI / 2); }
+    else { const g = new THREE.SphereGeometry(.15, 16, 12), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const v = q.getY(i); if (v < 0) { const k = 1 - .3 * (v / -.15) ** 2; q.setX(i, q.getX(i) * k); q.setZ(i, q.getZ(i) * k); } q.setY(i, v * 1.18); } g.computeVertexNormals(); P.add(g, x, y, z, c); P.cyl(.004, .014, .02, 6, x, y - .185, z, c).cyl(.0016, .0016, y - .25, 4, x, (y - .19) / 2 + .03, z, 0xd8d2c2); } } return P.build();
+}
+function ptStreamGeo() { const P = new PB(), cols = [0xb84a44, 0xd9b04a, 0x4f7fb0, 0x6a9a62]; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .3, ex = 41 + Math.cos(a) * 5.4, ez = 53 + Math.sin(a) * 4.4, n = 9; for (let k = 0; k < n; k++) { const u = (k + .5) / n, x = lerp(41, ex, u), z = lerp(53, ez, u), y = 3.08 - Math.sin(u * Math.PI) * .42 - u * .12, sl = -Math.cos(u * Math.PI) * .42 * Math.PI / 6.4; P.add(new THREE.PlaneGeometry(.72, .055), x, y, z, cols[i % 4], (k % 2 ? 1 : -1) * .75, 0, 0); const g = P.parts[P.parts.length - 1]; g.translate(-x, -y, -z); g.rotateZ(sl); g.rotateY(-Math.atan2(ez - 53, ex - 41)); g.translate(x, y, z); } } return P.build(); }
+function ptBannerTex() { const c = cv(1024, 150), g = cx(c), t = 'HAPPY BIRTHDAY ELI', n = t.length, w = 1024 / n, col = ['#b8443e', '#d9b04a', '#4f7fb0', '#6a9a62']; g.clearRect(0, 0, 1024, 150); g.strokeStyle = '#cfc8b6'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 8); g.lineTo(1024, 8); g.stroke();
+  g.textAlign = 'center'; g.font = '50px "Permanent Marker", cursive'; for (let i = 0; i < n; i++) { if (t[i] === ' ') continue; const x = i * w; g.fillStyle = col[i % 4]; g.beginPath(); g.moveTo(x + 3, 8); g.lineTo(x + w - 3, 8); g.lineTo(x + w - 3, 100); g.lineTo(x + w / 2, 144); g.lineTo(x + 3, 100); g.closePath(); g.fill(); g.fillStyle = '#f3ecda'; g.fillText(t[i], x + w / 2, 82); } return mkTex(c, { repeat: false, aniso: 4 }); }
+function ptHornGeo(roll) { // a paper blow-out: the mouthpiece and the cone; the paper tongue is its own piece, because it unrolls
+  const P = new PB(); if (roll) { P.box(.034, .004, .3, 0, 0, .15, 0xd8a531); for (let i = 0; i < 6; i++) P.box(.0345, .0046, .024, 0, 0, .03 + i * .048, 0xb8322e); return P.build(); }
+  P.cyl(.007, .006, .05, 8, 0, 0, -.075, 0xe9e4d4, Math.PI / 2).cyl(.021, .007, .05, 12, 0, 0, -.026, 0xb8322e, Math.PI / 2).tor(.016, .006, 0, .012, .012, 0xd8a531, 0); return P.build(); }
+function buildParty() {
+  const std_ = (o = {}) => new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .85 }, o)), mat = std_(), G = PT.grp = new THREE.Group(), add = (g, m, x = 0, y = 0, z = 0, p = G) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); p.add(q); return q; }, [X, Y, Z] = PT_AT; G.visible = false; scene.add(G);
+  const T = new PB().box(1.3, .035, .62, 0, .742, 0, 0x6d4d31).box(1.2, .08, .52, 0, .68, 0, 0x5b4029); for (const a of [-1, 1]) for (const b of [-1, 1]) T.box(.045, .72, .045, a * .58, .36, b * .25, 0x5b4029); const tb = add(T.build(), mat, X, Y, Z, scene); tb.updateMatrixWorld(); tb.matrixAutoUpdate = false; addCol(X - .65, Y, Z - .31, X + .65, Y + .76, Z + .31); // the music teacher's table
+  const cl = new PB().box(1.36, .006, .68, 0, .764, 0, 0xd9d3c2).box(1.36, .2, .006, 0, .665, -.342, 0xcfc8b6).box(1.36, .2, .006, 0, .665, .342, 0xcfc8b6).box(.006, .2, .68, -.682, .665, 0, 0xcfc8b6).box(.006, .2, .68, .682, .665, 0, 0xcfc8b6); // the paper tablecloth, plates, cups, presents
+  for (let i = 0; i < 7; i++) cl.cyl(.09, .075, .008, 18, .46, .772 + i * .008, .1, i % 2 ? 0xe9e4d4 : 0x9db8d4); for (const [a, b, c] of [[-.44, .16, 0xb8322e], [-.34, .2, 0x3d6fa8], [-.5, .05, 0xd8a531], [-.36, -.18, 0x4f8a4a]]) cl.cyl(.032, .024, .085, 12, a, .81, b, c);
+  for (const [a, b, w, h, c, r] of [[-1.0, .1, .34, .26, 0x3d6fa8, .3], [-1.06, .5, .26, .2, 0xb8322e, -.2], [1.02, .2, .3, .32, 0x4f8a4a, .5]]) cl.box(w, h, w * .8, a, h / 2, b, c, 0, r).box(.03, h + .004, w * .8 + .004, a, h / 2, b, 0xe9d9a0, 0, r).box(w + .004, h + .004, .03, a, h / 2, b, 0xe9d9a0, 0, r); add(cl.build(), mat, X, Y, Z);
+  PT.cake = [add(ptCakeGeo(false), mat, X, Y + .768, Z), add(ptCakeGeo(true), mat, X, Y + .768, Z)]; PT.bal = [add(ptBalGeo(false), std_({ roughness: .32 }), 0, Y, 0), add(ptBalGeo(true), mat, 0, Y, 0)]; add(ptStreamGeo(), std_({ side: THREE.DoubleSide }), 0, Y, 0);
+  const fl = [], q = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .2; fl.push(X + Math.cos(a) * .125, Y + .97, Z + Math.sin(a) * .125); } const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fl, 3)); PT.fl = new THREE.Points(fg, new THREE.PointsMaterial({ size: .062, map: discTex(), color: 0xffc668, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true })); G.add(PT.fl);
+  const bn = PT.ban = new THREE.Group(); bn.position.set(X + 3, Y + 2.72, 57.3); bn.rotation.y = Math.PI; const bm = new THREE.Mesh(new THREE.PlaneGeometry(6, .88), new THREE.MeshStandardMaterial({ map: ptBannerTex(), alphaTest: .4, roughness: .9, side: THREE.DoubleSide })); bm.position.set(3, -.4, 0); bn.add(bm); G.add(bn);
+  // the page and the horn, by the cake
+  const pg = PT.pageM = new THREE.Mesh(new THREE.PlaneGeometry(.205, .298).rotateX(-Math.PI / 2).rotateY(.25), PP.mesh.material); { const uv = pg.geometry.attributes.uv, [a, b, c, d] = PP_UV(-1); for (let i = 0; i < 4; i++) uv.setXY(i, a + uv.getX(i) * (c - a), b + uv.getY(i) * (d - b)); } pg.position.set(X + .3, Y + .772, Z - .12); G.add(pg);
+  PT.hornM = add(ptHornGeo(false), mat, X + .24, Y + .79, Z - .2); PT.hornM.rotation.y = .9;
+  // the class: they sit where the chairs already are
+  const C = PROPS.chair.list.filter(e => e[0] > 34 && e[0] < 48 && e[2] > 49 && e[2] < 58 && Math.abs(e[1] - Y) < .1 && !e[3]).sort((a, b) => Math.hypot(a[0] - X, a[2] - 50) - Math.hypot(b[0] - X, b[2] - 50)), S = PT.seats = C.filter((e, i) => i < 6 || lvH(e[0], e[2], 8) > .3).slice(0, 15).map((e, i) => ({ x: e[0], z: e[2], yaw: Math.atan2(X - e[0], 50.2 - e[2]), girl: (i * 5 + (i >> 2)) % 9 < 4 ? 1 : 0, s: .86 + lvH(e[0], 3, e[2]) * .1, ph: lvH(i, 2, 4) * 6 }));
+  const GE = crowdGeos(), n = S.length, nb = S.filter(s => s.girl).length, im = (g, m, c) => { const I = new THREE.InstancedMesh(g, m, Math.max(1, c)); I.count = c; I.frustumCulled = false; I.visible = false; G.add(I); return I; }; let a = 0, b = 0; for (const s of S) s.j = s.girl ? b++ : a++;
+  const K = PT.K = { body: [im(GE.upper[0], GE.mat, n - nb), im(GE.upper[1], GE.mat, nb)], head: [im(GE.head[0], GE.hmat, n - nb), im(GE.head[1], GE.hmat, nb)], leg: im(ptLegGeo(), GE.mat, n * 2) };
+  const hg = new PB().cyl(.004, .078, .2, 14, 0, .1, 0, 0xffffff).sph(.017, 0, .205, 0, 0xe9e4d4, 7, 5); for (let i = 0; i < 3; i++) hg.cyl(.0795 - (i * .062 + .03) * .37, .0795 - i * .062 * .37, .02, 14, 0, .012 + i * .062, 0, 0x8a8a8a); PT.hats = im(hg.build(), std_({ roughness: .6 }), n);
+  const pal = [0xd9c6b4, 0xc4a68e, 0xa8826a, 0x8a6650, 0xe3d3c4], hc = [0xb8322e, 0x3d6fa8, 0xd8a531, 0x4f8a4a, 0x7a4a9a, 0xc7622d], col = new THREE.Color(), gray = new THREE.Color(0x9a9da2); S.forEach((s, i) => { K.head[s.girl].setColorAt(s.j, col.setHex(pal[(i * 3) % 5]).lerp(gray, .55)); PT.hats.setColorAt(i, col.setHex(hc[(i * 5) % 6])); });
+  PT.kids = [...K.body, ...K.head, K.leg]; ptPose(0);
+  LIVE.push(PT.light = { x: X, y: Y + 1.95, z: Z, col: [1, .6, .27], base: 0, range: 8.5, mode: 'steady', ph: 3 });
+  const gw = PT.glow = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: discTex(), color: 0xff9a40, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); gw.position.set(X, Y + .012, 47.72); gw.visible = false; scene.add(gw); // light under the door
+  ACTS.push({ x: X + .2, y: Y + .8, z: Z - .1, r: 2.2, on: () => PT.step === 'cake' && PL.move === 1, label: () => pt_('take'), use: ptTake }); PP.gl.push({ p: [X + .25, Y + .82, Z - .12], on: () => PT.step === 'cake' });
+  // the page from Detention, for whoever walked out without it: Eli leaves you another one, in the hall where you come back
+  const fp = PT.frM = new THREE.Mesh(pg.geometry.clone().rotateY(.5), PP.mesh.material), F = [50.75, 8.406, 41.3], late = () => DT.step === 'done' && !PP.hb.has('frowny'); fp.position.set(...F); fp.visible = false; scene.add(fp); PT.late = late;
+  ACTS.push({ x: F[0], y: F[1] + .04, z: F[2], r: 2.6, on: () => late() && PL.move === 1 && WORLD.cur === 'school' && !AW.hunter, label: () => pp_('page'), use: () => { const P = hbRead('frowny'); openPaper(P, P.say); } }); PP.gl.push({ p: [F[0], F[1] + .04, F[2]], on: late });
+  // the horn in your hand, and what's waiting outside in the morning
+  const H = PT.hand = new THREE.Group(); H.add(new THREE.Mesh(ptHornGeo(false), mat)); PT.tongue = new THREE.Mesh(ptHornGeo(true), mat); PT.tongue.position.z = .01; H.add(PT.tongue); H.visible = false; scene.add(H);
+  const sl = PT.slice = new THREE.Group(); sl.add(new THREE.Mesh(new PB().cyl(.115, .09, .012, 22, 0, .006, 0, 0xe9e4d4).box(.075, .075, .13, 0, .05, 0, 0xe9cfa0).box(.078, .014, .132, 0, .093, 0, 0xf1ece0).box(.0765, .01, .131, 0, .052, 0, 0x4f86c4).cyl(.005, .005, .055, 6, 0, .127, .01, 0xc0392b).cyl(.004, .078, .2, 14, .24, .078, .06, 0x3d6fa8, 0, 0, 1.25).build(), mat));
+  const sf = PT.sFl = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: 0xffb648, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sf.position.set(0, .172, .01); sf.scale.set(.06, .1, 1); sl.add(sf); sl.scale.setScalar(1.7); sl.visible = false; scene.add(sl);
+  const ro = $('paper'), row = document.createElement('div'), bt = document.createElement('button'); row.className = 'prow'; bt.id = 'bTurn'; bt.className = 'hidden'; bt.onclick = e => { e.stopPropagation(); ptTurn(); }; ro.appendChild(row); row.append(bt, $('bPaper'));
+}
+const _pm = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(0, 0, 0, 'YXZ'), _pp = new THREE.Vector3(), _ps = new THREE.Vector3();
+function ptPose(look) { // seated, hands down; look 0: heads bowed over the cake, 1: every face turned to you
+  const K = PT.K, Y = PT_AT[1], put = (m, j, x, y, z, rx, ry, rz, s) => { _pe.set(rx, ry, rz); _pq.setFromEuler(_pe); _pp.set(x, y, z); _ps.set(s, s, s); _pm.compose(_pp, _pq, _ps); m.setMatrixAt(j, _pm); };
+  PT.seats.forEach((s, i) => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw), hip = Y + .5, sway = look < .5 ? Math.sin(clock.t * 1.15 + s.ph * .12) * .035 : 0, hy = Y + .5 + .5 * s.s;
+    put(K.body[s.girl], s.j, s.x, hip, s.z, 0, s.yaw, sway, s.s); for (const d of [-1, 1]) put(K.leg, i * 2 + (d > 0 ? 1 : 0), s.x + d * .085 * c, hip - .02, s.z - d * .085 * n, 0, s.yaw, 0, s.s);
+    const dx = PL.x - s.x, dz = PL.z - s.z, a = Math.atan2(dx, dz), yaw = s.yaw + clamp(Math.atan2(Math.sin(a - s.yaw), Math.cos(a - s.yaw)), -1.45, 1.45) * look, pit = lerp(.34, -Math.atan2(PL.y + 1.5 - hy - .15, Math.hypot(dx, dz) + .3), look), hx = s.x - sway * .5 * c, hz = s.z + sway * .5 * n; put(K.head[s.girl], s.j, hx, hy, hz, pit, yaw, sway * (1 - look) * 2, s.s * 1.06);
+    if (PT.gone) put(PT.hats, i, s.x, Y + .475, s.z, 0, s.ph, 0, 1); else { _pe.set(pit, yaw, 0); _pp.set(0, .25 * s.s * 1.06, -.012).applyEuler(_pe); put(PT.hats, i, hx + _pp.x, hy + _pp.y, hz + _pp.z, pit, yaw, (s.ph % 1 - .5) * .3, s.s); } });
+  for (const m of PT.kids) m.instanceMatrix.needsUpdate = true; PT.hats.instanceMatrix.needsUpdate = true;
+}
+function ptSet(kids, lit) { // kids: sitting there; lit: that night, or a year later
+  PT.gone = !kids; for (const m of PT.kids) m.visible = kids; PT.hats.visible = true; PT.cake[0].visible = PT.bal[0].visible = PT.fl.visible = lit; PT.cake[1].visible = PT.bal[1].visible = !lit; PT.ban.rotation.z = lit ? 0 : .42; PT.pageM.visible = PT.hornM.visible = !kids && !PT.nine; PT.light.base = lit ? 2.1 : 0; ptPose(0);
+}
+const ptDoor = () => PT.door || (PT.door = doors.find(d => d.L === 1 && d.x === 40 && d.z === 48)), ptIn = () => inZone('music');
+function ptLights(on) { const Z = zoneAt(41, 4.7, 60); if (!Z) return; for (const c of LIVE) if (c !== PT.light && c.x > 34 && c.x < 48 && c.z > 48.05 && c.z < 72 && c.y > 4.3 && c.y < 8) c.ko = on ? 1 : 0; }
+const ptBusy = () => PT.step === 'in' || ((PT.step === 'call' || PT.step === 'cake') && (ptIn() || Math.hypot(PL.x - 41, PL.z - 47) < 9)); // nothing else walks these halls while they sing
+
+// ---------------------------------------------------------------- sounds
+function sfxPtHum(n, v, p) { if (!AU.ctx) return; for (const [d, w] of [[-.13, 1], [.04, .9], [.16, .8], [-12.05, .5]]) elHumNote(n + d, .62, p, v * w); }
+function sfxPtHorn(v = 1) { // a paper blow-out: a reed that's too loud for its size
+  if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime, g = ctx.createGain(), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1150; bp.Q.value = 1.1; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5 * v, t + .03); g.gain.setValueAtTime(.5 * v, t + .85); g.gain.exponentialRampToValueAtTime(.001, t + 1.15); bp.connect(g); out(g, 1, .3, 0);
+  for (const f of [392, 397, 588]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .82, t); o.frequency.exponentialRampToValueAtTime(f, t + .07); o.frequency.setValueAtTime(f, t + .8); o.frequency.exponentialRampToValueAtTime(f * .7, t + 1.12); o.connect(bp); o.start(t); o.stop(t + 1.2); } nburst(t, .2, 2600, 1.2, .2 * v, .1); nburst(t + 1.0, .25, 1900, 1, .1 * v, .1);
+}
+function sfxPtBreath() { if (!AU.ctx) return; const t = AU.ctx.currentTime; nburst(t, .7, 900, .7, .5, .35, 0, 'lowpass'); nburst(t + .05, .5, 3800, .6, .12, .4); } // fifteen people blowing at once
+
+// ---------------------------------------------------------------- the scene
+function ptGo(s) { PT.step = s; PT.t = 0; PT.log.push(s); }
+function ptCall() { // everything's in place behind a closed door before you get there
+  ptGo('call'); PT.cue = {}; PT.grp.visible = true; ptSet(true, true); ptLights(false); PT.glow.visible = true; PT.hum = { t: .5, i: 0 }; const d = ptDoor(); if (d) { d.locked = false; for (const l of leavesOf(d)) l.target = 0; } setObj('party');
+}
+function ptTake() { PT.nine = PT.horn = true; PT.pageM.visible = PT.hornM.visible = false; sfxPickup(); ptGo('done'); PP.note = true; openPaper(NINE, PTL.nine, () => { ptTip(); }); if (LB.step === 'office') setObj('asClock'); }
+const ptTip = () => toast(pt_(IS_TOUCH ? 'keyT' : 'key'));
+function hornUse() { // your key or button
+  if (!PT.horn || STATE !== 'play' || INTRO.on) return; if (PT.used) { toast(pt_('used')); return; } if (LB.step !== 'hunt') { toast(pt_('notYet')); return; } hornBlow();
+}
+function hornBlow(close) { // she stops like everybody else has to: she's hosting, and it's somebody's birthday
+  PT.used = true; PT.frz = close ? 5 : 6.5; PT.blow = 0; PT.log.push(close ? 'horn!' : 'horn'); sfxPtHorn(); if (SAY.cur) sayStop(); PT.hbT = .9; const Q = LB.Dol;
+  if (close) { const dx = Q.x - PL.x, dz = Q.z - PL.z, d = Math.hypot(dx, dz) || 1, [x, z] = lbSlide(Q.x, Q.z, Q.x + dx / d * 1.1, Q.z + dz / d * 1.1, Q.y, .3); Q.x = x; Q.z = z; Q.root.position.set(x, Q.y, z); } Q.ry = Math.atan2(PL.x - Q.x, PL.z - Q.z);
+}
+const hornSaves = () => PT.horn && !PT.used && LB.step === 'hunt'; // she reaches you with the horn still in your pocket: you blow it in her face
+function hornHold(dt) { // → true while she can't move
+  if (PT.frz <= 0) return false; PT.frz -= dt; const Q = LB.Dol, k = Math.min(1, (6.5 - PT.frz) * 3); figPose(Q.F, dt, 0); Q.F.head.rotation.z = lerp(.22, -.34, k); for (let i = 0; i < 2; i++) { Q.F.arms[i].rotation.x = -1.25 * k; Q.F.arms[i].rotation.z = (i ? -1 : 1) * .32 * k * (.8 + .2 * Math.sin(clock.t * 9)); } if (PT.frz <= 0) for (const a of Q.F.arms) a.rotation.set(0, 0, 0); return true; // arms up, clapping without a sound
+}
+function ptHand(dt) { const H = PT.hand; if (PT.blow > 1.5) { if (H.visible) H.visible = false; return; } PT.blow += dt; const t = PT.blow, u = t < .12 ? t / .12 : t < .95 ? 1 : Math.max(0, 1 - (t - .95) / .3); H.visible = true; H.position.copy(camera.position); H.quaternion.copy(camera.quaternion); H.translateX(.035); H.translateY(-.085 - (t > 1.2 ? (t - 1.2) * .5 : 0)); H.translateZ(-.2); H.rotateY(Math.PI - .12); PT.tongue.scale.set(1, 1, Math.max(.05, u)); PT.tongue.rotation.x = -.05 + Math.sin(t * 50) * .025 * u; }
+function ptUpdate(dt) {
+  if (!PT.grp) return; PT.frM.visible = PT.late() && WORLD.cur === 'school' && Math.abs(PL.y - 8.4) < 2; ptHand(dt); PT.t += dt;
+  { const on = PT.horn && !PT.used && LB.step === 'hunt'; if (on && !PT.tip) { PT.tip = true; ptTip(); } if (PT.btn !== on) { PT.btn = on; const b = $('bHorn'); if (b) b.classList.toggle('hidden', !on); } }
+  if (PT.hbT > 0) { PT.hbT -= dt; if (PT.hbT <= 0) say(PTL.horn); }
+  if (PT.step === 'off') { // he fell, and you have the whole drawing
+    if (LB.step === 'office' && LB.jackGone && STATE === 'play' && PL.move === 1 && !SAY.cur && !AW.hunter) { if (ptFull()) { if (LB.t > 1.2 || PT.all) { ptCall(); say(PTL.call); openPaper(ptMapDoc()); } } else if (!PT.left && ptN() && LB.t > 4) { PT.left = true; toast(pt_('left').replace('{n}', ptN())); } } return; }
+  if (PT.step === 'done' || PT.step === 'cake') { if (PT.nine && !PT.cue.bye && !ptIn() && PL.y > 3.5 && PL.z < 47.6 && !SAY.cur && PT.t > 1) { PT.cue.bye = 1; say(PTL.leave); } PT.grp.visible = PL.y > 3 && PL.y < 8 && Math.abs(PL.x - 41) < 26 && PL.z > 30; return; }
+  if (LB.step !== 'office') { ptEnd(); return; } // you rang the bell without them
+  const near = Math.hypot(PL.x - 41, (PL.y - 4.2) * 2, PL.z - 50.5), t = PT.t, C = PT.cue; PT.grp.visible = near < 34; PT.light.base = PT.fl.visible ? 1.75 * (.84 + .16 * noise1(clock.t * 5) + .06 * Math.sin(clock.t * 13)) : 0; PT.fl.material.size = .056 + .012 * noise1(clock.t * 7); PT.glow.material.opacity = PT.step === 'call' ? .55 + .14 * noise1(clock.t * 5) : 0;
+  const singing = PT.step === 'call' || (PT.step === 'in' && t < 4.4); if (singing && near < 30) { const H = PT.hum; H.t -= dt; if (H.t <= 0) { const n = LULL[H.i++ % LULL.length]; H.t = n ? .6 : .42; if (n) { const shut = PT.step === 'call' && !ptIn(); sfxPtHum(n, (shut ? .05 : .075) * Math.max(.12, 1 - near / 30), shut ? lbPan(41, 50) : 0); } } }
+  if (near < 14 && PT.kids[0].visible) ptPose(PT.look);
+  if (PT.step === 'call') { PT.look = 0; if (!C.door && Math.hypot(PL.x - 41, PL.z - 47) < 6 && Math.abs(PL.y - 4.2) < 1 && !SAY.cur) { C.door = 1; say(PTL.door); } if (ptIn() && PL.z > 48.72 && !AW.hunter) { ptGo('in'); const d = ptDoor(); if (d) lockDoors([d], true); } return; }
+  // inside: they finish the line, and then there's nothing to hear
+  if (t > 5.3 && t < 7.6) { if (!C.turn) { C.turn = 1; if (AU.ctx) { const q = AU.ctx.currentTime; for (let i = 0; i < 9; i++) nburst(q + i * .028, .05, 420 + i * 60, 3, .16, .3, RV.f(-.7, .7)); } } PT.look = sstep(5.3, 5.56, t); }
+  if (t > 6.7 && !C.sup) { C.sup = 1; crowdMouth(true); say([PTL.sup]); }
+  if (t > 7.6 && !C.out) { C.out = 1; sfxPtBreath(); PT.fl.visible = false; PT.light.base = 0; PT.fl0 = FL.on; FL.on = false; $('bLight').classList.remove('on'); PT.light.col = [1, .6, .27]; }
+  if (t > 8.15 && !C.st) { C.st = 1; musSting('spotted'); sfxSlam(); }
+  if (C.out && t < 9.3) FL.on = false;
+  if (t > 9.3 && !C.back) { C.back = 1; crowdMouth(false); ptSet(false, false); PT.look = 0; ptLights(true); FL.on = true; FL.uv = false; $('bUV').classList.remove('on'); $('bLight').classList.add('on'); sfxClick(); }
+  if (t > 10.4 && !C.say) { C.say = 1; const d = ptDoor(); if (d) { d.locked = false; d.msg = null; } ptGo('cake'); PT.cue = C; say(PTL.after); }
+}
+function ptEnd() { ptGo(PT.nine ? 'done' : 'over'); PT.grp.visible = PT.nine; PT.glow.visible = false; PT.light.base = 0; ptLights(true); crowdMouth(false); const d = ptDoor(); if (d) d.locked = false; }
+function ptReset(D) { // a new night, or a saved one
+  epReset(); if (!PT.grp) return; Object.assign(PT, { step: 'off', t: 0, cue: {}, nine: false, horn: false, used: false, said: false, all: false, tip: false, left: false, look: 0, frz: 0, blow: 9, hbT: 0, gone: false }); PT.grp.visible = PT.glow.visible = PT.slice.visible = false; PT.light.base = 0; ptLights(true); crowdMouth(false); const d = ptDoor(); if (d) d.locked = false;
+  if (!D) return; PT.said = !!D.b; if (D.n) { PT.nine = PT.horn = true; PT.step = 'done'; PT.used = !!D.u; if (D.u) PT.horn = false; PT.cue.bye = 1; PT.grp.visible = true; ptSet(false, false); }
+}
+const ptSave = () => ({ n: PT.nine ? 1 : 0, b: PT.said ? 1 : 0, u: PT.used ? 1 : 0 });
+// ---------------------------------------------------------------- the morning: they kept their word
+const ptMorning = () => PT.nine && LB.ending !== 'left';
+function ptDawn() { const s = PT.slice; if (!s) return; s.visible = ptMorning(); s.position.set(-5.35, (groundAt(-5.35, 41.55, 1) || 0) + .005, 41.55); s.rotation.y = -1.1; PT.sFl.visible = true; PT.outT = 0; }
+function ptMorningLines(L) { if (!ptMorning()) return L; const i = L.findIndex(l => /go home now/.test(l.en)); return i < 0 ? L : [...L.slice(0, i), ...PTL.cake, ...L.slice(i)]; }
+function ptMorningUpdate(dt, done) { if (!PT.slice.visible) return; const f = PT.sFl; if (f.visible) { f.scale.set(.055 + .01 * noise1(clock.t * 9), .1 + .02 * noise1(clock.t * 6), 1); if (done && (PT.outT += dt) > .5) { f.visible = false; sfxPtBreath(); } } } // somebody blows it out
+
+Object.assign(GD_GOALS, { party: { place: () => PT.step === 'call', at: [1, 41, 47.1], wait: [50, 40], name: ['Music Room', 'Salón de música'], lines: [
+  r_('You found a map? Then follow it, detective. The clock isn’t going anywhere.', '¿Encontró un mapa? Entonces sígalo, detective. El reloj no se va a ir a ningún lado.'),
+  r_('The Music Room is on the second floor, right across from the bridge.', 'El salón de música está en el segundo piso, a un lado del puente.'),
+  r_('It’s on your map. If you’d rather finish this, go ring the bell.', 'Está en su mapa. Si prefiere terminar con esto, vaya a tocar la campana.')] } });
+
+// ============================================================ AFTERWARDS: every ending goes home with whoever you played as
+// Henry went to that school for four years. June had never set foot in it. So the same ending isn't the same story: after the
+// morning (or after the board, if you left), a few minutes at home, some time later. Eight of them: four endings, two detectives.
+const EPS = {
+  en: { w3: 'Three weeks later', m2: 'Two months later', sn: 'The same night', close: 'After', newsA: 'TWO OFFICERS FOUND ALIVE AT ASHGROVE ACADEMY', newsD: 'ASHGROVE ACADEMY DEMOLISHED THIS MORNING', newsG: 'ASHGROVE SURVIVOR STARTS AT A NEW SCHOOL', tk: 'Channel 6 News  ·  Weather: clear skies all week  ·  County approves a memorial with 2,140 names  ·  ', nine: 'Ninth page', skip: 'Skip' },
+  es: { w3: 'Tres semanas después', m2: 'Dos meses después', sn: 'Esa misma noche', close: 'Después', newsA: 'HALLAN VIVOS A DOS POLICÍAS EN ASHGROVE', newsD: 'DEMUELEN LA ACADEMIA ASHGROVE ESTA MAÑANA', newsG: 'SOBREVIVIENTE DE ASHGROVE EMPIEZA EN OTRA ESCUELA', tk: 'Noticias Canal 6  ·  Clima: cielo despejado toda la semana  ·  El condado aprueba un monumento con 2,140 nombres  ·  ', nine: 'Novena hoja', skip: 'Saltar' },
+};
+const ep_ = k => (EPS[SET.lang] || EPS.en)[k];
+const EPI = { auto: true, on: false, step: '', t: 0, tv: '', q: [], b: null, bt: 0, done: false, keep: null, tune: null, log: [], cam: 0 };
+const yo_ = (en, es) => ln('you', en, es), ro_ = (en, es) => ln('rosa', en, es);
+// beats: say, w(ait), tv, ring, knock, paper, dark, tune
+const EP_RUN = {
+  'dismissed:henry': { card: ['w3', '2:58 AM', '2:58 a. m.'], tv: 'newsA', run: () => [['w', 1.6], ['say', [ln('tv', 'The two officers found at Ashgrove Academy went home today. Neither one remembers that night.', 'Los dos policías que aparecieron en la Academia Ashgrove salieron hoy del hospital. Ninguno recuerda esa noche.')]], ['w', .8], ['ring'], ['say', [ro_('Duke? It’s Rosa. You can’t sleep either, can you?', '¿Duke? Habla Rosa. Usted tampoco puede dormir, ¿verdad?'), yo_('It’s almost 3:07.', 'Ya casi son las 3:07.'), ro_('The captain wants to know who rang the tower bell that first night. It wasn’t our officers.', 'El capitán quiere saber quién tocó la campana de la torre esa primera noche. No fueron nuestros oficiales.'), yo_('I never found out.', 'Nunca lo averigüé.')]],
+    ['w', .9], ['say', [yo_('This was in my mailbox. No stamp.', 'Esto estaba en mi buzón. Sin estampilla.')]], ['paper', { kind: 'slip', en: ['ATTENDANCE · LAST DAY', 'Present|2,140\nDismissed|2,140\nLeft early|1\nStudent|', 'Signed: Principal Crane'], es: ['ASISTENCIA · ÚLTIMO DÍA', 'Presentes|2,140\nSe retiraron|2,140\nSalió antes|1\nAlumno|', 'Firma: directora Crane'] }],
+    ['say', [yo_('One student left early. And I never asked who.', 'Un alumno salió antes. Y nunca pregunté quién.')]], ['w', 1.6], ['clock'], ['w', 2.6], ['say', [yo_('3:07. And nothing’s ringing.', 'Las 3:07. Y no suena nada.')]], ['w', 1]] },
+  'dismissed:june': { card: ['w3', '11:20 PM', '11:20 p. m.'], tv: '', run: () => [['w', 1.2], ['ring'], ['say', [ro_('Detective Millard? The county’s closing the Ashgrove file.', '¿Detective Millard? El condado va a cerrar el expediente de Ashgrove.'), yo_('Closed? We don’t even know who rang that bell the first time.', '¿Cerrarlo? Ni siquiera sabemos quién tocó la campana la primera vez.'), ro_('They just want it to be over.', 'Ya nomás quieren que se acabe.'), yo_('I’ve read every page of it, Rosa. There are still three blank lines.', 'Ya leí todas las hojas, Rosa. Todavía hay tres renglones en blanco.')]],
+    ['w', .7], ['knock'], ['w', 1.9], ['say', [yo_('…I’ll call you back.', '…Luego le llamo.')]], ['w', 1.6], ['say', [yo_('Nobody. Just a piece of paper.', 'No hay nadie. Nada más una hoja.')]], ['paper', { kind: 'note', en: ['', 'the doors opened\nthank you\nyou never asked my name', '– E'], es: ['', 'se abrieron las puertas\ngracias\nnunca me preguntaste como me llamo', '– E'] }], ['w', .6], ['say', [yo_('E. …Who are you?', 'E. …¿Quién eres?')]], ['w', 1.4]] },
+  'closed:henry': { card: ['m2', '9:40 PM', '9:40 p. m.'], tv: 'newsD', run: () => [['w', 1.6], ['say', [ln('tv', 'This morning the county demolished Ashgrove Academy. A park will open there next year, with 2,140 names on a wall.', 'Esta mañana el condado demolió la Academia Ashgrove. El próximo año abrirá ahí un parque, con 2,140 nombres en un muro.'), yo_('I graduated from that building.', 'Yo me gradué en ese edificio.')]], ['w', 1], ['tv', ''], ['w', .8], ['say', [yo_('My old yearbook. I haven’t opened it in nine years.', 'Mi anuario. No lo abría desde hace nueve años.')]],
+    ['paper', { kind: 'year', en: ['AUTOGRAPHS', 'Have a great summer!!  – Maya\nthanks for coming back for us  – Luis\nHAGS :)  Emma\nyou got so old  – Noah\nwe got out on time!  – Sofia\nKeep moving, Duke!  – Coach', ''], es: ['FIRMAS', '¡¡Que tengas buen verano!!  – Maya\ngracias por regresar por nosotros  – Luis\ncuídate mucho :)  Emma\nya estás bien viejo  – Noah\n¡salimos a tiempo!  – Sofia\n¡No dejes de moverte, Duke!  – El entrenador', ''] }],
+    ['w', .8], ['say', [yo_('That page was blank.', 'Esa hoja estaba en blanco.'), yo_('Have a great summer, kids.', 'Que tengan un buen verano, niños.')]], ['w', 1.4]] },
+  'closed:june': { card: ['m2', '11:40 PM', '11:40 p. m.'], tv: '', run: () => [['w', 1.2], ['ring'], ['say', [ro_('Detective, the evidence clerk just called. It’s about the Handbook you turned in.', 'Detective, me acaba de llamar el encargado de pruebas. Es por el Reglamento que usted entregó.'), ro_('How many pages did it have?', '¿Cuántas hojas tenía?'), yo_('Fifty-two. I counted them twice.', 'Cincuenta y dos. Las conté dos veces.'), ro_('He says there are fifty-three. He sent me a picture. I’m sending it to you.', 'Él dice que son cincuenta y tres. Me mandó una foto. Se la paso.')]], ['w', .5],
+    ['paper', { kind: 'hb', no: 53, en: ['Section 13 · Visitors', 'A visitor who has read every rule may leave. She does not need to sign.', 'you read every page'], es: ['Sección 13 · Visitas', 'La visita que haya leído todas las reglas puede retirarse. No necesita firmar.', 'leiste todas las hojas'] }], ['w', .8], ['say', [yo_('…Tell him to lock it up. And not to read it out loud.', '…Dígale que la guarde bajo llave. Y que no la lea en voz alta.'), ro_('It’s only a school rule, detective.', 'Es solo una regla de la escuela, detective.'), yo_('Yeah. They all were.', 'Sí. Todas lo eran.')]], ['w', 1.2]] },
+  'grad:henry': { card: ['w3', 'Sunday, 7:40 PM', 'Domingo, 7:40 p. m.'], tv: 'newsG', run: () => [['w', 1.6], ['say', [ln('tv', 'The only student who walked out of Ashgrove Academy started at a new school this week.', 'El único alumno que salió de la Academia Ashgrove empezó esta semana en otra escuela.')]], ['w', .8], ['tv', ''], ['say', [yo_('There’s a letter. The stamp’s on upside down.', 'Llegó una carta. La estampilla está de cabeza.')]],
+    ['paper', { kind: 'note', en: ['', 'hi detective duke its eli\ni started my new school. nobody locks the doors. i checked\nthey have a band so i told them i know a drummer\nmy mom says you have to come to my birthday next year\nim putting out a chair for everybody' + (PT.nine ? '\nps. the cake was chocolate. how did they know' : ''), '– Eli'], es: ['', 'hola detective duke soy eli\nya empece en mi escuela nueva. nadie cierra las puertas con llave. ya revise\ntienen banda y les dije que conozco a un baterista\nmi mama dice que tiene que venir a mi cumpleaños el otro año\nvoy a poner una silla para cada quien' + (PT.nine ? '\npd. el pastel era de chocolate. como supieron' : ''), '– Eli'] }],
+    ['tune'], ['w', .8], ['say', [yo_('I’m a terrible drummer, kid.', 'Soy malísimo para la batería, niño.'), yo_('…I’ll be there.', '…Ahí voy a estar.')]], ['w', 2.4]] },
+  'grad:june': { card: ['w3', 'Friday, 8:15 PM', 'Viernes, 8:15 p. m.'], tv: 'newsG', run: () => [['w', 1.4], ['tv', ''], ['ring'], ['say', [ro_('Detective, the captain says you’ve left early every day this week.', 'Detective, el capitán dice que toda la semana se ha salido temprano.'), yo_('Dentist.', 'El dentista.'), ro_('Five days in a row?', '¿Cinco días seguidos?'), yo_('I have a lot of teeth, Rosa.', 'Tengo muchos dientes, Rosa.')]], ['w', .8], ['say', [yo_('He left this on my windshield.', 'Me dejó esto en el parabrisas.')]],
+    ['paper', { kind: 'note', en: ['', 'dear june\ni looked out the window every period\nyou were there every time. until the last bell like you said\nyou dont have to come monday. im ok\nbut you can' + (PT.nine ? '\nps. i told everybody about the cake' : ''), '– Eli'], es: ['', 'june:\nme asome por la ventana en todas las clases\nsiempre estabas ahi. hasta la ultima campana como dijiste\nel lunes ya no tienes que venir. estoy bien\npero si quieres si' + (PT.nine ? '\npd. ya les conte a todos del pastel' : ''), '– Eli'] }],
+    ['tune'], ['w', .8], ['say', [yo_('See you Monday, birthday boy.', 'Nos vemos el lunes, cumpleañero.')]], ['w', 2.4]] },
+  'left:henry': { card: ['sn', '3:08 AM', '3:08 a. m.'], tv: '', dark: true, run: () => [['w', 2.2], ['tv', 'static'], ['w', 1.1], ['tv', 'dollie'], ['say', [ln('dollie', 'Good morning, Ashgrove! One of our graduates left early today.', '¡Buenos días, Ashgrove! Uno de nuestros egresados se salió temprano hoy.'), yo_('I unplugged that.', 'Yo desconecté esa tele.'), ln('crane', 'Come back to class, Henry. We saved your seat.', 'Regrese a clases, Henry. Le guardamos su lugar.')]], ['tv', ''], ['w', .7], ['knock'], ['w', 2],
+    ['paper', { kind: 'slip', en: ['DETENTION SLIP', 'Student|{NAME}\nReason|Left before the bell\nFrom|3:07\nTo|', 'Signed: Principal Crane'], es: ['AVISO DE DETENCIÓN', '{ALUMNO}|{NAME}\nMotivo|Se fue antes de la campana\nDe|3:07\nA|', 'Firma: directora Crane'] }], ['say', [yo_('Four years there, and I never got one of these.', 'Cuatro años ahí y nunca me dieron uno de estos.')]], ['w', .5], ['knock'], ['w', 1.3], ['cut']] },
+  'left:june': { card: ['sn', '3:08 AM', '3:08 a. m.'], tv: '', dark: true, run: () => [['w', 1.8], ['ring'], ['say', [ln('line', 'Miss Millard. You read every rule. Which one did you break?', 'Señorita Millard. Usted leyó todas las reglas. ¿Cuál rompió?'), yo_('I’m not a student.', 'Yo no soy alumna.'), ln('line', 'You signed in.', 'Usted firmó la entrada.')]], ['w', .8],
+    ['paper', { kind: 'slip', en: ['ATTENDANCE · FIRST PERIOD', 'Maya O.|present\nLuis R.|present\nEmma T.|present\nNoah W.|present\n{NAME}|present', 'June K. Millard'], es: ['ASISTENCIA · PRIMERA HORA', 'Maya O.|presente\nLuis R.|presente\nEmma T.|presente\nNoah W.|presente\n{NAME}|presente', 'June K. Millard'] }], ['say', [yo_('That’s my handwriting.', 'Esa es mi letra.'), yo_('I never signed that.', 'Yo nunca firmé eso.')]], ['w', .6], ['tv', 'static'], ['kids'], ['w', 1.5], ['knock'], ['w', 1.2], ['cut']] },
+};
+const EP_TXT = { // what the case file says about them, after the ending
+  'dismissed:henry': ['Henry sleeps at night now. Most nights. One student left early that day, and he never asked who.', 'Henry ya duerme por las noches. Casi siempre. Ese día un alumno salió antes, y él nunca preguntó quién.'],
+  'dismissed:june': ['June kept the file open. Somebody who signs with an E is still waiting for her to ask the right question.', 'June no cerró el expediente. Alguien que firma con una E sigue esperando a que le haga la pregunta correcta.'],
+  'closed:henry': ['Every September, Henry goes to the wall and reads the names out loud, like roll call. He takes his time.', 'Cada septiembre, Henry va al muro y lee los nombres en voz alta, como si pasara lista. Se toma su tiempo.'],
+  'closed:june': ['June teaches the case at the academy now. Her first rule: read every page.', 'June ahora enseña el caso en la academia de policía. Su primera regla: lean todas las hojas.'],
+  'grad:henry': ['The next September second, Henry played the drums at a birthday party. Badly. Nobody left early.', 'El siguiente dos de septiembre, Henry tocó la batería en una fiesta de cumpleaños. Bastante mal. Nadie se fue antes.'],
+  'grad:june': ['June went back on Monday. She waited outside until the last bell, just in case. Eli waved from the window.', 'June regresó el lunes. Esperó afuera hasta la última campana, por si acaso. Eli la saludó desde la ventana.'],
+  'left:henry': ['They found Henry’s front door open. At Ashgrove there’s one more desk in the back row, the one he always liked.', 'Encontraron abierta la puerta de Henry. En Ashgrove hay un pupitre más en la última fila, la que siempre le gustó.'],
+  'left:june': ['June’s doors were locked from the inside. All they found was the Handbook, open to a page nobody had seen before.', 'Las puertas de June estaban cerradas por dentro. Solo encontraron el Reglamento, abierto en una hoja que nadie había visto.'],
+};
+const epKey = () => (['closed', 'grad', 'left'].includes(LB.ending) ? LB.ending : 'dismissed') + ':' + det_().id;
+const epTxt = () => { const T = EP_TXT[epKey()]; return T ? T[SET.lang === 'es' ? 1 : 0] : ''; };
+
+// ---------------------------------------------------------------- what's on TV
+function epTV(g, w, h, t) {
+  const m = EPI.tv; if (!m) return false;
+  if (m === 'static') { g.fillStyle = '#15171b'; g.fillRect(0, 0, w, h); bgNoise(g, w, h, .5); return true; }
+  if (m === 'dollie') { g.fillStyle = '#0d0c0c'; g.fillRect(0, 0, w, h); const z = 1 + Math.min(.5, EPI.bt * .05); drawDollie(g, w / 2, h * 3.75 * z - h * .5 * (z - 1), h * 2.05 * z, { t, look: 1 }); bgNoise(g, w, h, .07); for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, y, w, 1); } return true; }
+  const day = m === 'newsD', sky = g.createLinearGradient(0, 0, 0, h * .8); sky.addColorStop(0, day ? '#8fa6bd' : m === 'newsG' ? '#7f9cc0' : '#2b3550'); sky.addColorStop(1, day ? '#d8c9ae' : m === 'newsG' ? '#e3d6bd' : '#c98f73'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  if (day) { // half of it is still standing
+    g.fillStyle = '#5b3a33'; g.beginPath(); g.moveTo(40, 226); g.lineTo(40, 118); g.lineTo(190, 118); g.lineTo(204, 138); g.lineTo(220, 134); g.lineTo(236, 164); g.lineTo(262, 170); g.lineTo(280, 204); g.lineTo(330, 210); g.lineTo(470, 218); g.lineTo(470, 226); g.fill(); g.fillStyle = '#2b2422'; for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) g.fillRect(56 + i * 34, 196 - r * 28, 20, 16); g.fillStyle = '#7a6a60'; for (let i = 0; i < 26; i++) g.fillRect(230 + (i * 47) % 240, 206 + (i * 13) % 18, 10 + (i * 7) % 16, 6 + (i * 5) % 8);
+    g.strokeStyle = '#d8a531'; g.lineWidth = 7; g.beginPath(); g.moveTo(430, 214); g.lineTo(404, 90); g.lineTo(318, 128 + Math.sin(t * .8) * 7); g.stroke(); g.fillStyle = '#d8a531'; g.fillRect(404, 196, 58, 24); g.fillStyle = '#222'; g.fillRect(400, 216, 68, 9);
+    for (let i = 0; i < 12; i++) { const k = (t * .16 + i / 12) % 1; g.fillStyle = `rgba(214,200,176,${.42 * (1 - k)})`; g.beginPath(); g.arc(250 + Math.sin(i * 2.4) * 86 + k * 50, 206 - k * 120, 16 + k * 46, 0, TAU); g.fill(); } }
+  else if (m === 'newsG') { g.fillStyle = '#c9b48f'; g.fillRect(60, 110, 390, 116); g.fillStyle = '#8a5a44'; g.fillRect(60, 100, 390, 14); g.fillStyle = '#3f6484'; for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) if (r || i !== 4) g.fillRect(76 + i * 41, 126 + r * 46, 26, 28); g.fillStyle = '#e9e3d2'; g.fillRect(236, 166, 40, 60); g.fillStyle = '#7fae5c'; g.fillRect(0, 222, w, 10); for (let i = 0; i < 7; i++) { const x = 96 + i * 56 + Math.sin(t * .7 + i) * 7; g.fillStyle = ['#b8443e', '#3d6fa8', '#d9b04a', '#4f8a4a', '#7a4a9a', '#c7622d', '#3c4a3a'][i]; g.fillRect(x - 5, 202, 10, 16); g.fillStyle = '#c4a08a'; g.beginPath(); g.arc(x, 197, 5, 0, TAU); g.fill(); g.fillStyle = '#2e3a52'; g.fillRect(x - 4, 216, 8, 9); } }
+  else { g.fillStyle = '#1b1c22'; g.fillRect(40, 120, 430, 110); g.fillRect(300, 60, 46, 70); g.beginPath(); g.moveTo(292, 62); g.lineTo(323, 30); g.lineTo(354, 62); g.fill(); g.fillStyle = '#e8e4da'; g.fillRect(96, 192, 74, 28); g.fillStyle = '#b8322e'; g.fillRect(96, 202, 74, 5); const b = (t * 1.6) % 2 < 1; g.fillStyle = b ? '#ff3b30' : '#6a1512'; g.fillRect(124, 187, 16, 5); g.fillStyle = '#1b2233'; for (const x of [206, 226]) { g.fillRect(x - 6, 198, 12, 24); g.fillStyle = '#b8967e'; g.beginPath(); g.arc(x, 192, 5.5, 0, TAU); g.fill(); g.fillStyle = '#1b2233'; } }
+  g.fillStyle = '#c62828'; g.fillRect(18, 18, 58, 20); hText(g, it_('live'), 47, 29, 12, '#fff', 'center', 'Arial, sans-serif', 'bold'); g.fillStyle = '#f2f2f2'; g.fillRect(0, 226, w, 32); hText(g, ep_(m), 12, 243, 15, '#111', 'left', 'Arial, sans-serif', 'bold');
+  g.fillStyle = '#0d2a6b'; g.fillRect(0, 258, w, 30); g.fillStyle = '#e8e8e8'; g.font = '13px Arial, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; const tk = ep_('tk'), tw = g.measureText(tk).width, off = (t * 50) % tw; for (let x = -off; x < w; x += tw) g.fillText(tk, x + 12, 274);
+  for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, y, w, 1); } return true;
+}
+function epTvSet(k) { const on = !!k; EPI.tv = k; setTV(on); if (on) { if (k === 'static' || k === 'dollie') sfxBgStatic(sndAt(HOUSE.tvPos.x, HOUSE.tvPos.y, HOUSE.tvPos.z), 1); TVS.last = -9; } else if (AU.ctx) nburst(AU.ctx.currentTime, .05, 3200, 2, .2, .1); }
+
+// ---------------------------------------------------------------- going home
+function epStart() { // called where the ending used to show straight away
+  const V = EP_RUN[epKey()]; if (!EPI.auto || EPI.on || !V) { lbEnding(); return; }
+  Object.assign(EPI, { on: true, step: 'out', t: 0, V, done: false, b: null, bt: 0, q: [], tv: '', tune: null, keep: { left: LB.ending === 'left', x: PL.x, y: PL.y, z: PL.z, yaw: PL.yaw, pitch: PL.pitch } }); LB.step = 'epi'; PL.move = 0; sayStop(); document.body.classList.add('epi');
+}
+function epReset() { EPI.on = false; EPI.step = EPI.tv = ''; EPI.tune = EPI.b = null; EPI.q = []; document.body.classList.remove('epi'); }
+function epHome() { // behind the black card
+  lbNight(); PT.slice.visible = false; if (LEFT.on) { LEFT.on = false; LEFT.step = 'end'; if (LEFT.light) LEFT.light.base = 0; } LIGHT_MUL = 1; housePersonal(det_().id); bgReset(); bgLamp(1); Object.assign(INTRO, { on: true, step: 'epi', t: 0, sit: 1, sitTo: 1, fade: 0 });
+  for (const k of ['badge', 'light', 'keys']) INTRO.items[k].visible = true; HOUSE.phone.visible = true; drawPhone('off'); FL.on = false; $('bLight').classList.remove('on'); VM.hide = true;
+  const S = HOUSE.seat; PL.x = S.stand[0]; PL.z = S.stand[1]; PL.y = HOUSE.fl; PL.yaw = S.yaw; PL.pitch = -.04; PL.vx = PL.vz = PL.vy = 0; PL.camY = PL.y + CFG.EYE; PL.move = 0; PL.zone = zoneAt(PL.x, PL.y + .4, PL.z); setWorld('house'); setObj(null);
+  const fd = HOUSE.frontDoor; fd.d.locked = true; fd.ang = fd.target = 0; setLeafMatrix(fd); HOUSE.lamp.base = EPI.V.dark ? .55 : 2.4; HOUSE.lights[2].base = EPI.V.dark ? .3 : 3; epTvSet(EPI.V.tv || ''); EPI.q = EPI.V.run();
+}
+function epSkip() { if (EPI.step !== 'home') return; sayStop(); epTvSet(''); drawPhone('off'); EPI.q = []; EPI.b = null; EPI.step = 'end'; EPI.t = 0; }
+function epBack() { // the school again, for the credits and the case file
+  const K = EPI.keep; INTRO.on = false; INTRO.step = ''; INTRO.sit = INTRO.sitTo = 0; EPI.tv = ''; EPI.tune = null; setTV(false); HOUSE.lamp.base = 2.4; HOUSE.lights[2].base = 3; setWorld('school'); Object.assign(PL, { x: K.x, y: K.y, z: K.z, yaw: K.yaw, pitch: K.pitch, vx: 0, vz: 0, vy: 0 }); PL.camY = PL.y + CFG.EYE; PL.zone = zoneAt(PL.x, PL.y + .4, PL.z);
+  if (!K.left) lbDawn(); else if (LEFT.light) LEFT.light.base = 1.5; EPI.on = false; EPI.step = 'done'; document.body.classList.remove('epi'); if (K.left) { LEFT.on = INTRO.on = true; INTRO.step = 'left'; } $('fade').style.opacity = 0; $('fade').style.background = ''; lbEnding();
+}
+function epBeat(b) { // start one; → true: it ends by itself, in epUpdate
+  const [k, a] = b; EPI.log.push(k + (typeof a === 'string' ? ' ' + a : ''));
+  if (k === 'say') { EPI.wait = true; say(a, () => { EPI.wait = false; }); }
+  else if (k === 'tv') epTvSet(a); else if (k === 'ring') { drawPhone('ring'); sfxRing(); EPI.rung = 1; } else if (k === 'knock') { sfxBgKnock(); BG.shake = 1; }
+  else if (k === 'paper') openPaper(a); else if (k === 'tune') EPI.tune = {}; else if (k === 'kids') { sfxBgKids(); say([ln('kids', 'Present.', 'Presente.')]); } else if (k === 'clock') { if (AU.ctx) { const t = AU.ctx.currentTime; for (let i = 0; i < 5; i++) nburst(t + i * .5, .02, i % 2 ? 2600 : 3100, 6, .12, .1); } }
+  else if (k === 'cut') { EPI.step = 'end'; EPI.t = 9; sayStop(); $('fade').style.opacity = 1; sfxSlam(); }
+}
+function epUpdate(dt) {
+  if (!EPI.on) return; EPI.t += dt; const t = EPI.t, fade = $('fade'), card = $('card'); PL.move = 0; if (INTRO.on) INTRO.sit = INTRO.sitTo = 1; if (EPI.tune) lullaby(EPI.tune, dt, .03);
+  switch (EPI.step) {
+    case 'out': fade.style.background = ''; fade.style.opacity = Math.min(1, t / 1.3).toFixed(3); if (t > 1.6) { EPI.step = 'card'; EPI.t = 0; const C = EPI.V.card; card.firstElementChild.textContent = ep_(C[0]); card.lastElementChild.textContent = C[SET.lang === 'es' ? 2 : 1]; card.classList.remove('hidden'); card.style.opacity = 1; epHome(); } break;
+    case 'card': fade.style.opacity = 1; if (t > 3) card.style.opacity = Math.max(0, 1 - (t - 3) / .5).toFixed(3); if (t > 3.6) { card.classList.add('hidden'); EPI.step = 'home'; EPI.t = 0; } break;
+    case 'home': { fade.style.opacity = Math.max(0, 1 - t / 1.4).toFixed(3); EPI.bt += dt; const b = EPI.b;
+      if (b) { const k = b[0]; if (k === 'w' ? EPI.bt < b[1] : k === 'say' ? EPI.wait : k === 'ring' ? EPI.bt < 4 : k === 'paper' ? EPI.bt < .25 : k === 'tv' ? EPI.bt < .3 : false) { if (k === 'ring' && EPI.rung === 1 && EPI.bt > 2.4) { EPI.rung = 2; sfxRing(); } break; } if (k === 'ring') { drawPhone('call'); sfxClick(); } if (k === 'say' && PHS.state === 'call') drawPhone('off'); }
+      EPI.b = EPI.q.shift() || null; EPI.bt = 0; if (EPI.b) epBeat(EPI.b); else { EPI.step = 'end'; EPI.t = 0; } break; }
+    case 'end': fade.style.opacity = Math.min(1, t / 1.6).toFixed(3); if (t > 2.1) epBack(); break;
+  }
+}
+// ---------------------------------------------------------------- the endings you've found, and with whom
+const EP_ALL = CR_ENDINGS.flatMap(e => DETS.map(d => e + ':' + d.id));
+function epSeen() { try { const a = JSON.parse(localStorage.getItem('lastbell.finals') || '[]'); return Array.isArray(a) ? a.filter(k => EP_ALL.includes(k)) : []; } catch (e) { return []; } }
+function epRecord() { const s = new Set(epSeen()); s.add(epKey()); try { localStorage.setItem('lastbell.finals', JSON.stringify([...s])); } catch (e) {} }
+function epGrid(any) { const seen = epSeen(); return CR_ENDINGS.map(e => { const who = DETS.map(d => `${d.name.split(' ')[0]} ${seen.includes(e + ':' + d.id) ? '✓' : '–'}`).join(' · '); return `<div>${any.includes(e) || seen.some(k => k.startsWith(e + ':')) ? crEndName(e) : '? ? ?'}<span style="opacity:.65"> &nbsp;${who}</span></div>`; }).join(''); }
+
 
 // ============================================================ UI
 const STR = {
@@ -17355,7 +17685,7 @@ function zoneLabel(z) {
 const ACTS = [];
 const _af = new THREE.Vector3();
 function nearestAct() {
-  if (!ACTS.length) return null;
+  if (!ACTS.length || EPI.on) return null;
   camera.getWorldDirection(_af); const cp = camera.position;
   let best = null, bs = 1e9;
   for (const a of ACTS) {
@@ -17390,7 +17720,7 @@ function updateHUD(dt) {
 function use() { if (UI.act) { UI.act.use(); return; } if (UI.near) { useDoor(UI.near); return; } if (sayCan()) saySkip(); }
 const TOUCH_LOOK = 3; // finger look speed (was 2.1)
 function quickTurn() { if (STATE === 'play') IN.tdx += Math.PI / (.0022 * SET.sens); } // half a turn, eased in by updatePlayer
-function toggleLight() { if (INTRO.on && !INTRO.has.light) { toast(it_('noLight')); return; } if (DOL.deadT > 0) { sfxClick(); return; } FL.on = !FL.on; sfxClick(); $('bLight').classList.toggle('on', FL.on); }
+function toggleLight() { if (EPI.on) return; if (INTRO.on && !INTRO.has.light) { toast(it_('noLight')); return; } if (DOL.deadT > 0) { sfxClick(); return; } FL.on = !FL.on; sfxClick(); $('bLight').classList.toggle('on', FL.on); }
 // ---------------------------------------------------------------- states
 function startGame(o = {}) {
   initAudio();
@@ -17416,7 +17746,7 @@ function requestLock() {
 
 function pause() {
   if (STATE !== 'play') return;
-  STATE = 'pause'; show('pause', true); show('touch', false); show('hud', false); show('bSkip', INTRO.on && INTRO.step !== 'drive' && INTRO.step !== 'left' && !(INTRO.step === 'ride' && INTRO.t > 10)); syncSettings();
+  STATE = 'pause'; show('pause', true); show('touch', false); show('hud', false); $('bSkip').textContent = EPI.on ? ep_('skip') : T_('skip'); show('bSkip', INTRO.on && EPI.step !== 'end' && INTRO.step !== 'drive' && INTRO.step !== 'left' && !(INTRO.step === 'ride' && INTRO.t > 10)); syncSettings();
   if (document.pointerLockElement) document.exitPointerLock();
   if (AU.ctx) AU.ctx.suspend();
 }
@@ -17477,7 +17807,7 @@ function bindUI() {
   // keyboard
   const keyMap = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
   addEventListener('keydown', e => {
-    if (STATE === 'paper') { if (['KeyE', 'Escape', 'Enter', 'Space', 'Tab'].includes(e.code) && !e.repeat) { e.preventDefault(); closePaper(); } return; }
+    if (STATE === 'paper') { if ((e.code === 'KeyR' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.repeat) { e.preventDefault(); ptTurn(); return; } if (['KeyE', 'Escape', 'Enter', 'Space', 'Tab'].includes(e.code) && !e.repeat) { e.preventDefault(); closePaper(); } return; }
     if (STATE === 'map' && (e.code === 'KeyM' || e.code === 'Escape' || e.code === 'Tab')) { e.preventDefault(); closeMap(); return; }
     if (STATE !== 'play') return;
     if (keyMap[e.code]) { IN[keyMap[e.code]] = 1; e.preventDefault(); }
@@ -17485,8 +17815,9 @@ function bindUI() {
     if (e.code === 'KeyC' || e.code === 'ControlLeft') IN.crouch = true;
     if (e.code === 'KeyF' && !e.repeat) toggleLight();
     if (e.code === 'KeyU' && !e.repeat) toggleUV();
+    if (e.code === 'KeyG' && !e.repeat) hornUse();
     if (e.code === 'KeyE' && !e.repeat) { IN.useHeld = true; use(); }
-    if ((e.code === 'KeyM' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); openMap(); }
+    if ((e.code === 'KeyM' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); if (!EPI.on) openMap(); }
     if (e.code === 'Escape' && UI.drag) pause();
   });
   addEventListener('keyup', e => {
@@ -17534,7 +17865,7 @@ function bindUI() {
   const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); fn(); });
   $('talk').addEventListener('pointerdown', e => { if (STATE === 'play' && sayCan()) { e.preventDefault(); e.stopPropagation(); saySkip(); } });
   tap('bUse', () => { IN.useHeld = true; use(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('bUse').addEventListener(ev, () => { IN.useHeld = false; }); // hold = keep dusting
-  tap('bLight', toggleLight); tap('bUV', toggleUV); tap('bMap', openMap); tap('bPause', pause);
+  tap('bLight', toggleLight); tap('bUV', toggleUV); tap('bHorn', hornUse); tap('bMap', openMap); tap('bPause', pause);
   tap('bRun', () => { IN.runT = !IN.runT; $('bRun').classList.toggle('on', IN.runT); });
   tap('bCrouch', () => { IN.crouchT = !IN.crouchT; $('bCrouch').classList.toggle('on', IN.crouchT); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -17681,7 +18012,7 @@ function svSave(m, force) {
   const S = { v: 1, m, det: SET.det || 'henry', at: Date.now(), pos: SV.pos,
     watched: [...CDS.watched], ...exSave(), hasCD: !!TF.hasCD, sawBag: !!TF.sawBag, dr: DR.step === 'done' ? 'done' : '', poster: !!DR.posterRead, run: VR.run, told: VR.told,
     time: Math.round(RUN.t), outs: { fb: FB.catches || 0, tb: TB.outs || 0, tf: TF.outs || 0, dt: DT.outs || 0, as: AS.outs || 0, dr: DR.outs || 0, lb: LB.outs || 0, lbj: LB.jOuts || 0 } };
-  const key = JSON.stringify([S.m, S.pos && S.pos.map(v => Math.round(v)), S.watched, S.hb, S.lk, S.ph, S.el, S.dr, S.poster, S.outs]);
+  const key = JSON.stringify([S.m, S.pos && S.pos.map(v => Math.round(v)), S.watched, S.hb, S.lk, S.ph, S.el, S.pt, S.dr, S.poster, S.outs]);
   if (!force && key === SV.key) return false;
   try { localStorage.setItem(SVK, JSON.stringify(S)); SV.key = key; vrMark(); return true; } catch (e) { return false; }
 }
@@ -17782,12 +18113,12 @@ function pollPad(dt) {
     if (down(0)) { IN.useHeld = true; use(); } else if (was(0) && !b(0)) IN.useHeld = false;
     if (b(1) !== was(1)) IN.crouch = b(1);
     if (down(2)) toggleLight();
-    if (down(3)) toggleUV();
+    if (down(3)) { if (hornSaves()) hornUse(); else toggleUV(); }
     if (down(11)) quickTurn();
     if (down(5) || down(8)) openMap();
     else if (down(9)) pause();
   } else if (STATE === 'pause') { if (down(9)) resume(); }
-  else if (STATE === 'paper') { if (down(0) || down(1) || down(9)) closePaper(); }
+  else if (STATE === 'paper') { if (down(3)) ptTurn(); else if (down(0) || down(1) || down(9)) closePaper(); }
   else if (STATE === 'map') { if (down(5) || down(8) || down(1) || down(9)) closeMap(); }
   PAD.prev = gp.buttons.map(x => x.pressed);
 }
@@ -17848,7 +18179,7 @@ async function main() {
   setProgress(.64, 5); await nextFrame();
   emitDecals(); emitWear();
   setProgress(.74, 6); await nextFrame();
-  initRenderer(); buildMaterials(); buildMeshes(); buildProps(); buildOutdoorDynamic(); buildLook(); buildHouseDynamic(); buildFirstBell(); buildSecondBell(); buildThirdBell(); buildFourthBell(); buildCast(); buildCDs(); buildDetention(); buildAssembly(); buildLastBell(); buildDrill(); buildPapers(); buildPhones(); lvTapes(); lvInside(); buildEli(); buildBegin(); buildGoal(); buildFright(); buildSight(); buildLeaves(); buildSky(); buildFixtures(); buildFlashlight(); buildHash();
+  initRenderer(); buildMaterials(); buildMeshes(); buildProps(); buildOutdoorDynamic(); buildLook(); buildHouseDynamic(); buildFirstBell(); buildSecondBell(); buildThirdBell(); buildFourthBell(); buildCast(); buildCDs(); buildDetention(); buildAssembly(); buildLastBell(); buildDrill(); buildPapers(); buildPhones(); lvTapes(); lvInside(); buildEli(); buildParty(); buildBegin(); buildGoal(); buildFright(); buildSight(); buildLeaves(); buildSky(); buildFixtures(); buildFlashlight(); buildHash();
   swfSplit(); envInit();
   applyQuality(); bindUI(); syncSettings();
   $('fps').style.display = SET.fps ? 'block' : 'none';
@@ -17865,7 +18196,7 @@ async function main() {
 }
 window.__dbg = {
   ready: false,
-  start: () => { AW.auto = false; DR.auto = false; PHN.auto = false; RM.auto = false; EL.auto = false; BG.auto = false; SWF.auto = false; return startGame(); },
+  start: () => { AW.auto = false; DR.auto = false; PHN.auto = false; RM.auto = false; EL.auto = false; BG.auto = false; SWF.auto = false; EPI.auto = false; return startGame(); },
   tp: (x, y, z, yaw = 0, pitch = 0) => { STATE = 'play'; IN.tdx = IN.tdy = 0; INTRO.sit = INTRO.sitTo = 0; if (INTRO.step !== 'drive') PL.move = 1; PL.x = x; PL.y = y; PL.z = z; PL.yaw = yaw; PL.pitch = pitch; PL.vx = PL.vz = PL.vy = 0; PL.camY = y + CFG.EYE; updatePlayer(1 / 60); updateHUD(1 / 60); },
   sim: (secs, input = {}) => { Object.assign(IN, input); const dt = 1 / 30; for (let i = 0; i < secs * 30; i++) { updatePlayer(dt); updateDoors(dt); } for (const k of ['f', 'b', 'l', 'r']) IN[k] = 0; IN.run = false; updateHUD(dt); return { x: +PL.x.toFixed(2), y: +PL.y.toFixed(2), z: +PL.z.toFixed(2), zone: PL.zone && PL.zone.name }; },
   frame: (t = 1 / 60) => { clock.t += t; if (STATE === 'select') { luRender(); return; } updateFlashlight(.2, clock.t); updateLights(clock.t); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderWorld(clock.t); if (STATE === 'play' || STATE === 'pause') { vmUpdate(1 / 60); vmRender(); } },
@@ -17886,6 +18217,7 @@ window.__dbg = {
   SV, svLoad: () => svLoad(), svSave: () => svSave(svMilestone(), true), svMilestone: () => svMilestone(), svApply: S => svApply(S), svClear: () => svClear(), svContinue: () => svContinue(), AQ, autoQuality: dt => autoQuality(dt), PAD, pollPad: dt => pollPad(dt),
   GD: GUIDE, gdReset: () => gdReset(), guideGoal: () => guideGoal(), guideRules: () => GD_RULES.filter(gdKnown), setObj: k => setObj(k), applyLang: () => applyLang(), SET, MAPV, mapPx: (x, z, L) => gdMapPx(x, z, L), pinXZ: () => { const G = guideGoal(); return G ? gdPinXZ(G) : null; }, pause: () => pause(), resume: () => resume(), openSettings: f => openSettings(f), closeSettings: () => closeSettings(), openMap: () => openMap(),
   EL, elStage: () => elStage(), elFigOn: k => elFigOn(k), elHumStart: () => elHumStart(), elGrad: L => elGrad(L), elEndTxt: (e, t) => elEndTxt(e, t), LBL, elReset: () => elReset(),
+  PT, ptFull: () => ptFull(), ptReset: d => ptReset(d), ptSave: () => ptSave(), ptImg: k => ptImg(k), ptTurn: () => ptTurn(), hornUse: () => hornUse(), EPI, EP_RUN, EP_TXT, epStart: () => epStart(), epKey: () => epKey(), epSeen: () => epSeen(), guideNotes: () => guideNotes(),
   PP, HB_PAGES, LK_DOCS, LIVES, RM, RMK, PHN, phStart: p => phStart(p), phAnswer: () => phAnswer(), phLines: n => phLines(n), phReset: n => phReset(n), openPaper: (d, l) => openPaper(d, l), closePaper: () => closePaper(), warnOpen: () => warnOpen(), lineText: l => lineText(l), exSave: () => exSave(), exApply: S => exApply(S),
   HZ, FIGS, renderer: () => renderer, camera: () => camera, figsLive: dt => figsLive(dt), VR, vrRoll: l => vrRoll(l), vrApply: r => vrApply(r), vrBegin: () => vrBegin(), vrPlayed: () => vrPlayed(), vrReach: i => vrReach(i), vrDesigned: () => vrDesigned(), monStart: () => monStart(), MON_ROUTES, DRILLS, drill: () => DRILL, roomSpot: (i, a, b) => roomSpot(i, a, b), zoneBoxes: () => zoneBoxes(), bfsHall: (a, b, c, d) => bfs(a, b, c, d), isHall: (x, z) => isHall(x, z), fcSet: (F, k) => fcSet(F, k), JS, jsUpdate: dt => jsUpdate(dt), asCaught: () => asCaught(), jsStart: (k, o) => jsStart(k, o), jsCan: t => jsCan(t), AU, get flash() { return flash; }, CAST, zoneAt, actObj: () => nearestAct(), frames: () => renderer.info.render.frame, MUS, musUpdate: dt => updateMusic(dt), musSting: k => musSting(k), musLoad: f => musLoad(f), musSeqNow: () => musSequence(), musFiles: MUS_FILES, musLoop: MUS_LOOP, musTrim: MUS_TRIM, CREDITS, creditsClose, creditsOpen: (f, o) => creditsOpen(f, o), crRecord: (e, r) => crRecord(e, r), RUN, svSaveM: (m, f) => svSave(m, f), musCredits: on => musCredits(on), applyLang, LOOK, MAT, TEX, REAL, STAM, BN, bnFire: k => bnFire(k), roomIR: c => roomIR(c), verbClass: z => verbClass(z), EYE, eyeStep: (dt, L) => eyeStep(dt, L), eyeLight: () => eyeLight(), FIGS, figPose: (F, dt, sp) => figPose(F, dt, sp), BODY, CARS, RAINW, GLINT, HZ, renderer: () => renderer, winPoint: w => P2(w.run, (w.u0 + w.u1) / 2, w.inSd * (WT + .8)), setState: s => { STATE = s; }, say: (l, d) => say(l, d), syncSettings: () => syncSettings(), camPos: () => camera.position, awNearHall: (L, x, z, r) => awNearHall(L, x, z, r), lbPan: (x, z) => lbPan(x, z), sndAt: (x, y, z) => sndAt(x, y, z), HIDE, hideSpots: () => hideSpots(), hideAllowed: k => hideAllowed(k), hideEnter: s => hideEnter(s), hideExit: () => hideExit(), BAT, CC, cc: (k, x, y, z) => cc(k, x, y, z), tnClosed: d => tnClosed(d), zoneBoxes: () => zoneBoxes(),
   DRD: DREAD, drdReset: () => drdReset(), drdAmb: k => drdAmb(k), drdFollow: o => drdFollow(o), drdStorm: on => drdStorm(on), drdStrike: o => drdStrike(o), drdBoards: () => drdBoards(), drdThreat: () => ({ k: DREAD.th.k, d: DREAD.th.d }), drdPreRender: () => drdPreRender(), drdPostRender: () => drdPostRender(),
