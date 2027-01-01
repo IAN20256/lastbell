@@ -113,6 +113,7 @@ body.cine #hud>*:not(#talk):not(#cc),body.cine #touch{visibility:hidden}body.cin
 #bLight{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 30px)}
 #bCrouch{right:calc(var(--sr) + 170px);bottom:calc(var(--sb) + 30px)}
 #bUV{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 100px);font:700 12px/1 system-ui,sans-serif;letter-spacing:.05em;color:var(--ink)}
+#settings .dn{margin:-.2em 0 .7em;font-size:12px;line-height:1.35;opacity:.62;text-align:left}
 #bHorn{right:calc(var(--sr) + 154px);bottom:calc(var(--sb) + 100px);background:rgba(208,106,51,.5);border-color:var(--acc)}#bHorn.hidden{display:none}
 body.epi #touch .tb:not(#bPause),body.epi #prompt,body.epi #area{visibility:hidden}
 #bUV.on{background:rgba(107,76,255,.35);border-color:rgba(160,140,255,.8)}
@@ -170,7 +171,8 @@ body.epi #touch .tb:not(#bPause),body.epi #prompt,body.epi #area{visibility:hidd
 .sheet.map{padding:0!important;width:auto!important;max-width:94vw;max-height:calc(98vh - 58px);background:#e2dac5!important}.sheet.map img{max-height:calc(98vh - 58px)!important}
 .sheet.draw{width:min(560px,90vw);padding:12px;background:#f0ebdc}.sheet.draw img{display:block;width:100%;max-height:calc(94vh - 96px);object-fit:contain}
 @media (max-height:480px){.sheet.slip{font-size:12.5px;line-height:1.35;padding:10px 28px}.sheet.slip h4{margin:.1em 0 .3em;padding-bottom:.2em}.sheet.slip th,.sheet.slip td{padding:.2em 0}.sheet.slip th{padding-right:1em}.sheet.slip .scr{margin:.3em 0 0}}
-#warn{z-index:29;background:rgba(0,0,0,.86)}#warn .card{width:min(560px,94vw);gap:clamp(7px,1.8vh,13px);padding:clamp(12px,3vh,24px)}#warn p{font-size:clamp(13px,2vh,16px);line-height:1.45;color:var(--ink)}#warn p.d{color:var(--dim)}#warn .wh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#warn{z-index:29;background:rgba(0,0,0,.86)}#warn .card{width:min(560px,94vw);gap:clamp(7px,1.8vh,13px);padding:clamp(12px,3vh,24px)}#warn p{font-size:clamp(13px,2vh,16px);line-height:1.45;color:var(--ink)}#warn p.d{color:var(--dim)}@media (max-height:430px){#warn .card{gap:5px;padding:10px 12px}#warn p{line-height:1.34}#warn .seg button{padding-top:5px;padding-bottom:5px}}
+#warn .wh{display:flex;justify-content:space-between;align-items:center;gap:12px}
 body.crOn > *:not(#c):not(#credits) { visibility: hidden !important; } /* the credits: only the school and the names */
 </style>
 </head>
@@ -226,6 +228,8 @@ body.crOn > *:not(#c):not(#credits) { visibility: hidden !important; } /* the cr
 </div></div>
 <div id="settings" class="panel hidden"><div class="card">
   <h2 data-t="settings"></h2>
+  <div class="row"><span data-t="diff"></span><div class="seg" id="sDiff"><button data-v="normal" data-t="dN"></button><button data-v="easy" data-t="dE"></button></div></div>
+  <p class="dn" data-t="diffT"></p>
   <div class="row"><span data-t="quality"></span><div class="seg" id="sQ"><button data-v="low" data-t="low"></button><button data-v="med" data-t="med"></button><button data-v="high" data-t="high"></button></div></div>
   <div class="row"><span data-t="bright"></span><span class="rv"><input type="range" id="sB" min="0.6" max="1.8" step="0.05"><b id="sBv"></b></span></div>
   <div class="row"><span data-t="sens"></span><span class="rv"><input type="range" id="sS" min="0.3" max="2.5" step="0.05"><b id="sSv"></b></span></div>
@@ -256,6 +260,7 @@ body.crOn > *:not(#c):not(#credits) { visibility: hidden !important; } /* the cr
 <div id="warn" class="panel hidden" role="dialog" aria-labelledby="wTitle"><div class="card">
   <div class="wh"><h2 id="wTitle" data-t="wT"></h2><div class="seg" id="wLang"><button data-v="en">EN</button><button data-v="es">ES</button></div></div>
   <p data-t="w1"></p><p data-t="w2"></p>
+  <div class="row"><span data-t="diff"></span><div class="seg" id="wDiff"><button data-v="normal" data-t="dN"></button><button data-v="easy" data-t="dE"></button></div></div>
   <div class="row"><span data-t="jump"></span><div class="seg" id="wJump"><button data-v="full" data-t="jFull"></button><button data-v="soft" data-t="jSoft"></button></div></div>
   <div class="row"><span data-t="wCalm"></span><div class="seg" id="wCalm"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
   <p class="d" data-t="w3"></p>
@@ -6226,7 +6231,7 @@ function buildHouse() {
   // door leaves: white panel doors (open into their rooms), the front door shut
   const leaf = (kind, a, b, c, ang) => { const lf = { d: { locked: false, kind, w: b - a }, x: hX(a + .012), z: hZ(c), y: FL, w: b - a - .024, h: 2.04, base: 0, ang: 0, target: 0, kind, run: { o: 'h' }, idx: -1 }; lf.ang = lf.target = ang ? ang * signToward(lf, 1) : 0; LEAVES.push(lf); return lf; };
   HOUSE.frontDoor = leaf('h_front', 5.3, 6.2, 0, 0);
-  for (const [a, b] of doors) leaf('h_door', a, b, 6.6, RL.f(1.25, 1.5));
+  for (const [a, b] of doors) leaf('h_door', a, b, 6.6, 1.47 + (RL.f(1.25, 1.5) - 1.25) * .36); // wide open: half open, they left you hardly any room to get through
   // foundation, corner boards, stoop
   box_('h_found', -.12, 0, -.12, 12.12, .3, 10.32, 'xXzZY');
   for (const [x, z] of [[-.1, -.1], [12.1, -.1], [-.1, 10.3], [12.1, 10.3]]) box_('h_fascia', x - .06, .3, z - .06, x + .06, TOP, z + .06, 'xXzZ');
@@ -6327,7 +6332,7 @@ function drawHouseAtlas(id) {
   g.clearRect(0, 0, 1024, 1024);
   // cork board: the Ashgrove clipping, a map, snapshots, red string
   { const [x, y, w, h] = R.cork; g.fillStyle = '#a57d4f'; g.fillRect(x, y, w, h); for (let i = 0; i < 2200; i++) { g.fillStyle = `rgba(${rng.i(70, 140)},${rng.i(45, 95)},${rng.i(20, 50)},.5)`; g.fillRect(x + rng.f(0, w), y + rng.f(0, h), 2, 2); }
-    hPaper(g, x + 24, y + 22, 190, 130, '#e9e3d2'); hText(g, es ? 'CIERRA LA ACADEMIA' : 'ASHGROVE ACADEMY', x + 119, y + 44, 17, '#111', 'center', 'Georgia, serif', 'bold'); hText(g, es ? 'ASHGROVE' : 'CLOSES OVERNIGHT', x + 119, y + 64, 17, '#111', 'center', 'Georgia, serif', 'bold'); hText(g, es ? 'Nadie explica por qué' : 'No explanation given', x + 119, y + 86, 12, '#333', 'center', 'Georgia, serif', 'italic');
+    hPaper(g, x + 24, y + 22, 190, 130, '#e9e3d2'); hText(g, es ? '2,140 DESAPARECEN' : '2,140 VANISH', x + 119, y + 44, 17, '#111', 'center', 'Georgia, serif', 'bold'); hText(g, es ? 'EN ASHGROVE' : 'AT ASHGROVE', x + 119, y + 64, 17, '#111', 'center', 'Georgia, serif', 'bold'); hText(g, es ? 'Hallan vacío el edificio' : 'Building found empty', x + 119, y + 86, 12, '#333', 'center', 'Georgia, serif', 'italic');
     g.fillStyle = 'rgba(40,40,40,.55)'; for (let l = 0; l < 4; l++) g.fillRect(x + 36, y + 102 + l * 11, 166 - rng.f(0, 50), 3);
     hPaper(g, x + 250, y + 30, 120, 90, '#dfe5d8'); g.strokeStyle = '#6b7f9a'; g.lineWidth = 2; for (let l = 0; l < 6; l++) { g.beginPath(); g.moveTo(x + 250, y + 40 + l * 15); g.lineTo(x + 370, y + 34 + l * 15 + rng.f(-4, 4)); g.stroke(); } g.strokeStyle = '#c22'; g.lineWidth = 3; g.beginPath(); g.arc(x + 318, y + 74, 14, 0, TAU); g.stroke();
     for (const [px, py] of [[400, 26], [262, 140], [420, 150]]) { g.fillStyle = '#f4f2ec'; g.fillRect(x + px, y + py, 80, 92); g.fillStyle = '#1a1e24'; g.fillRect(x + px + 6, y + py + 6, 68, 62); g.fillStyle = '#39404a'; g.fillRect(x + px + 14, y + py + 38, 52, 30); g.fillRect(x + px + 33, y + py + 20, 14, 20); }
@@ -7186,6 +7191,11 @@ function useDoor(lf) {
   sfxDoor(opening); if (!opening) tnClosed(lf.d);
 }
 
+function doorShove(lf) { // a door that's a little open is not a wall: walk into it and it swings out of your way (and so does the other half of a double door)
+  const pside = (lf.run.o === 'h' ? PL.z - lf.z : PL.x - lf.x) > 0 ? 1 : -1; lf.target = 1.52 * signToward(lf, -pside);
+  if (AU.ctx) { const t = AU.ctx.currentTime; nburst(t, .22, 380, 1.3, .16, .3); tone(t + .04, .5, 88, 152, 'sawtooth', .022, .35); }
+}
+
 // ============================================================ PLAYER
 const PL = { x: 5, y: 0, z: 46, yaw: -Math.PI / 2, pitch: 0, vx: 0, vz: 0, vy: 0, grounded: true, crouch: 0, camY: 1.6, step: 0, bob: 0, zone: null, light: true, move: 1 };
 const IN = { f: 0, b: 0, l: 0, r: 0, run: false, runT: false, crouch: false, crouchT: false, jx: 0, jy: 0, jrun: false, dx: 0, dy: 0, tdx: 0, tdy: 0, useHeld: false }; // dx/dy: raw mouse; tdx/tdy: touch & drag look, eased in
@@ -7211,6 +7221,7 @@ function collide(head) {
       const b = leafBox(lf); if (!b) continue;
       const cx0 = clamp(PL.x, b[0], b[2]), cz0 = clamp(PL.z, b[1], b[3]), dx = PL.x - cx0, dz = PL.z - cz0, d2 = dx * dx + dz * dz;
       if (d2 >= r * r || d2 < 1e-10) continue;
+      { const q = Math.abs(lf.target); if (q < 1.2 && !lf.d.locked && Math.hypot(PL.vx, PL.vz) > .3 && (q > .1 || (Math.abs(lf.ang) < .05 && LEAVES.some(o => o !== lf && o.d === lf.d && Math.abs(o.target) > .1)))) doorShove(lf); }
       const d = Math.sqrt(d2), p = (r - d) / d; PL.x += dx * p; PL.z += dz * p; moved = true;
     }
     if (!moved) break;
@@ -7292,7 +7303,7 @@ function sndAt(x, y, z) { // a place a sound comes from: real 3D on headphones, 
 }
 function makeNoise(ctx, sec) { const n = ctx.sampleRate * sec, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = last * 2.2 + w * .35; } return b; }
 function makeIR(ctx, sec, decay) { const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); } return b; }
-function out(node, vol, wet = .4, pan = 0) { const ctx = AU.ctx, g = ctx.createGain(); g.gain.value = vol; let tail = g, d3 = false;
+function out(node, vol, wet = .4, pan = 0) { if (!Number.isFinite(vol)) vol = 0; /* a sound that went wrong is silent, not an error that stops the picture */ const ctx = AU.ctx, g = ctx.createGain(); g.gain.value = vol; let tail = g, d3 = false;
   if (pan && typeof pan === 'object') { if (ctx.createPanner) { const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = 1e4; p.rolloffFactor = 0; // where it is, not how loud: callers already fade with distance
     if (p.positionX) { p.positionX.value = pan.x; p.positionY.value = pan.y; p.positionZ.value = pan.z; } else p.setPosition(pan.x, pan.y, pan.z); g.connect(p); tail = p; d3 = true; AU.n3d = (AU.n3d || 0) + 1; } }
   else if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); tail = p; }
@@ -9401,7 +9412,7 @@ const IS = {
 const it_ = k => (IS[SET.lang] || IS.en)[k] ?? IS.en[k];
 // lines: es may be [for Henry, for June]; {sur} is the detective's surname
 const NEWS = [
-  { who: 'tv', en: 'A year ago, Ashgrove Academy closed overnight, and no one ever explained why.', es: 'Hace un año, la Academia Ashgrove cerró de un día para otro y nadie explicó por qué.' },
+  { who: 'tv', en: 'Last year, 2,140 people vanished inside Ashgrove Academy on the first day of school.', es: 'El año pasado, 2,140 personas desaparecieron en la Academia Ashgrove el primer día de clases.' },
   { who: 'tv', en: 'Last night, its bell rang again at 3:07…', es: 'Anoche su campana volvió a sonar a las 3:07…' },
   { who: 'tv', en: 'and the two officers who went in to check have not come out.', es: 'y los dos policías que entraron a revisar no han salido.' },
   { who: 'tv', en: 'Police are asking residents to stay away from the school.', es: 'La policía pide a los vecinos no acercarse a la escuela.' },
@@ -9412,6 +9423,7 @@ const CALL = [
   { who: 'rosa', en: 'They went in just before three. A neighbor saw a light inside.', es: 'Entraron poco antes de las tres. Un vecino vio una luz adentro.' },
   { who: 'rosa', en: 'At 3:07 the bell rang, and their radios went dead. Nobody else wants to go in.', es: 'A las 3:07 sonó la campana y sus radios se cortaron. Nadie más quiere entrar.' },
   { who: 'rosa', en: 'You remember last year. Two thousand students and teachers went in for the first day. None of them ever came out.', es: 'Acuérdese del año pasado. Dos mil alumnos y maestros entraron el primer día de clases. Nadie volvió a salir.' },
+  { who: 'rosa', en: 'We’ve searched that building. It was empty. Every time.', es: 'Ya registramos ese edificio varias veces. Siempre estaba vacío.' },
   { who: 'rosa', en: 'The captain wants you there tonight. Find them, and find out what’s going on in that school.', es: ['El capitán lo quiere allá esta noche. Encuéntrelos, y averigüe qué está pasando en esa escuela.', 'El capitán la quiere allá esta noche. Encuéntrelos, y averigüe qué está pasando en esa escuela.'] },
   { who: 'rosa', only: 'henry', en: 'You went to school there, didn’t you?', es: 'Usted estudió ahí, ¿verdad?' },
   { who: 'you', only: 'henry', en: 'Four years. I know the building.', es: 'Cuatro años. Conozco el edificio.' },
@@ -9419,6 +9431,8 @@ const CALL = [
   { who: 'you', only: 'june', en: 'No. But I’ve read every page of that case file.', es: 'No. Pero ya leí cada página de ese expediente.' },
   { who: 'you', last: true, en: ['I’m on my way.', 'Give me five minutes. I’m on my way.'], es: ['Voy para allá.', 'Deme cinco minutos. Voy para allá.'] },
   { who: 'rosa', en: 'Take your flashlight. The power in there comes and goes.', es: 'Lleve su linterna. La luz allá adentro va y viene.' },
+  { who: 'rosa', only: 'june', en: 'And happy birthday, detective. You’ve still got a few minutes of it left.', es: 'Y feliz cumpleaños, detective. Todavía le quedan unos minutos.' }, // December 12: see her file
+  { who: 'you', only: 'june', en: 'Thanks, Rosa. Save me a piece of cake.', es: 'Gracias, Rosa. Guárdeme un pedazo de pastel.' },
   { who: 'rosa', en: 'And, Detective… be careful.', es: 'Y, detective… tenga cuidado.' },
 ];
 const ARRIVE = [
@@ -9789,11 +9803,12 @@ function sfxCaught() { if (!AU.ctx) return; const t = AU.ctx.currentTime; sfxWhi
 
 // ---------------------------------------------------------------- flow
 function fbStartBell() {
-  FB.step = 'late'; FB.t = 0; FB.lateT = 20; FB.flick = 1.6; FB.cd = -1; FB.monState = 'off'; FB.mon.visible = false;
+  FB.step = 'late'; FB.t = 0; FB.lateT = ez(20, 32); FB.flick = 1.6; FB.cd = -1; FB.monState = 'off'; FB.mon.visible = false;
+  if (FL.uv) { FL.uv = false; $('bUV').classList.remove('on'); toast(fb_('uvOff')); } // the footprints end here: back to the ordinary light, which is the one that sees far (and the one Dollie minds)
   sfxSchoolBell(3.2); setObj('class');
 }
 function fbSpawnMonitor() {
-  FB.step = 'period'; FB.periodT = 60; { const s = monStart(); FB.monPos.set(s[0], 0, s[1]); } FB.stopT = 0; FB.mon.visible = true; FB.monState = 'patrol'; FB.patrol = 0; FB.path = []; FB.repathT = 0; FB.waitT = 0; FB.whT = 1.5;
+  FB.step = 'period'; FB.periodT = ez(60, 40); { const s = monStart(); FB.monPos.set(s[0], 0, s[1]); } FB.stopT = 0; FB.mon.visible = true; FB.monState = 'patrol'; FB.patrol = 0; FB.path = []; FB.repathT = 0; FB.waitT = 0; FB.whT = 1.5;
   sfxSchoolBell(1.8); setObj('hide');
 }
 function fbCaught() {
@@ -9811,7 +9826,7 @@ function updateMonitor(dt) {
   const playerInHall = L0 && isHall(pc[0], pc[1]);
   // decide where to go
   let target = null, speed = 1.5;
-  if (playerInHall) { FB.monState = 'hunt'; speed = 4.2; }
+  if (playerInHall) { FB.monState = 'hunt'; speed = ez(4.2, 3); }
   else if (FB.monState === 'hunt') { FB.monState = 'wait'; FB.waitT = 5; FB.waitAt = L0 ? nearestHall(PL.x, PL.z) : null; FB.whT = 0; }
   if (FB.monState === 'wait') { FB.waitT -= dt; if (FB.waitT <= 0) FB.monState = 'patrol'; }
   if (FB.monState === 'hunt') target = pc;
@@ -10263,7 +10278,7 @@ function updateSecondBell(dt) {
     case 'footage': PL.move = 0; SB.pt += dt; updateFootage(dt); if (SB.pt >= SB_CUT) sbCut(); break;
     case 'static': PL.move = 0; if (SB.t > .8 && !SB.cue.cut) { SB.cue.cut = 1; say(SBL.cut); } if (SB.t > 3.2 && !SAY.cur) sbLive(); break;
     case 'live': PL.move = 0; updateLive(dt); break;
-    case 'order': PL.move = 0; if (SB.t > 1.3) { say(SBL.order); PL.move = 1; setObj('getout'); SB.step = 'escape'; SB.escT = 12; SB.sqT = 1.4; } break;
+    case 'order': PL.move = 0; if (SB.t > 1.3) { say(SBL.order); PL.move = 1; setObj('getout'); SB.step = 'escape'; SB.escT = ez(12, 20); SB.sqT = 1.4; } break;
     case 'escape': updateEscape(dt); break;
     case 'jump': PL.move = 0; FL.mul = SB.t < .5 ? (Math.floor(SB.t * 16) % 2 ? 1.5 : .04) : 1; PL.pitch += (Math.random() - .5) * .03; PL.yaw += (Math.random() - .5) * .02;
       if (SB.t > .45) $('fade').style.opacity = Math.min(1, (SB.t - .45) / .15).toFixed(3);
@@ -10313,7 +10328,7 @@ const TBL = {
     { who: 'officer', en: 'Don’t come closer. They’re still holding on to me.', es: 'No se acerque. Todavía me están agarrando.' },
     { who: 'you', en: ['Hold on. I’m getting you out of here.', 'Breathe slowly. I know some first aid. I’m getting you out.'], es: ['Aguante. Lo voy a sacar de aquí.', 'Respire despacio. Sé primeros auxilios. Lo voy a sacar.'] },
     { who: 'officerX', en: 'Students will remain seated until dismissed.', es: 'Los alumnos permanecerán sentados hasta que se les despida.' },
-    { who: 'officer', en: 'My partner went up the tower. She said she could stop the bell.', es: 'Mi compañera subió a la torre. Dijo que podía detener la campana.' },
+    { who: 'officer', en: 'My partner went up the tower. She heard somebody up there.', es: 'Mi compañera subió a la torre. Oyó a alguien allá arriba.' },
     { who: 'officer', en: 'Leave before the bell. Please.', es: 'Váyase antes de la campana. Por favor.' },
     { who: 'officer', en: 'And when he blows the whistle… don’t stop moving.', es: 'Y cuando él toque el silbato… no deje de moverse.' },
   ],
@@ -10589,10 +10604,10 @@ function updateDrill(dt) {
   if (ph[0] === 'W') {
     if (!TB.wh) whistleOn(); poseCoach('blow', dt); coachFace(PL.x, PL.z, dt);
     TB.stillT = TB.v < .9 ? TB.stillT + dt : Math.max(0, TB.stillT - dt * 2);
-    if (TB.stillT > (TB.phase === 0 ? 1.2 : .55)) { coachPlace(); TB.how = 'still'; tbCaught(); return; } // stop and you're out
+    if (TB.stillT > (TB.phase === 0 ? 1.2 : .55) * ez(1, 2.4)) { coachPlace(); TB.how = 'still'; tbCaught(); return; } // stop and you're out
   } else {
     if (TB.wh) whistleOff();
-    const sp = coachMove(PL.x, PL.z, TB.dt < 1 ? 2.8 : Math.max(2.9, 3.6 - .2 * TB.outs), dt); poseCoach('run', dt, sp); TB.stillT = 0;
+    const sp = coachMove(PL.x, PL.z, TB.dt < 1 ? 2.8 : Math.max(2.9, 3.6 - .2 * TB.outs) * ez(1, .8), dt); poseCoach('run', dt, sp); TB.stillT = 0;
     if (Math.floor(C.F.ph / Math.PI) !== (TB.stepPh || 0)) { TB.stepPh = Math.floor(C.F.ph / Math.PI); sfxCoachStep(); }
     if (Math.hypot(PL.x - C.x, PL.z - C.z) < .95 && Math.abs(PL.y - C.y) < 1.2) { coachPlace(); TB.how = 'reach'; tbCaught(); return; }
   }
@@ -10708,7 +10723,7 @@ const TFS = {
 };
 const tf_ = k => (TFS[SET.lang] || TFS.en)[k] ?? TFS.en[k];
 const TFL = {
-  bag: [{ who: 'you', en: ['A kid’s backpack. Like the one on the camera.', 'A small backpack. The kid on the camera had this one.'], es: ['La mochila de un niño. Como la de la cámara.', 'Una mochila pequeña. El niño de la cámara traía esta.'] }],
+  bag: [{ who: 'you', en: ['A kid’s backpack. No dust on it. Somebody left it here last night.', 'A small backpack. Everything up here is covered in dust, except this.'], es: ['La mochila de un niño. No tiene polvo. Alguien la dejó aquí anoche.', 'Una mochila pequeña. Aquí arriba todo tiene polvo, menos esto.'] }],
   cd: [{ who: 'you', en: ['A CD. “LEFT EARLY.” In a kid’s handwriting.', '“LEFT EARLY.” Marker on a CD, and a kid’s handwriting.'], es: ['Un CD. «LEFT EARLY», “Me fui antes”. Con letra de niño.', '«LEFT EARLY», “Me fui antes”. Plumón sobre un CD, y letra de niño.'] }],
   hint: [{ who: 'radio', en: 'Detective, don’t wait in there. Out the roof door, then east along the roof to the gallery door. Run!', es: 'Detective, no se quede ahí. Salga por la puerta de la azotea y corra al este, hasta la puerta de la galería. ¡Corra!' }],
   look: [{ who: 'you', en: ['Down there. She’s looking up at me.', 'Someone’s in the courtyard. She already saw me.'], es: ['Allá abajo. Me está mirando.', 'Hay alguien en el patio. Ya me vio.'] }],
@@ -10912,9 +10927,9 @@ function updateFourthBell(dt) {
     }
     case 'toll':
       if (TF.t > .6 && !TF.cue.look) { TF.cue.look = 1; tfLookUp(); setObj('down'); if (PL.zone && PL.zone.type === 'belfry') say(TFL.look); const rd = tfDoor(); if (rd) doorPush(rd, 49.2, 46); sfxWhistleFar(1.6); }
-      if (TF.t > TF_EASY.head) { TF.step = 'chase'; TF.t = 0; tfRoute(); }
+      if (TF.t > TF_EASY.head + ez(0, 3)) { TF.step = 'chase'; TF.t = 0; tfRoute(); }
       break;
-    case 'look': if (TF.t > TF_EASY.again) { TF.step = 'chase'; TF.t = 0; tfRoute(); } break;
+    case 'look': if (TF.t > TF_EASY.again + ez(0, 3)) { TF.step = 'chase'; TF.t = 0; tfRoute(); } break;
     case 'chase': {
       if (TF.tt > 1.8 && TF.tolls < 2) tfToll(); if (TF.tt > 3.6 && TF.tolls < 3) tfToll();
       if (inGallery2()) { tfSafe(); break; }
@@ -10934,7 +10949,7 @@ function updateFourthBell(dt) {
     case 'hunt': {
       if (inGallery2()) { tfSafe(); break; }
       if (TF.t < TF.halt && PL.y > 6) { offFace(PL.x, PL.z, dt * 2); offPose('up', dt, 0); offAim(PL.x, PL.y + 1.2, PL.z); offPlace(); break; }
-      const sp = offWalk(PL.x, PL.z, TF_EASY.hunt, dt); offPose('run', dt, sp); offAim(PL.x, PL.y + 1.1, PL.z); offPlace();
+      const sp = offWalk(PL.x, PL.z, TF_EASY.hunt * ez(1, .82), dt); offPose('run', dt, sp); offAim(PL.x, PL.y + 1.1, PL.z); offPlace();
       const sph = Math.floor(O.F.ph / Math.PI); if (sph !== TF.stepPh) { TF.stepPh = sph; sfxOffStep(); }
       if ((Math.hypot(PL.x - O.x, PL.z - O.z) < 1.3 && Math.abs(PL.y - O.y) < 1.5) || (PL.y < 6 && !inGallery2())) tfCaught();
       break;
@@ -11290,7 +11305,7 @@ const CD_DEF = [
     ln('frowny', 'Don’t call me that.', 'No me digas así.'),
     ln('smiley', 'Did you see? Someone just ran out of the music room.', '¿Viste? Alguien acaba de salir corriendo del salón de música.'),
     ln('frowny', 'If they get us in trouble, I swear…', 'Si nos meten en problemas, te juro que…'),
-    ln('sfx', '[the bell rings · the doors lock]', '[suena la campana · se cierran las puertas]')] },
+    ln('sfx', '[the bell rings · the recording cuts]', '[suena la campana · se corta la grabación]')] },
   { id: 10, t: 'Box…', where: 'classroom', L: 0, scene: 'stage', date: 'APR 06 2005', lines: [
     ln('kylee', 'Okay, crank it. Slowly…', 'Bien, denle vuelta a la manivela. Despacio…'),
     ln('sfx', '[the crank’s tune]', '[la melodía de la manivela]'),
@@ -11616,22 +11631,22 @@ function updateDetention(dt) {
       turnTo(S, Fr.x, Fr.z, dt); figAt(sm, S, dt, 0); figAt(fr, Fr, dt, 0);
       if (DT.t > .8 && !DT.cue.k1) { DT.cue.k1 = 1; say(DTL.kill, () => { DT.cue.kd = 1; }); }
       if (DT.cue.kd && !DT.cue.k2) { DT.cue.k2 = 1; DT.dark = 1.4; sfxScream(); sfxSlam(); CAST.smiley.root.visible = false; Fr.x = S.x + 4; }
-      if (DT.cue.k2 && DT.dark <= 0) { DT.step = 'hunt'; DT.t = 0; DT.grace = DT_EASY.grace; DT.huntLoops = 0; DT.exitAt = 2; DT.clockT = 0; DT.clockHintDone = DT.clockHint2Done = DT.sawDone = false; dtPickExit(); setObj('clock'); }
+      if (DT.cue.k2 && DT.dark <= 0) { DT.step = 'hunt'; DT.t = 0; DT.grace = DT_EASY.grace + ez(0, 4); DT.huntLoops = 0; DT.exitAt = 2; DT.clockT = 0; DT.clockHintDone = DT.clockHint2Done = DT.sawDone = false; dtPickExit(); setObj('clock'); }
       break;
     case 'hunt': {
       DT.grace -= dt; DT.aheadT -= dt; const inRoom = PL.z < -.1, ddx = PL.x - Fr.x, d = Math.hypot(ddx, PL.z - Fr.z); let v = 0;
       if (DT.trap) { DT.trap -= dt; if (DT.trap <= 0) dtCaught(); figAt(fr, Fr, dt, 0); break; }
       if (PL.z > 3.9 && DT.lure >= 0 && Math.abs(PL.x - slotX(DT.lure)) < 3.2) { DT.trap = .7; const L = DT.lure; for (const l of DT.doors[L].leaves) l.rotation.y = 0; DT.lureL[L].base = 0; sfxSlam(); Object.assign(Fr, { x: PL.x + .9, z: PL.z + .4 }); turnTo(Fr, PL.x, PL.z, 1); break; } // Teddy's room: a trap
       if (inRoom) { DT.hideT += dt; if (DT.hideT > 10) { DT.hideT = 0; DT.flick = 1; sfxGlitch(); Object.assign(Fr, { x: PL.x - Math.sin(PL.yaw) * -1.6, z: clamp(PL.z + Math.cos(PL.yaw) * 1.6, -9.5, -.4) }); } } else DT.hideT = 0;
-      if (!inRoom && d > 22 && DT.aheadT <= 0) { DT.aheadT = DT_EASY.aheadCd; DT.flick = .8; sfxGlitch(); const fx = -Math.sin(PL.yaw), dir = Math.abs(fx) > .2 ? Math.sign(fx) : (Math.random() < .5 ? 1 : -1); Object.assign(Fr, { x: PL.x + dir * 14, z: 1.8 }); } // he's in front of you now, down the hall
+      if (!inRoom && d > 22 && DT.aheadT <= 0) { DT.aheadT = DT_EASY.aheadCd * ez(1, 2); DT.flick = .8; sfxGlitch(); const fx = -Math.sin(PL.yaw), dir = Math.abs(fx) > .2 ? Math.sign(fx) : (Math.random() < .5 ? 1 : -1); Object.assign(Fr, { x: PL.x + dir * 14, z: 1.8 }); } // he's in front of you now, down the hall
       const watched = !DT.frFree && awSeen(Fr.x, 1.5, Fr.z, .6); DT.watched = watched; /* the page on the desk is true: he doesn't move while you're watching him */
       if (watched) { const a = Math.atan2(PL.x - Fr.x, PL.z - Fr.z) - Fr.rot; fr.head.rotation.y = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); }
-      else if (DT.grace <= 0 && (!inRoom || Fr.z < -.1)) v = stepTo(Fr, PL.x, inRoom ? PL.z : clamp(PL.z, .45, 3.15), DT_EASY.frowny, dt); else turnTo(Fr, PL.x, PL.z, dt);
+      else if (DT.grace <= 0 && (!inRoom || Fr.z < -.1)) v = stepTo(Fr, PL.x, inRoom ? PL.z : clamp(PL.z, .45, 3.15), DT_EASY.frowny * ez(1, .75), dt); else turnTo(Fr, PL.x, PL.z, dt);
       figAt(fr, Fr, dt, v);
       if (d < 1.1) dtCaught();
       break;
     }
-    case 'caught': if (DT.t > 1.8) { dtPutAtDesk(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; dtPickExit(); Object.assign(Fr, { x: X + (DT.exit === 0 ? 28 : DT.exit === 3 ? 7 : VR.run.fr ? 1 : 33), z: 1.8 }); /* never beside the door you're looking for */ setLure(-1); DT.huntLoops = 0; DT.exitAt = 2; DT.grace = DT_EASY.grace; DT.hideT = 0; DT.trap = 0; DT.sawDone = false; dtPickExit(); DT.step = 'hunt'; DT.t = 0; if (!DT.lookSaid) { DT.lookSaid = 1; say(DTL.look); } } break;
+    case 'caught': if (DT.t > 1.8) { dtPutAtDesk(); $('card').classList.add('hidden'); $('fade').style.opacity = 0; PL.move = 1; dtPickExit(); Object.assign(Fr, { x: X + (DT.exit === 0 ? 28 : DT.exit === 3 ? 7 : VR.run.fr ? 1 : 33), z: 1.8 }); /* never beside the door you're looking for */ setLure(-1); DT.huntLoops = 0; DT.exitAt = 2; DT.grace = DT_EASY.grace + ez(0, 4); DT.hideT = 0; DT.trap = 0; DT.sawDone = false; dtPickExit(); DT.step = 'hunt'; DT.t = 0; if (!DT.lookSaid) { DT.lookSaid = 1; say(DTL.look); } } break;
     case 'exit':
       $('fade').style.opacity = DT.t < .9 ? Math.min(1, DT.t / .5).toFixed(3) : Math.max(0, 1 - (DT.t - 1.2) / .8).toFixed(3);
       if (DT.t > .9 && !DT.cue.tp) { DT.cue.tp = 1; const b = DT.back || { x: 50.6, y: 8.4, z: 43.5, yaw: 0 }; Object.assign(PL, { x: b.x, y: b.y, z: b.z, yaw: b.yaw, pitch: 0, vx: 0, vz: 0, vy: 0 }); PL.camY = PL.y + CFG.EYE; CAST.frowny.root.visible = false; setLure(-1); setExit(-1); sfxSchoolBell(1.5); }
@@ -11648,7 +11663,7 @@ function updateDetention(dt) {
       const ex = slotX(DT.exit), k = [-1, 0, 1].reduce((b, q) => Math.abs(PL.x - ex - q * DP) < Math.abs(PL.x - ex - b * DP) ? q : b, 0), nx = ex + k * DP, ax = Math.abs(PL.x - nx); DT.tickAx = ax; // the nearest repeat of the hall
       if (DT.tick <= 0) { DT.tick = 1; const vol = .1 * Math.pow(Math.max(0, 1 - ax / 26), .6); if (DT.tickLog) DT.tickLog.push({ ax, vol }); if (vol > 0) { if (AU.ctx) tone(AU.ctx.currentTime, .03, 2400, 2200, 'square', vol, .2, sndAt(nx, 2.6, 3.7)); cc('tick', nx, 2.6, 3.7); } }
       if (DT.step === 'hunt' && !DT.sawDone && !DT.trap && ax < DT_EASY.sawR && PL.z > .2 && PL.z < 3.5 && !SAY.cur) { DT.sawDone = true; say(DTL.saw); } } // the one clock that ticks: heard from 18 m, from where it is
-    if (DT.step === 'hunt') { DT.clockT = (DT.clockT || 0) + dt; if (SET.hints !== false) { if (!DT.clockHintDone && DT.clockT > DT_EASY.hint1) { DT.clockHintDone = true; toast(dt_('clockHint')); UI.toastT = 7; } else if (DT.clockHintDone && !DT.clockHint2Done && DT.clockT > DT_EASY.hint2) { DT.clockHint2Done = true; toast(dt_('clockHint2')); UI.toastT = 9; } } } /* stuck a while: a nudge, then a plainer one; the timer keeps running when you're caught */
+    if (DT.step === 'hunt') { DT.clockT = (DT.clockT || 0) + dt; if (SET.hints !== false) { if (!DT.clockHintDone && DT.clockT > DT_EASY.hint1 * ez(1, .4)) { DT.clockHintDone = true; toast(dt_('clockHint')); UI.toastT = 7; } else if (DT.clockHintDone && !DT.clockHint2Done && DT.clockT > DT_EASY.hint2 * ez(1, .4)) { DT.clockHint2Done = true; toast(dt_('clockHint2')); UI.toastT = 9; } } } /* stuck a while: a nudge, then a plainer one; the timer keeps running when you're caught */
     if (DT.step === 'hunt') { DT.whT -= dt; if (DT.whT <= 0) { DT.whT = RV.f(22, 34); whistleAt(.02, 2); } } // the second officer, somewhere in the halls
   }
 }
@@ -11666,8 +11681,8 @@ function dtReset(step) { // test hook: put the chapter in a known state
 // Every seat is full. Principal Crane tells you the truth and makes her offer: sign the attendance sheet, or say no.
 // Say no and the doors lock, the room stands up, and the only way out is the stage door behind the school play's jack-in-the-box.
 const ASS = {
-  en: { sign: 'Sign the attendance sheet, or say no', out: 'Get out through the stage door, behind the box', clock: 'Get to the master clock in the Main Office', sheet: 'Sign the attendance sheet', no: 'Say no', push: 'Push the box (hold)', door: 'Open the door', held: 'HELD AFTER CLASS', heldK: 'Ending', seat: 'TAKE YOUR SEAT', seatK: 'Ashgrove Academy · Assembly' },
-  es: { sign: 'Firma la lista de asistencia, o di que no', out: 'Sal por la puerta del escenario, atrás de la caja', clock: 'Llega al reloj maestro en la Dirección', sheet: 'Firmar la lista de asistencia', no: 'Decir que no', push: 'Empujar la caja (mantén)', door: 'Abrir la puerta', held: 'TE QUEDAS DESPUÉS DE CLASES', heldK: 'Final', seat: 'TOME SU ASIENTO', seatK: 'Academia Ashgrove · Asamblea' },
+  en: { sign: 'Sign the attendance sheet, or say no', out: 'Get out through the stage door, behind the box', clock: 'Get to the master clock in the Main Office', sheet: 'Sign the attendance sheet', no: 'Say no', push: 'Push the box (hold)', door: 'Open the door', held: 'HELD AFTER CLASS', heldK: 'You signed', seat: 'TAKE YOUR SEAT', seatK: 'Ashgrove Academy · Assembly' },
+  es: { sign: 'Firma la lista de asistencia, o di que no', out: 'Sal por la puerta del escenario, atrás de la caja', clock: 'Llega al reloj maestro en la Dirección', sheet: 'Firmar la lista de asistencia', no: 'Decir que no', push: 'Empujar la caja (mantén)', door: 'Abrir la puerta', held: 'TE QUEDAS DESPUÉS DE CLASES', heldK: 'Firmaste', seat: 'TOME SU ASIENTO', seatK: 'Academia Ashgrove · Asamblea' },
 };
 const as_ = k => (ASS[SET.lang] || ASS.en)[k];
 function asObjText(k) { return { asSign: 'sign', asOut: 'out', asClock: 'clock' }[k] ? as_({ asSign: 'sign', asOut: 'out', asClock: 'clock' }[k]) : lbObjText(k); } // own keys: 'clock' and 'office' already belong to earlier chapters
@@ -11766,11 +11781,11 @@ function crowdMove(dt) { // they stand row by row, front first, then come for yo
   const C = AS.crowd, t = AS.t, ease = Math.max(AS_EASY.min, AS_EASY.k - .1 * AS.outs); let standing = 0; _cg.clear();
   for (let i = 0; i < C.n; i++) {
     if (C.st[i] === 0 && t > .2 + C.seats[i][3] * .12) C.st[i] = 1;
-    if (C.st[i] === 1) { C.k[i] = Math.min(1, C.k[i] + dt * 2.2); if (C.k[i] >= 1 && t > 1.4 + AS_EASY.wait + C.seats[i][3] * .12) C.st[i] = 2; }
+    if (C.st[i] === 1) { C.k[i] = Math.min(1, C.k[i] + dt * 2.2); if (C.k[i] >= 1 && t > 1.4 + AS_EASY.wait + ez(0, 1.8) + C.seats[i][3] * .12) C.st[i] = 2; }
     if (C.st[i] >= 1) standing++;
     if (C.st[i] !== 2) continue;
     const tx = PL.x + Math.cos(C.ang[i]) * .35, tz = PL.z + Math.sin(C.ang[i]) * .35, dx = tx - C.px[i], dz = tz - C.pz[i], d = Math.hypot(dx, dz);
-    if (d > .05) { const s = Math.min(d, C.sp[i] * AS.speed * ease * dt), x0 = C.px[i], z0 = C.pz[i], py = C.py[i]; let x = x0 + dx / d * s, z = z0 + dz / d * s;
+    if (d > .05) { const s = Math.min(d, C.sp[i] * AS.speed * ease * ez(1, .75) * dt), x0 = C.px[i], z0 = C.pz[i], py = C.py[i]; let x = x0 + dx / d * s, z = z0 + dz / d * s;
       nearCols(x, z, .25, b => { if (b[4] <= py + 1.3 || b[1] >= py + 1.7) return; const qx = clamp(x, b[0], b[3]), qz = clamp(z, b[2], b[5]), ex = x - qx, ez = z - qz, e2 = ex * ex + ez * ez; if (e2 >= .0625) return; if (e2 > 1e-8) { const q = Math.sqrt(e2), p = (.25 - q) / q; x += ex * p; z += ez * p; } else { x = x0; z = z0; } });
       C.px[i] = x; C.pz[i] = z; if (s > 1e-4) { C.yaw[i] = Math.atan2(dx, dz); C.ph[i] += s * 5.2; }
       const g = groundAt(x, z, py + 1.3); if (g > -1e8) C.py[i] = g > py ? Math.min(g, py + dt * 2.2) : Math.max(g, py - dt * 5); }
@@ -11908,18 +11923,18 @@ for (let x = 60; x < 63; x++) noRail.add(ek('h', 1, x, 44)); // the bridge's bro
 const LBS = {
   en: { dolHow: 'Face Dollie with your flashlight on while you hold the bell: in the light she can barely move.', jackObj: 'Get rid of Jack: the broken railing on the bridge', jackHow: 'Stand with your back to the broken railing on the bridge. Jack waits for his song to end. When the music stops, step aside.', bell: 'Ring the last bell at the master clock', playLast: 'Play the last CD', ring: 'Ring the last bell', ringH: 'Ring the last bell (hold)', curtain: 'CURTAIN', tuned: 'STAY TUNED', kick: 'Ashgrove Academy · The Last Bell',
     endK: 'Ending', dismissed: 'DISMISSED', closed: 'CASE CLOSED', end: 'THE END', again: 'Play again', caught: 'Times caught',
-    dTxt: 'You rang the last bell, and the school year finally ended. The dead can rest at last. The possessed, the two officers among them, woke up as themselves and walked out with you at dawn.',
+    dTxt: 'You rang the last bell, and the school year finally ended. The dead can rest at last. The two officers woke up as themselves and walked out with you at dawn.',
     cTxt: 'You rang the last bell and filed the full report. Ashgrove is demolished, and the Handbook is entered into evidence.',
-    file: 'Case file · Ashgrove Academy', ev: 'Evidence', named: 'Named in the report', who: 'the student who walked out before the bell, and came back last night to ring it',
+    file: 'Case file · Ashgrove Academy', ev: 'Evidence', named: 'Named in the report', who: 'the student who walked out before the bell, and came back to ring it',
     grad: 'GRADUATION', gTxt: 'You found every disc and rang the last bell. At dawn, the student who walked out came out with you: Eli Navarro, alive, a year older, holding the bear that plays his song. This time, everyone left Ashgrove on time.',
-    allEv: 'every disc, all 11, and “Left Early”', gWho: 'Eli Navarro, the student who walked out before the bell on his birthday, and came back last night to ring it', discs: 'CDs found' },
+    allEv: 'every disc, all 11, and “Left Early”', gWho: 'Eli Navarro, the student who walked out before the bell on his birthday, and came back to ring it', discs: 'CDs found' },
   es: { dolHow: 'Mira a Dollie con la linterna encendida mientras mantienes la campana: con la luz casi no se puede mover.', jackObj: 'Deshazte de Jack: el barandal roto del puente', jackHow: 'Párate de espaldas al barandal roto del puente. Jack espera a que acabe su canción. Cuando pare la música, hazte a un lado.', bell: 'Toca la última campana en el reloj maestro', playLast: 'Poner el último CD', ring: 'Tocar la última campana', ringH: 'Tocar la última campana (mantén)', curtain: 'TELÓN', tuned: 'NO CAMBIES DE CANAL', kick: 'Academia Ashgrove · La última campana',
     endK: 'Final', dismissed: 'PUEDEN RETIRARSE', closed: 'CASO CERRADO', end: 'FIN', again: 'Jugar de nuevo', caught: 'Veces atrapado',
-    dTxt: 'Tocaste la última campana y el año escolar por fin terminó. Los muertos por fin pueden descansar. Los poseídos, entre ellos los dos policías, despertaron siendo ellos mismos y salieron contigo al amanecer.',
+    dTxt: 'Tocaste la última campana y el año escolar por fin terminó. Los muertos por fin pueden descansar. Los dos policías despertaron siendo ellos mismos y salieron contigo al amanecer.',
     cTxt: 'Tocaste la última campana y entregaste el informe completo. Ashgrove es demolida y el Reglamento queda como prueba.',
-    file: 'Expediente · Academia Ashgrove', ev: 'Pruebas', named: 'Nombrado en el informe', who: 'el alumno que se fue antes de la campana y volvió anoche para tocarla',
+    file: 'Expediente · Academia Ashgrove', ev: 'Pruebas', named: 'Nombrado en el informe', who: 'el alumno que se fue antes de la campana y volvió para tocarla',
     grad: 'GRADUACIÓN', gTxt: 'Encontraste todos los discos y tocaste la última campana. Al amanecer, el alumno que se fue salió contigo: Eli Navarro, vivo, un año mayor, con el osito que toca su canción. Esta vez, todos salieron de Ashgrove a tiempo.',
-    allEv: 'todos los discos, los 11, y «Left Early»', gWho: 'Eli Navarro, el alumno que se fue antes de la campana el día de su cumpleaños y volvió anoche para tocarla', discs: 'CDs encontrados' },
+    allEv: 'todos los discos, los 11, y «Left Early»', gWho: 'Eli Navarro, el alumno que se fue antes de la campana el día de su cumpleaños y volvió para tocarla', discs: 'CDs encontrados' },
 };
 const lb_ = k => (LBS[SET.lang] || LBS.en)[k];
 function lbObjText(k) { return k === 'lbBell' ? lb_('bell') : k === 'lbJack' ? lb_('jackObj') : drObjText(k); }
@@ -11943,7 +11958,8 @@ const LBL = {
   grad: [ln('kid', 'Is it over? Did it really ring?', '¿Ya terminó? ¿De verdad sonó?'), ln('you', ['It rang. School’s out.', 'It rang. It’s over. I promise.'], ['Sonó. Se acabaron las clases.', 'Sonó. Ya terminó. Te lo prometo.']),
     ln('eli', 'I’m Eli. Eli Navarro. September second was my birthday.', 'Soy Eli. Eli Navarro. El dos de septiembre era mi cumpleaños.'),
     ln('eli', 'They were singing to me, and I just walked out. Before the bell.', 'Me estaban cantando y nada más me salí. Antes de la campana.'),
-    ln('eli', 'Everyone else got locked in. I came back last night to ring it, and the school kept me.', 'A todos los demás los encerraron. Anoche volví para tocarla y la escuela no me dejó salir.'),
+    ln('eli', 'Everyone else got locked in. I told everybody I was home sick that day.', 'A todos los demás los encerraron. Yo les dije a todos que ese día no fui, que estaba enfermo.'),
+    ln('eli', 'The night before last I came back to ring it, and the school kept me.', 'Antenoche volví para tocarla y la escuela no me dejó salir.'),
     ln('eli', 'I found my bear. It still plays my song.', 'Encontré mi osito. Todavía toca mi canción.'),
     ln('radio', 'Detective, who’s that with you?', 'Detective, ¿quién está con usted?'), ln('you', ['The student who walked out. He’s alive.', 'The kid who got away, Rosa. He’s okay. He’s alive.'], ['El alumno que se fue. Está vivo.', 'El niño que se salvó, Rosa. Está bien. Está vivo.']),
     ln('eli', 'Can I go home now?', '¿Ya me puedo ir a mi casa?'), ln('you', ['Yeah. Come on. I’ll drive you.', 'Of course you can. Come on, birthday boy. I’ll drive you.'], ['Sí. Vámonos. Yo te llevo.', 'Claro que sí. Vente, cumpleañero. Yo te llevo.'])],
@@ -12028,7 +12044,7 @@ function lbJack(dt) {
     case 'tune': {
       const far = lbLeft(J.i, J.x, J.y, J.z) > 14 && !lbSees(J.x, J.y, J.z);
       const hold = lbAtGap() && dP < 4.2 && Math.abs(PL.y - J.y) < 1; /* at the gap he sizes you up and lets his song finish */
-      if (hold) { const want = Math.atan2(PL.x - J.x, PL.z - J.z); J.ry += Math.atan2(Math.sin(want - J.ry), Math.cos(want - J.ry)) * Math.min(1, dt * 6); } else lbJackMove(dt, (far ? 7.5 : 2.9) * LB.speed); if (J.ph !== 'tune') break;
+      if (hold) { const want = Math.atan2(PL.x - J.x, PL.z - J.z); J.ry += Math.atan2(Math.sin(want - J.ry), Math.cos(want - J.ry)) * Math.min(1, dt * 6); } else lbJackMove(dt, (far ? 7.5 : 2.9 * ez(1, .8)) * LB.speed); if (J.ph !== 'tune') break;
       hop = .22 * Math.abs(Math.sin(Math.PI * J.hp));
       if (near) { lbJackCatch(); break; }
       if (jackTune(J, dt, 1)) { if (dP < 7.5 && Math.abs(PL.y - J.y) < 1.6 && lbLOS(J.x, J.y + 1.2, J.z, PL.x, PL.y + 1.2, PL.z)) { J.ph = 'silence'; J.t = 0; J.gap = lbAtGap(); J.aim = { x: J.gap ? clamp(PL.x, 60.5, 62.5) : PL.x, y: PL.y, z: PL.z }; } else { J.note = 0; J.t = -.4; } }
@@ -12115,15 +12131,15 @@ function buildDollie() { // as drawn: a big wavy bob with straight bangs, a larg
   return { F, root: F.root, x: 0, y: 0, z: 0, ph: 'off', t: 0, i: 0, step: 0, stuck: 0, trailT: 0, voiceT: 4, ry: 0, h: 1.87 };
 }
 function lbDolLit() { /* your flashlight on her: she freezes like she's on camera */
-  const Q = LB.Dol; if (!Q || !Q.root.visible || !FL.on || FL.uv) return false; const cp = camera.position, f = FL.dir, dx = Q.x - cp.x, dy = Q.y + 1.2 - cp.y, dz = Q.z - cp.z, d = Math.hypot(dx, dy, dz);
+  const Q = LB.Dol; if (!Q || !Q.root.visible || !FL.on) return false; const cp = camera.position, f = FL.dir, dx = Q.x - cp.x, dy = Q.y + 1.2 - cp.y, dz = Q.z - cp.z, d = Math.hypot(dx, dy, dz);
   if (d < .3) return true; if (d > 16 || (dx * f.x + dy * f.y + dz * f.z) / d < .93) return false; return lbLOS(cp.x, cp.y, cp.z, Q.x, Q.y + 1.2, Q.z);
 }
 LB.text = k => lb_(k);
 function lbDolMove(dt) { // jerky, like stop-motion: she only moves eight times a second
   if (hornHold(dt)) return; // the party horn: she stops like everybody else (h48)
   const Q = LB.Dol, T = LB.trail; Q.step += dt; if (Q.step < .125) return; const st = Q.step; Q.step = 0;
-  let s = 2.5 * LB.dSpeed * st; const far = lbLeft(Q.i, Q.x, Q.y, Q.z) > 12 && !lbSees(Q.x, Q.y, Q.z); if (far) s = 6 * LB.dSpeed * st;
-  Q.lit = lbDolLit(); if (Q.lit) { s = .62 * LB.dSpeed * st; LB.dolLit = true; } /* in the light she only creeps */
+  let s = 2.5 * ez(1, .7) * LB.dSpeed * st; const far = lbLeft(Q.i, Q.x, Q.y, Q.z) > 12 && !lbSees(Q.x, Q.y, Q.z); if (far) s = 6 * LB.dSpeed * st;
+  Q.lit = lbDolLit(); if (Q.lit) { s = .62 * ez(1, .7) * LB.dSpeed * st; LB.dolLit = true; } /* in the light she only creeps */
   const x0 = Q.x, z0 = Q.z, see = Q.trailT <= 0 && Math.abs(PL.y - Q.y) < .6 && lbLOS(Q.x, Q.y + 1.2, Q.z, PL.x, PL.y + 1.2, PL.z);
   if (see) { const dx = PL.x - Q.x, dz = PL.z - Q.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(s, d) / d, [x, z] = lbSlide(Q.x, Q.z, Q.x + dx * k, Q.z + dz * k, Q.y, .3); Q.x = x; Q.z = z; } Q.i = Math.max(Q.i, T.length - 1);
     Q.stuck = Math.hypot(Q.x - x0, Q.z - z0) < s * .4 ? Q.stuck + st : 0; if (Q.stuck > .6) { Q.trailT = 2.5; Q.stuck = 0; Q.i = lbNearest(Q.x, Q.y, Q.z, 0); } }
@@ -12246,7 +12262,7 @@ function lbEnding() {
     <div style="font-size:clamp(24px,min(6vw,9vh),52px);letter-spacing:.08em;margin:.25em 0 .4em;color:#efe8d8;text-shadow:0 0 26px rgba(208,106,51,.25)">${title}</div>
     <p style="font-size:clamp(13px,2.6vh,15px);margin:0 0 .9em">${txt2}</p>
     ${epTxt() ? `<p style="font-size:clamp(13px,2.6vh,15px);margin:0 0 1.1em;color:#e3b98c"><span style="display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.75;margin-bottom:.4em">${ep_('close')} · ${det_().name}</span>${epTxt()}</p>` : ''}
-    ${file ? `<div style="text-align:left;border:1px solid rgba(236,231,220,.35);padding:12px 14px;margin:0 0 1em;font-size:13px"><div style="letter-spacing:.2em;text-transform:uppercase;font-size:10px;opacity:.75;margin-bottom:6px">${lb_('file')}</div><div><b>${lb_('ev')}:</b> ${ev}</div><div style="margin-top:4px"><b>${lb_('named')}:</b> ${grad ? lb_('gWho') : lb_('who')}</div></div>` : ''}
+    ${file ? `<div style="text-align:left;border:1px solid rgba(236,231,220,.35);padding:12px 14px;margin:0 0 1em;font-size:13px"><div style="letter-spacing:.2em;text-transform:uppercase;font-size:10px;opacity:.75;margin-bottom:6px">${lb_('file')}</div><div><b>${lb_('ev')}:</b> ${ev}</div><div style="margin-top:4px"><b>${lb_('named')}:</b> ${grad ? lb_('gWho') : (epName() ? 'Eli, ' : '') + lb_('who')}</div></div>` : ''}
     <div style="font-size:12px;opacity:.7;margin-bottom:1.2em">${discs}<br>${lb_('caught')}: ${LB.outs + (AS.outs || 0)}</div>
     <div style="font-size:20px;letter-spacing:.4em;margin-bottom:1em">${lb_('end')}</div>
     <button id="endAgain" style="font:inherit;font-size:15px;padding:10px 22px;background:#ece7dc;color:#111;border:0;border-radius:4px;cursor:pointer">${lb_('again')}</button></div>`;
@@ -12357,7 +12373,7 @@ function updateLastBell(dt) {
       if (Q.t > 0) lbDolMove(dt);
       Q.root.position.set(Q.x, Q.y, Q.z); Q.root.rotation.y = Q.ry;
       Q.voiceT -= dt; if (Q.voiceT <= 0 && !SAY.cur) { Q.voiceT = 7; say([LBL.hunt[(LB.cue.v = (LB.cue.v || 0) + 1) % LBL.hunt.length]]); }
-      if (LB.ringing) { if (IN.useHeld && Math.hypot(PL.x - LB_CLOCK.x, PL.z - LB_CLOCK.z) < 1.9) { LB.bellK = Math.min(1, LB.bellK + dt / 4); LB.cue.bt = (LB.cue.bt || 0) - dt; if (LB.cue.bt <= 0) { LB.cue.bt = .3; sfxSchoolBell(.32); } } else LB.ringing = false; }
+      if (LB.ringing) { if (IN.useHeld && Math.hypot(PL.x - LB_CLOCK.x, PL.z - LB_CLOCK.z) < 1.9) { LB.bellK = Math.min(1, LB.bellK + dt / ez(4, 3)); LB.cue.bt = (LB.cue.bt || 0) - dt; if (LB.cue.bt <= 0) { LB.cue.bt = .3; sfxSchoolBell(.32); } } else LB.ringing = false; }
       if (!LB.ringing) LB.bellK = Math.max(0, LB.bellK - dt * 4);
       lbLamps(LB.bellK);
       if (LB.bellK >= 1) { lbRing(); break; }
@@ -12688,6 +12704,7 @@ function awPatrolTarget(H) { // somewhere in the halls around you, ahead of wher
   const c = on.length ? on : ahead.length ? ahead : all; return c.length ? c[Math.floor(Math.random() * c.length)] : [st[0] + .5, st[1] + .5]; // keeps walking the way it faces; turns at the ends
 }
 function awGo(H, tx, tz, speed, dt, turn = 8) { // along the halls, then straight in when it's close and clear
+  speed *= ez(1, .8);
   H.repathT -= dt; const L = H.L, d0 = Math.hypot(tx - H.x, tz - H.z), clear = d0 < 6 && lbLOS(H.x, H.y + 1.2, H.z, tx, H.y + 1.2, tz);
   if (!clear && H.repathT <= 0) { H.repathT = .45; const s = awHall(L, Math.floor(H.x), Math.floor(H.z)) ? [Math.floor(H.x), Math.floor(H.z)] : awNearHall(L, H.x, H.z, 3), t = awHall(L, Math.floor(tx), Math.floor(tz)) ? [Math.floor(tx), Math.floor(tz)] : awNearHall(L, tx, tz, 6); H.path = s && t ? awBFS(L, s[0], s[1], t[0], t[1]) || [] : []; }
   let nx = tx, nz = tz; if (!clear && !awHall(L, Math.floor(H.x), Math.floor(H.z)) && (H.exit = H.exitT > 0 ? H.exit : awExit(H), H.exitT = H.exitT > 0 ? H.exitT - dt : .5, H.exit)) [nx, nz] = H.exit; // off the halls (followed you into a room): out by the door first
@@ -12774,11 +12791,11 @@ function updateAwake(dt) {
   if (!AW.wasExplore) { AW.wasExplore = true; AW.trail.length = 0; } // a new stretch of quiet: a new trail
   { const T = AW.trail, l = T[T.length - 1]; if (!l || Math.hypot(PL.x - l[0], PL.y - l[1], PL.z - l[2]) > .6) { T.push([PL.x, PL.y, PL.z]); if (T.length > 400) T.splice(0, T.length - 400); } }
   if (AW.cur) { awGlimpseUpdate(dt); awLampFlick(); }
-  else if (AW.auto) { AW.next -= dt; if (AW.next <= 0) AW.next = awPick(ph.P) ? RV.f(40, 75) : 4; }
+  else if (AW.auto) { AW.next -= dt; if (AW.next <= 0) AW.next = awPick(ph.P) ? RV.f(40, 75) * ez(1, 1.8) : 4; }
   if (ph.walk) {
     if (!AW.wasWalk) { AW.wasWalk = true; AW.hT = Math.max(AW.hT, RV.f(6, 10)); }
     if (AW.hunter) { if (awFloor() !== AW.hunter.L) awHunterEnd(RV.f(15, 25)); else if (AW.hunter.t > 150) awHunterEnd(RV.f(40, 70)); else awHunt(dt); }
-    else if (AW.auto) { AW.hT -= dt; if (AW.hT <= 0) { const list = awHunters(ph.P); if (!list.length) AW.hT = 30; else { let r = Math.random() * list.length * (list.length + 1) / 2, i = 0; while (i < list.length - 1 && (r -= 1 + i) > 0) i++; /* the newest one you've met is the likeliest */ AW.hT = awHunter(list[i]) ? 30 : 3; } } }
+    else if (AW.auto) { AW.hT -= dt * ez(1, .5); if (AW.hT <= 0) { const list = awHunters(ph.P); if (!list.length) AW.hT = 30; else { let r = Math.random() * list.length * (list.length + 1) / 2, i = 0; while (i < list.length - 1 && (r -= 1 + i) > 0) i++; /* the newest one you've met is the likeliest */ AW.hT = awHunter(list[i]) ? 30 : 3; } } }
   } else { AW.wasWalk = false; if (AW.hunter) awHunterEnd(); }
 }
 function awReset() { // test hook: nothing showing, nobody hunting, the director off
@@ -13021,7 +13038,7 @@ function updateLockdown(dt) {
       DR.armT += dt; if (DR.armT > 9 || drNearAud() < 12) drStart(); break; }
     case 'pa': {
       if (!DR.said) break; const E = DR_SEQ[DR.i]; DR.wT += dt;
-      if ((E.ok() && DR.wT >= E.after) || DR.wT >= E.max) { if (DR.i + 1 < DR_SEQ.length) drOrder(DR.i + 1); else drApproach(); }
+      if ((E.ok() && DR.wT >= E.after) || DR.wT >= E.max * ez(1, 1.6)) { if (DR.i + 1 < DR_SEQ.length) drOrder(DR.i + 1); else drApproach(); }
       break; }
     case 'approach': drApproachUpdate(dt); break;
     case 'door': {
@@ -13299,7 +13316,7 @@ function updateGuide(dt) {
   if (INTRO.on || WORLD.cur !== 'school' || PL.move !== 1 || PL.x > 250 || CDS.playing || drActive()) return; // only while you're free to walk around the school
   const d = gdDist(T); if (d < GUIDE.best - 3) { GUIDE.best = Math.min(GUIDE.best, d); GUIDE.t = 0; return; } // getting closer counts as progress
   GUIDE.t += dt;
-  if (GUIDE.level < 3 && GUIDE.t >= T.wait[GUIDE.level === 0 ? 0 : 1] && !SAY.cur && !AW.hunter && !AW.caught) gdNudge(T);
+  if (GUIDE.level < 3 && GUIDE.t >= T.wait[GUIDE.level === 0 ? 0 : 1] * ez(1, .4) && !SAY.cur && !AW.hunter && !AW.caught) gdNudge(T);
 }
 function gdNudge(T) {
   GUIDE.level++; GUIDE.t = 0; GUIDE.log.push({ k: T.k, level: GUIDE.level }); sfxSquelch(); { const G = GD_GOALS[T.k]; say([(G.here && G.here() ? G.hereLines : T.lines)[GUIDE.level - 1]]); }
@@ -14425,7 +14442,7 @@ function jsShut(C) { if (C.S) { fcSet(C.S.F, .05); fcLook(C.S.F, 0, 0); } }
 function jsEnd() {
   const C = JS.cur; if (!C) return; JS.cur = null; jsShut(C); document.body.classList.remove('jsOn');
   awUnsnap(C.f.save); FL.on = C.fl; FL.uv = C.uv; FL.dk = 1; PL.move = C.move;
-  PL.yaw = C.yaw; PL.pitch = .04; JS.cool = RV.f(45, 75); jsLog('end:' + C.type);
+  PL.yaw = C.yaw; PL.pitch = .04; JS.cool = RV.f(45, 75) * ez(1, 2.2); jsLog('end:' + C.type);
   if (C.then) { JS.passing = true; try { C.then(); } finally { JS.passing = false; } }
   const e = JS.el; if (e) { if (C.then) { e.style.opacity = 0; } else jsFadeIn(); }
 }
@@ -16250,7 +16267,7 @@ function phRingBuf() {
 }
 function phRing(p) {
   PHN.rings++; cc('phone', p.x, p.y, p.z); if (!AU.ctx) return; const b = phRingBuf(), ctx = AU.ctx, s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), d = Math.hypot(p.x - PL.x, (p.y - PL.y - 1.5) * 2, p.z - PL.z), same = PL.zone === p.zone; s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = same ? 9000 : awClosed(p.door) ? 1500 : 3600;
-  s.connect(lp); out(lp, .9 * Math.max(.1, (1 - d / 46) ** 1.6), same ? .3 : .7, sndAt(p.x, p.y, p.z)); s.start(); PHN.src = s;
+  s.connect(lp); out(lp, .9 * Math.max(.1, clamp(1 - d / 46, 0, 1) ** 1.6), same ? .3 : .7, sndAt(p.x, p.y, p.z)); s.start(); PHN.src = s;
 }
 function phStop() { if (PHN.src) { try { PHN.src.stop(); } catch (e) {} PHN.src = null; } if (PHN.light) PHN.light.base = 0; if (PHN.lamp) PHN.lamp.visible = false; }
 function phClick(k) { if (!AU.ctx) return; const t = AU.ctx.currentTime, p = PHN.cur, v = p ? sndAt(p.x, p.y, p.z) : 0; nburst(t, .03, 1900, 2, .3, .15, v); nburst(t + .06, .05, 700, 1.4, .22, .15, v); if (k === 'up') tone(t + .02, .25, 1310, 1300, 'sine', .03, .3, v); }
@@ -16358,7 +16375,7 @@ function rmUpdate(dt) {
 }
 
 // ---------------------------------------------------------------- one update for all of it; and what the save remembers
-function updateExtras(dt) { lvUpdate(dt); ppUpdate(); phUpdate(dt); rmUpdate(dt); elUpdate(dt); ptUpdate(dt); epUpdate(dt); }
+function updateExtras(dt) { lvUpdate(dt); ppUpdate(); phUpdate(dt); rmUpdate(dt); elUpdate(dt); ptUpdate(dt); epUpdate(dt); diffWatch(dt); }
 function exSave() { return { hb: [...PP.hb], lk: [...PP.lk], ph: PHN.n, rm: [...RM.done], fr: LIVES.fresh && LIVES.fresh.seen ? 1 : 0, el: elSave(), pt: ptSave() }; }
 function exApply(S) { ptReset(S && S.pt); elApply(S && S.el); PP.hb = new Set(((S && S.hb) || []).filter(k => HB_BY[k])); PP.lk = new Set(((S && S.lk) || []).filter(k => LK_BY[k])); RM.done = new Set((S && S.rm) || []); RM.cd = 14; phReset((S && +S.ph) || 0); if (LIVES.fresh) { LIVES.fresh.seen = !!(S && S.fr); LIVES.fresh.on = LIVES.fresh.seen; } }
 
@@ -16404,7 +16421,7 @@ const ELL = {
   nestNo: ln('you', ['And a Handbook with pages torn out. Where did he leave them?', 'And a Handbook with half its pages gone. So where did he put them?'], ['Y un Reglamento con hojas arrancadas. ¿Dónde las habrá dejado?', 'Y un Reglamento al que le falta la mitad. ¿Y dónde las puso?']),
   lf: [ln('you', ['Lost and found. A bear with a music box inside. Nobody came back for it.', 'A bear with a music box in it. Somebody loved this thing, and never came back for it.'], ['Objetos perdidos. Un oso con una cajita de música adentro. Nadie regresó por él.', 'Un oso con una cajita de música. Alguien lo quería mucho, y nunca regresó por él.'])],
   gone: [ln('you', ['The bear’s gone. Somebody finally came back for it.', 'The bear’s gone. He came back for it. It was his.'], ['El oso ya no está. Alguien por fin regresó por él.', 'El oso ya no está. Regresó por él. Era suyo.'])],
-  run: [ln('you', ['Rosa, there’s a child in here. He’s alive. He ran from me.', 'Rosa, I just saw a kid. A real one, breathing. He ran.'], ['Rosa, aquí hay un niño. Está vivo. Salió corriendo.', 'Rosa, acabo de ver a un niño. Uno de verdad, vivo. Salió corriendo.']), ln('radio', 'The boy from the cameras? Then find him before they do.', '¿El niño de las cámaras? Entonces encuéntrelo antes que ellos.')],
+  run: [ln('you', ['Rosa, there’s a child in here. He’s alive. He ran from me.', 'Rosa, I just saw a kid. A real one, breathing. He ran.'], ['Rosa, aquí hay un niño. Está vivo. Salió corriendo.', 'Rosa, acabo de ver a un niño. Uno de verdad, vivo. Salió corriendo.']), ln('radio', 'A boy? In there? Then find him before they do.', '¿Un niño? ¿Ahí adentro? Entonces encuéntrelo antes que ellos.')],
   hum: [ln('you', ['Somebody’s humming.', 'That’s a kid. A kid is humming.'], ['Alguien está tarareando.', 'Es un niño. Un niño está tarareando.'])],
   grad: [ln('eli', 'You’re the one who wrote back.', 'Tú eres quien me contestó.'), ln('you', ['And you’re the one who left me the pages.', 'And you left me those pages. You saved my life, you know that?'], ['Y tú eres quien me dejó las hojas.', 'Y tú me dejaste las hojas. Me salvaste la vida, ¿sabías?'])],
 };
@@ -17305,7 +17322,7 @@ Object.assign(GD_GOALS.asClock, { zone: null, at: CLOCK_AT, wait: [50, 40], here
 Object.assign(GD_GOALS.lbBell, { zone: null, at: CLOCK_AT });
 GD_GOALS.drill = { place: true, nudge: false, now: clrRoom, name: ['Nearest classroom', 'Salón más cercano'], lines: [] };
 GD_GOALS.follow = { place: true, nudge: false, any: true, now: () => [0, DX, 1.8], way: () => PL.x < 250 ? null : PL.z < -.1 && DT.sm.z > -.8 ? line_(DX + 17, .7, Math.max(0, DT.sm.x - DX - 17)) : line_(DT.sm.x, DT.sm.z), name: ['Detention', 'Detención'], lines: [] };
-GD_GOALS.clock = { place: () => (DT.clockT || 0) > 110 || (PL.x > 250 && PL.z < -.1), nudge: false, any: true, now: () => [0, DX, 1.8], way: clrClock, name: ['Detention', 'Detención'], lines: [] };
+GD_GOALS.clock = { place: () => (DT.clockT || 0) > ez(110, 40) || (PL.x > 250 && PL.z < -.1), nudge: false, any: true, now: () => [0, DX, 1.8], way: clrClock, name: ['Detention', 'Detención'], lines: [] };
 function clrRoom() { // the lockdown drill: the closest room with a door you can lock, until you're in one
   if (!drActive() || !(DR.step === 'pa' || DR.step === 'approach')) { CLR.room = null; return null; }
   const todo = drTodo(), me = drRoomOf(); if (todo === 'down') { const c = drCorner(me.id); return c && Math.hypot(PL.x - c.x, PL.z - c.z) > .45 ? [me.L, c.x, c.z] : null; } // the corner by the door, as the poster says
@@ -17544,28 +17561,31 @@ Object.assign(GD_GOALS, { party: { place: () => PT.step === 'call', at: [1, 41, 
 // Henry went to that school for four years. June had never set foot in it. So the same ending isn't the same story: after the
 // morning (or after the board, if you left), a few minutes at home, some time later. Eight of them: four endings, two detectives.
 const EPS = {
-  en: { w3: 'Three weeks later', m2: 'Two months later', sn: 'The same night', close: 'After', newsA: 'TWO OFFICERS FOUND ALIVE AT ASHGROVE ACADEMY', newsD: 'ASHGROVE ACADEMY DEMOLISHED THIS MORNING', newsG: 'ASHGROVE SURVIVOR STARTS AT A NEW SCHOOL', tk: 'Channel 6 News  ·  Weather: clear skies all week  ·  County approves a memorial with 2,140 names  ·  ', nine: 'Ninth page', skip: 'Skip' },
-  es: { w3: 'Tres semanas después', m2: 'Dos meses después', sn: 'Esa misma noche', close: 'Después', newsA: 'HALLAN VIVOS A DOS POLICÍAS EN ASHGROVE', newsD: 'DEMUELEN LA ACADEMIA ASHGROVE ESTA MAÑANA', newsG: 'SOBREVIVIENTE DE ASHGROVE EMPIEZA EN OTRA ESCUELA', tk: 'Noticias Canal 6  ·  Clima: cielo despejado toda la semana  ·  El condado aprueba un monumento con 2,140 nombres  ·  ', nine: 'Novena hoja', skip: 'Saltar' },
+  en: { w3: 'Three weeks later', m1: 'A month later', m2: 'Two months later', sn: 'One minute later', close: 'After', newsA: 'TWO OFFICERS FOUND ALIVE AT ASHGROVE ACADEMY', newsD: 'ASHGROVE ACADEMY DEMOLISHED THIS MORNING', newsG: 'ASHGROVE SURVIVOR STARTS AT A NEW SCHOOL', tk: 'Channel 6 News  ·  Weather: clear skies all week  ·  County approves a memorial with 2,140 names  ·  ', nine: 'Ninth page', skip: 'Skip' },
+  es: { w3: 'Tres semanas después', m1: 'Un mes después', m2: 'Dos meses después', sn: 'Un minuto después', close: 'Después', newsA: 'HALLAN VIVOS A DOS POLICÍAS EN ASHGROVE', newsD: 'DEMUELEN LA ACADEMIA ASHGROVE ESTA MAÑANA', newsG: 'SOBREVIVIENTE DE ASHGROVE EMPIEZA EN OTRA ESCUELA', tk: 'Noticias Canal 6  ·  Clima: cielo despejado toda la semana  ·  El condado aprueba un monumento con 2,140 nombres  ·  ', nine: 'Novena hoja', skip: 'Saltar' },
 };
 const ep_ = k => (EPS[SET.lang] || EPS.en)[k];
 const EPI = { auto: true, on: false, step: '', t: 0, tv: '', q: [], b: null, bt: 0, done: false, keep: null, tune: null, log: [], cam: 0 };
+// What you found out during the night changes what you can say about it afterwards: his name (the birthday card in the locker, the map, the party), and who rang the tower bell (the third message on the glass, or his disc)
+function epName() { return PP.lk.has('eli') || PT.nine || PT.step !== 'off'; }
+function epRang() { return EL.rd.has(2) || CDS.watched.has('le'); }
 const yo_ = (en, es) => ln('you', en, es), ro_ = (en, es) => ln('rosa', en, es);
 // beats: say, w(ait), tv, ring, knock, paper, dark, tune
 const EP_RUN = {
-  'dismissed:henry': { card: ['w3', '2:58 AM', '2:58 a. m.'], tv: 'newsA', run: () => [['w', 1.6], ['say', [ln('tv', 'The two officers found at Ashgrove Academy went home today. Neither one remembers that night.', 'Los dos policías que aparecieron en la Academia Ashgrove salieron hoy del hospital. Ninguno recuerda esa noche.')]], ['w', .8], ['ring'], ['say', [ro_('Duke? It’s Rosa. You can’t sleep either, can you?', '¿Duke? Habla Rosa. Usted tampoco puede dormir, ¿verdad?'), yo_('It’s almost 3:07.', 'Ya casi son las 3:07.'), ro_('The captain wants to know who rang the tower bell that first night. It wasn’t our officers.', 'El capitán quiere saber quién tocó la campana de la torre esa primera noche. No fueron nuestros oficiales.'), yo_('I never found out.', 'Nunca lo averigüé.')]],
-    ['w', .9], ['say', [yo_('This was in my mailbox. No stamp.', 'Esto estaba en mi buzón. Sin estampilla.')]], ['paper', { kind: 'slip', en: ['ATTENDANCE · LAST DAY', 'Present|2,140\nDismissed|2,140\nLeft early|1\nStudent|', 'Signed: Principal Crane'], es: ['ASISTENCIA · ÚLTIMO DÍA', 'Presentes|2,140\nSe retiraron|2,140\nSalió antes|1\nAlumno|', 'Firma: directora Crane'] }],
-    ['say', [yo_('One student left early. And I never asked who.', 'Un alumno salió antes. Y nunca pregunté quién.')]], ['w', 1.6], ['clock'], ['w', 2.6], ['say', [yo_('3:07. And nothing’s ringing.', 'Las 3:07. Y no suena nada.')]], ['w', 1]] },
-  'dismissed:june': { card: ['w3', '11:20 PM', '11:20 p. m.'], tv: '', run: () => [['w', 1.2], ['ring'], ['say', [ro_('Detective Millard? The county’s closing the Ashgrove file.', '¿Detective Millard? El condado va a cerrar el expediente de Ashgrove.'), yo_('Closed? We don’t even know who rang that bell the first time.', '¿Cerrarlo? Ni siquiera sabemos quién tocó la campana la primera vez.'), ro_('They just want it to be over.', 'Ya nomás quieren que se acabe.'), yo_('I’ve read every page of it, Rosa. There are still three blank lines.', 'Ya leí todas las hojas, Rosa. Todavía hay tres renglones en blanco.')]],
-    ['w', .7], ['knock'], ['w', 1.9], ['say', [yo_('…I’ll call you back.', '…Luego le llamo.')]], ['w', 1.6], ['say', [yo_('Nobody. Just a piece of paper.', 'No hay nadie. Nada más una hoja.')]], ['paper', { kind: 'note', en: ['', 'the doors opened\nthank you\nyou never asked my name', '– E'], es: ['', 'se abrieron las puertas\ngracias\nnunca me preguntaste como me llamo', '– E'] }], ['w', .6], ['say', [yo_('E. …Who are you?', 'E. …¿Quién eres?')]], ['w', 1.4]] },
+  'dismissed:henry': { card: ['w3', '2:58 AM', '2:58 a. m.'], tv: 'newsA', run: () => [['w', 1.6], ['say', [ln('tv', 'The two officers found at Ashgrove Academy went home today. Neither one remembers that night.', 'Los dos policías que aparecieron en la Academia Ashgrove salieron hoy del hospital. Ninguno recuerda esa noche.')]], ['w', .8], ['ring'], ['say', [ro_('Duke? It’s Rosa. You can’t sleep either, can you?', '¿Duke? Habla Rosa. Usted tampoco puede dormir, ¿verdad?'), yo_('It’s almost 3:07.', 'Ya casi son las 3:07.'), ro_('The captain wants to know who rang the tower bell that first night. It wasn’t our officers.', 'El capitán quiere saber quién tocó la campana de la torre esa primera noche. No fueron nuestros oficiales.'), !epRang() ? yo_('I never found out.', 'Nunca lo averigüé.') : epName() ? yo_('A kid. Eli. I never saw him come out.', 'Un niño. Eli. Nunca lo vi salir.') : yo_('A kid. I never saw him come out.', 'Un niño. Nunca lo vi salir.')]],
+    ['w', .9], ['say', [yo_('This was in my mailbox. No stamp.', 'Esto estaba en mi buzón. Sin estampilla.')]], ['paper', { kind: 'slip', en: ['ATTENDANCE · LAST DAY', 'Present|2,141\nDismissed|2,140\nLeft early|1\nStudent|', 'Signed: Principal Crane'], es: ['ASISTENCIA · ÚLTIMO DÍA', 'Presentes|2,141\nSe retiraron|2,140\nSalió antes|1\nAlumno|', 'Firma: directora Crane'] }],
+    ['say', [epName() ? yo_('One student left early. And I know what name goes on that line.', 'Un alumno salió antes. Y yo sé qué nombre va en ese renglón.') : epRang() ? yo_('One student left early. And I never asked his name.', 'Un alumno salió antes. Y nunca le pregunté su nombre.') : yo_('One student left early. And I never asked who.', 'Un alumno salió antes. Y nunca pregunté quién.')]], ['w', 1.6], ['clock'], ['w', 2.6], ['say', [yo_('3:07. And nothing’s ringing.', 'Las 3:07. Y no suena nada.')]], ['w', 1]] },
+  'dismissed:june': { card: ['w3', '11:20 PM', '11:20 p. m.'], tv: '', run: () => [['w', 1.2], ['ring'], ['say', [ro_('Detective Millard? The county’s closing the Ashgrove file.', '¿Detective Millard? El condado va a cerrar el expediente de Ashgrove.'), epRang() ? yo_('Closed? A kid rang that bell, and nobody’s found him.', '¿Cerrarlo? Un niño tocó esa campana y nadie lo ha encontrado.') : yo_('Closed? We don’t even know who rang that bell the first time.', '¿Cerrarlo? Ni siquiera sabemos quién tocó la campana la primera vez.'), ro_('They just want it to be over.', 'Ya nomás quieren que se acabe.'), yo_('I’ve read every page of it, Rosa. There are still three blank lines.', 'Ya leí todas las hojas, Rosa. Todavía hay tres renglones en blanco.')]],
+    ['w', .7], ['knock'], ['w', 1.9], ['say', [yo_('…I’ll call you back.', '…Luego le llamo.')]], ['w', 1.6], ['say', [yo_('Nobody. Just a piece of paper.', 'No hay nadie. Nada más una hoja.')]], ['paper', { kind: 'note', en: ['', 'the doors opened\nthank you\n' + (epName() ? 'i was too scared to come out with you' : 'you never asked my name'), '– E'], es: ['', 'se abrieron las puertas\ngracias\n' + (epName() ? 'me dio miedo salir contigo' : 'nunca me preguntaste como me llamo'), '– E'] }], ['w', .6], ['say', [epName() ? yo_('E. …Eli. You made it out.', 'E. …Eli. Sí saliste.') : yo_('E. …Who are you?', 'E. …¿Quién eres?')]], ['w', 1.4]] },
   'closed:henry': { card: ['m2', '9:40 PM', '9:40 p. m.'], tv: 'newsD', run: () => [['w', 1.6], ['say', [ln('tv', 'This morning the county demolished Ashgrove Academy. A park will open there next year, with 2,140 names on a wall.', 'Esta mañana el condado demolió la Academia Ashgrove. El próximo año abrirá ahí un parque, con 2,140 nombres en un muro.'), yo_('I graduated from that building.', 'Yo me gradué en ese edificio.')]], ['w', 1], ['tv', ''], ['w', .8], ['say', [yo_('My old yearbook. I haven’t opened it in nine years.', 'Mi anuario. No lo abría desde hace nueve años.')]],
     ['paper', { kind: 'year', en: ['AUTOGRAPHS', 'Have a great summer!!  – Maya\nthanks for coming back for us  – Luis\nHAGS :)  Emma\nyou got so old  – Noah\nwe got out on time!  – Sofia\nKeep moving, Duke!  – Coach', ''], es: ['FIRMAS', '¡¡Que tengas buen verano!!  – Maya\ngracias por regresar por nosotros  – Luis\ncuídate mucho :)  Emma\nya estás bien viejo  – Noah\n¡salimos a tiempo!  – Sofia\n¡No dejes de moverte, Duke!  – El entrenador', ''] }],
     ['w', .8], ['say', [yo_('That page was blank.', 'Esa hoja estaba en blanco.'), yo_('Have a great summer, kids.', 'Que tengan un buen verano, niños.')]], ['w', 1.4]] },
   'closed:june': { card: ['m2', '11:40 PM', '11:40 p. m.'], tv: '', run: () => [['w', 1.2], ['ring'], ['say', [ro_('Detective, the evidence clerk just called. It’s about the Handbook you turned in.', 'Detective, me acaba de llamar el encargado de pruebas. Es por el Reglamento que usted entregó.'), ro_('How many pages did it have?', '¿Cuántas hojas tenía?'), yo_('Fifty-two. I counted them twice.', 'Cincuenta y dos. Las conté dos veces.'), ro_('He says there are fifty-three. He sent me a picture. I’m sending it to you.', 'Él dice que son cincuenta y tres. Me mandó una foto. Se la paso.')]], ['w', .5],
     ['paper', { kind: 'hb', no: 53, en: ['Section 13 · Visitors', 'A visitor who has read every rule may leave. She does not need to sign.', 'you read every page'], es: ['Sección 13 · Visitas', 'La visita que haya leído todas las reglas puede retirarse. No necesita firmar.', 'leiste todas las hojas'] }], ['w', .8], ['say', [yo_('…Tell him to lock it up. And not to read it out loud.', '…Dígale que la guarde bajo llave. Y que no la lea en voz alta.'), ro_('It’s only a school rule, detective.', 'Es solo una regla de la escuela, detective.'), yo_('Yeah. They all were.', 'Sí. Todas lo eran.')]], ['w', 1.2]] },
-  'grad:henry': { card: ['w3', 'Sunday, 7:40 PM', 'Domingo, 7:40 p. m.'], tv: 'newsG', run: () => [['w', 1.6], ['say', [ln('tv', 'The only student who walked out of Ashgrove Academy started at a new school this week.', 'El único alumno que salió de la Academia Ashgrove empezó esta semana en otra escuela.')]], ['w', .8], ['tv', ''], ['say', [yo_('There’s a letter. The stamp’s on upside down.', 'Llegó una carta. La estampilla está de cabeza.')]],
-    ['paper', { kind: 'note', en: ['', 'hi detective duke its eli\ni started my new school. nobody locks the doors. i checked\nthey have a band so i told them i know a drummer\nmy mom says you have to come to my birthday next year\nim putting out a chair for everybody' + (PT.nine ? '\nps. the cake was chocolate. how did they know' : ''), '– Eli'], es: ['', 'hola detective duke soy eli\nya empece en mi escuela nueva. nadie cierra las puertas con llave. ya revise\ntienen banda y les dije que conozco a un baterista\nmi mama dice que tiene que venir a mi cumpleaños el otro año\nvoy a poner una silla para cada quien' + (PT.nine ? '\npd. el pastel era de chocolate. como supieron' : ''), '– Eli'] }],
+  'grad:henry': { card: ['m1', 'Sunday, 7:40 PM', 'Domingo, 7:40 p. m.'], tv: 'newsG', run: () => [['w', 1.6], ['say', [ln('tv', 'The only student who walked out of Ashgrove Academy started at a new school this week.', 'El único alumno que salió de la Academia Ashgrove empezó esta semana en otra escuela.')]], ['w', .8], ['tv', ''], ['say', [yo_('There’s a letter. The stamp’s on upside down.', 'Llegó una carta. La estampilla está de cabeza.')]],
+    ['paper', { kind: 'note', en: ['', 'hi detective duke its eli\ni started my new school. nobody locks the doors. i checked\nthey have a band so i told them i know a drummer\nmy mom says you have to come to my next birthday\nim putting out a chair for everybody' + (PT.nine ? '\nps. the cake was chocolate. how did they know' : ''), '– Eli'], es: ['', 'hola detective duke soy eli\nya empece en mi escuela nueva. nadie cierra las puertas con llave. ya revise\ntienen banda y les dije que conozco a un baterista\nmi mama dice que tiene que venir a mi proximo cumpleaños\nvoy a poner una silla para cada quien' + (PT.nine ? '\npd. el pastel era de chocolate. como supieron' : ''), '– Eli'] }],
     ['tune'], ['w', .8], ['say', [yo_('I’m a terrible drummer, kid.', 'Soy malísimo para la batería, niño.'), yo_('…I’ll be there.', '…Ahí voy a estar.')]], ['w', 2.4]] },
-  'grad:june': { card: ['w3', 'Friday, 8:15 PM', 'Viernes, 8:15 p. m.'], tv: 'newsG', run: () => [['w', 1.4], ['tv', ''], ['ring'], ['say', [ro_('Detective, the captain says you’ve left early every day this week.', 'Detective, el capitán dice que toda la semana se ha salido temprano.'), yo_('Dentist.', 'El dentista.'), ro_('Five days in a row?', '¿Cinco días seguidos?'), yo_('I have a lot of teeth, Rosa.', 'Tengo muchos dientes, Rosa.')]], ['w', .8], ['say', [yo_('He left this on my windshield.', 'Me dejó esto en el parabrisas.')]],
+  'grad:june': { card: ['m1', 'Friday, 8:15 PM', 'Viernes, 8:15 p. m.'], tv: 'newsG', run: () => [['w', 1.4], ['tv', ''], ['ring'], ['say', [ro_('Detective, the captain says you’ve left early every day this week.', 'Detective, el capitán dice que toda la semana se ha salido temprano.'), yo_('Dentist.', 'El dentista.'), ro_('Five days in a row?', '¿Cinco días seguidos?'), yo_('I have a lot of teeth, Rosa.', 'Tengo muchos dientes, Rosa.')]], ['w', .8], ['say', [yo_('He left this on my windshield.', 'Me dejó esto en el parabrisas.')]],
     ['paper', { kind: 'note', en: ['', 'dear june\ni looked out the window every period\nyou were there every time. until the last bell like you said\nyou dont have to come monday. im ok\nbut you can' + (PT.nine ? '\nps. i told everybody about the cake' : ''), '– Eli'], es: ['', 'june:\nme asome por la ventana en todas las clases\nsiempre estabas ahi. hasta la ultima campana como dijiste\nel lunes ya no tienes que venir. estoy bien\npero si quieres si' + (PT.nine ? '\npd. ya les conte a todos del pastel' : ''), '– Eli'] }],
     ['tune'], ['w', .8], ['say', [yo_('See you Monday, birthday boy.', 'Nos vemos el lunes, cumpleañero.')]], ['w', 2.4]] },
   'left:henry': { card: ['sn', '3:08 AM', '3:08 a. m.'], tv: '', dark: true, run: () => [['w', 2.2], ['tv', 'static'], ['w', 1.1], ['tv', 'dollie'], ['say', [ln('dollie', 'Good morning, Ashgrove! One of our graduates left early today.', '¡Buenos días, Ashgrove! Uno de nuestros egresados se salió temprano hoy.'), yo_('I unplugged that.', 'Yo desconecté esa tele.'), ln('crane', 'Come back to class, Henry. We saved your seat.', 'Regrese a clases, Henry. Le guardamos su lugar.')]], ['tv', ''], ['w', .7], ['knock'], ['w', 2],
@@ -17584,7 +17604,11 @@ const EP_TXT = { // what the case file says about them, after the ending
   'left:june': ['June’s doors were locked from the inside. All they found was the Handbook, open to a page nobody had seen before.', 'Las puertas de June estaban cerradas por dentro. Solo encontraron el Reglamento, abierto en una hoja que nadie había visto.'],
 };
 const epKey = () => (['closed', 'grad', 'left'].includes(LB.ending) ? LB.ending : 'dismissed') + ':' + det_().id;
-const epTxt = () => { const T = EP_TXT[epKey()]; return T ? T[SET.lang === 'es' ? 1 : 0] : ''; };
+const EP_KNOWN = { // the same, when you know his name
+  'dismissed:henry': ['Henry sleeps at night now. Most nights. He keeps that slip in a drawer, with a name written on the last line: Eli.', 'Henry ya duerme por las noches. Casi siempre. Guarda ese papel en un cajón, con un nombre escrito en el último renglón: Eli.'],
+  'dismissed:june': ['June kept the file open. She knows his name is Eli. Now she wants the rest of his story.', 'June no cerró el expediente. Ya sabe que se llama Eli. Ahora le falta el resto de su historia.'],
+};
+const epTxt = () => { const T = (epName() && EP_KNOWN[epKey()]) || EP_TXT[epKey()]; return T ? T[SET.lang === 'es' ? 1 : 0] : ''; };
 
 // ---------------------------------------------------------------- what's on TV
 function epTV(g, w, h, t) {
@@ -17644,6 +17668,24 @@ const EP_ALL = CR_ENDINGS.flatMap(e => DETS.map(d => e + ':' + d.id));
 function epSeen() { try { const a = JSON.parse(localStorage.getItem('lastbell.finals') || '[]'); return Array.isArray(a) ? a.filter(k => EP_ALL.includes(k)) : []; } catch (e) { return []; } }
 function epRecord() { const s = new Set(epSeen()); s.add(epKey()); try { localStorage.setItem('lastbell.finals', JSON.stringify([...s])); } catch (e) {} }
 function epGrid(any) { const seen = epSeen(); return CR_ENDINGS.map(e => { const who = DETS.map(d => `${d.name.split(' ')[0]} ${seen.includes(e + ':' + d.id) ? '✓' : '–'}`).join(' · '); return `<div>${any.includes(e) || seen.some(k => k.startsWith(e + ':')) ? crEndName(e) : '? ? ?'}<span style="opacity:.65"> &nbsp;${who}</span></div>`; }).join(''); }
+
+// ============================================================ DIFFICULTY: Normal, or Easy for whoever gets stuck or gets too scared
+// Easy changes how much time you have, how fast things come for you, how soon Rosa helps and how loud the scares are. Never the
+// story, the rules, the pages or the endings: everything can be found and finished in both. You can change it whenever you like.
+// Every number that depends on it is written where it's used as ez(normal, easy).
+function ez(n, e) { return SET.diff === 'easy' ? e : n; }
+const LVD = { n: {}, told: false, t: 0, was: null, msg: { en: 'Too hard? Pause > Settings > Difficulty: Easy', es: '¿Está muy difícil? Pausa > Ajustes > Dificultad: Fácil' } };
+function diffSet(v) { // the scares go softer with it, and back; you can still set those by themselves afterwards
+  if (v === (SET.diff || 'normal')) return; SET.diff = v;
+  if (v === 'easy') { SET.jumpWas = SET.jump; SET.jump = 'soft'; } else if (SET.jumpWas) { SET.jump = SET.jumpWas; SET.jumpWas = null; }
+}
+function diffOuts() { return { mon: FB.catches || 0, coach: TB.outs || 0, off: TF.outs || 0, dt: DT.outs || 0, dr: DR.outs || 0, as: AS.outs || 0, jack: LB.jOuts || 0, dol: LB.dOuts || 0, aw: AW.outs || 0 }; }
+function diffWatch(dt) { // caught three times by the same thing: say there's an easier way, once
+  if (LVD.told || SET.diff === 'easy') return; LVD.t -= dt; if (LVD.t > 0) return; LVD.t = .5;
+  const O = diffOuts(); let hit = false; for (const k in O) if (O[k] >= 3 && O[k] > (LVD.n[k] || 0)) hit = true; else if (O[k] < 3) LVD.n[k] = O[k];
+  if (!hit || PL.move !== 1 || STATE !== 'play' || JS.cur || !$('card').classList.contains('hidden') || UI.toastT > 0) return;
+  LVD.told = true; toast(LVD.msg[SET.lang] || LVD.msg.en); UI.toastT = 9;
+}
 
 
 // ============================================================ UI
@@ -17763,7 +17805,7 @@ function openMap() {
 }
 function closeMap() { show('mapView', false); if (UI.mapFrom === 'pause') { STATE = 'pause'; show('pause', true); } else { STATE = 'pause'; resume(); } }
 function syncSettings() {
-  for (const [id, v] of [['sQ', SET.q], ['sI', SET.invert ? '1' : '0'], ['sL', SET.lang], ['sF', SET.fps ? '1' : '0'], ['sH', SET.hints === false ? '0' : '1'], ['s3D', SET.s3d === false ? '0' : '1'], ['sBob', SET.bob === false ? '0' : '1'], ['sCalm', SET.calm ? '1' : '0'], ['sJump', SET.jump === 'soft' ? 'soft' : 'full'], ['wJump', SET.jump === 'soft' ? 'soft' : 'full'], ['wCalm', SET.calm ? '1' : '0'], ['wLang', SET.lang], ['sSub', SET.sub || 'n'], ['sCC', SET.cc ? '1' : '0'], ['sBat', SET.batt ? '1' : '0']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  for (const [id, v] of [['sQ', SET.q], ['sI', SET.invert ? '1' : '0'], ['sL', SET.lang], ['sF', SET.fps ? '1' : '0'], ['sH', SET.hints === false ? '0' : '1'], ['s3D', SET.s3d === false ? '0' : '1'], ['sBob', SET.bob === false ? '0' : '1'], ['sCalm', SET.calm ? '1' : '0'], ['sJump', SET.jump === 'soft' ? 'soft' : 'full'], ['wJump', SET.jump === 'soft' ? 'soft' : 'full'], ['wCalm', SET.calm ? '1' : '0'], ['wLang', SET.lang], ['sDiff', SET.diff === 'easy' ? 'easy' : 'normal'], ['wDiff', SET.diff === 'easy' ? 'easy' : 'normal'], ['sSub', SET.sub || 'n'], ['sCC', SET.cc ? '1' : '0'], ['sBat', SET.batt ? '1' : '0']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('sB').value = SET.bright; $('sS').value = $('sS2').value = SET.sens; $('sV').value = SET.fov;
   $('sSv').textContent = $('sS2v').textContent = (+SET.sens).toFixed(2).replace(/0$/, '') + '×'; $('sVv').textContent = SET.fov + '°'; $('sBv').textContent = Math.round(SET.bright * 100) + '%';
   for (const k of ['vol', 'voi', 'amb', 'mus']) { const id = 's' + k[0].toUpperCase() + k.slice(1); $(id).value = SET[k] ?? 1; $(id + 'v').textContent = Math.round((SET[k] ?? 1) * 100) + '%'; }
@@ -17791,13 +17833,14 @@ function bindUI() {
   seg('s3D', v => { SET.s3d = v === '1'; });
   seg('sBob', v => { SET.bob = v === '1'; });
   seg('sCalm', v => { SET.calm = v === '1'; });
-  seg('sJump', v => { SET.jump = v; });
+  seg('sDiff', v => { diffSet(v); }); seg('wDiff', v => { diffSet(v); });
+  seg('sJump', v => { SET.jump = v; SET.jumpWas = null; });
   seg('sSub', v => { SET.sub = v; });
   seg('sCC', v => { SET.cc = v === '1'; if (!SET.cc) CC.reset(); });
   seg('sBat', v => { SET.batt = v === '1'; if (SET.batt && BAT.lvl <= 0) BAT.lvl = 1; });
   for (const k of ['vol', 'voi', 'amb', 'mus']) $('s' + k[0].toUpperCase() + k.slice(1)).oninput = e => { SET[k] = +e.target.value; saveSet(); syncSettings(); };
   $('bPaper').onclick = () => closePaper(); $('paper').addEventListener('click', e => { if (e.target === $('paper')) closePaper(); });
-  $('bWarn').onclick = () => warnClose(); seg('wJump', v => { SET.jump = v; }); seg('wCalm', v => { SET.calm = v === '1'; }); seg('wLang', v => { SET.lang = v; applyLang(); svTitle(); MAPV.cache = {}; });
+  $('bWarn').onclick = () => warnClose(); seg('wJump', v => { SET.jump = v; SET.jumpWas = null; }); seg('wCalm', v => { SET.calm = v === '1'; }); seg('wLang', v => { SET.lang = v; applyLang(); svTitle(); MAPV.cache = {}; });
   $('bNotes').onclick = () => openNotes(); $('bNotesBack').onclick = () => closeNotes();
   $('mL').querySelectorAll('button').forEach(b => b.onclick = () => { MAPV.level = +b.dataset.v; drawMap(); });
   $('sB').oninput = e => { SET.bright = +e.target.value; applyQuality(); saveSet(); syncSettings(); };
@@ -17976,6 +18019,8 @@ const SVK = 'lastbell.save.v1';
 Object.assign(STR.en, { lockd: 'Locked' }); Object.assign(STR.es, { lockd: 'Cerrado con llave' });
 Object.assign(STR.en, { wT: 'Before you go in', w1: 'Last Bell is a horror game. It has jumpscares, loud noises and flashing lights, and it shows people who have died, including students. It isn’t for young children.', w2: 'Flashing lights can trigger seizures in people with photosensitive epilepsy. “Reduce flashing” softens them, but it can’t remove every one. If this could affect you, ask a doctor before playing.', w3: 'Best with headphones. You can change this in Settings and pause whenever you want.', wGo: 'I understand', wCalm: 'Reduce flashing' });
 Object.assign(STR.es, { wT: 'Antes de entrar', w1: 'Last Bell es un juego de terror. Tiene sustos, ruidos fuertes y luces que parpadean, y muestra personas muertas, incluidos estudiantes. No es para niños pequeños.', w2: 'Las luces que parpadean pueden provocar convulsiones en personas con epilepsia fotosensible. «Reducir destellos» las suaviza, pero no puede quitarlas todas. Si esto te puede afectar, pregúntale a un médico antes de jugar.', w3: 'Mejor con audífonos. Puedes cambiar esto en Ajustes y pausar cuando quieras.', wGo: 'Entiendo', wCalm: 'Reducir destellos' });
+Object.assign(STR.en, { diff: 'Difficulty', dN: 'Normal', dE: 'Easy', diffT: 'More time, more help, slower chases and softer scares. The story and the endings are the same.' });
+Object.assign(STR.es, { diff: 'Dificultad', dN: 'Normal', dE: 'Fácil', diffT: 'Más tiempo, más ayuda, persecuciones más lentas y sustos más suaves. La historia y los finales son los mismos.' });
 Object.assign(STR.en, { jump: 'Jumpscares', jFull: 'Full', jSoft: 'Softer' });
 Object.assign(STR.es, { jump: 'Sustos', jFull: 'Completos', jSoft: 'Más suaves' });
 Object.assign(STR.en, { mus: 'Music', vol: 'Volume', voi: 'Voices', amb: 'Ambience', s3d: '3D sound (headphones)', bob: 'Head movement', calm: 'Reduce flashing (lightning, flickering)', subs: 'Subtitles', subN: 'Normal', subL: 'Large', subXL: 'Larger', cc: 'Sound captions', batt: 'Flashlight battery (hard)', hide: 'Hide', getOut: 'Get out', takeBat: 'Take the batteries', batLow: 'The flashlight is dying.', batNew: 'New batteries.' });
@@ -18140,6 +18185,8 @@ function updateAttract(dt) {
   $('fade').style.opacity = f.toFixed(3);
   PL.y = 0; PL.x = camera.position.x; PL.z = camera.position.z; PL.zone = zoneAt(PL.x, .4, PL.z);
 }
+const OOPS = { n: 0, last: '' };
+function frameOops(e) { const m = String((e && e.stack) || e).slice(0, 300); OOPS.n++; if (m !== OOPS.last) { OOPS.last = m; console.warn('Last Bell:', e); } }
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - clock.last) / 1000; clock.last = now;
@@ -18150,7 +18197,7 @@ function frame(now) {
   if (JS.cur && STATE !== 'play' && STATE !== 'pause') jsAbort();
   if (crc) {}
   else if (STATE === 'play' && JS.cur) { jsUpdate(dt); updateHUD(dt); } // a jumpscare: everything else holds still
-  else if (STATE === 'play') { updateIntro(dt); updatePlayer(dt); introCam(); updateDoors(dt); updateHUD(dt); updateFirstBell(dt); updateSecondBell(dt); updateThirdBell(dt); updateFourthBell(dt); updateCDs(dt); updateDetention(dt); updateAssembly(dt); updateLastBell(dt); updateLeft(dt); updateAwake(dt); updateLockdown(dt); updateGuide(dt); updateDread(dt); updateTension(dt); updateMore(dt); updateReal(dt); updateLook(dt); updateSave(dt); updateVary(dt); updateExtras(dt); autoQuality(raw); }
+  else if (STATE === 'play') { try { updateIntro(dt); updatePlayer(dt); introCam(); updateDoors(dt); updateHUD(dt); updateFirstBell(dt); updateSecondBell(dt); updateThirdBell(dt); updateFourthBell(dt); updateCDs(dt); updateDetention(dt); updateAssembly(dt); updateLastBell(dt); updateLeft(dt); updateAwake(dt); updateLockdown(dt); updateGuide(dt); updateDread(dt); updateTension(dt); updateMore(dt); updateReal(dt); updateLook(dt); updateSave(dt); updateVary(dt); updateExtras(dt); autoQuality(raw); } catch (e) { frameOops(e); } } // one thing going wrong never freezes the picture
   else if (STATE === 'title') { updateAttract(dt); renderer.toneMappingExposure = 1.45 * SET.bright; if (DET.building && !DET.ready && (clock.frames & 1)) { clock.frames++; return; } }
   else if (STATE === 'map') { if ((clock.frames & 7) === 0) drawMap(); }
   updateWorld(dt); swfWarm(dt);
@@ -18218,6 +18265,8 @@ window.__dbg = {
   GD: GUIDE, gdReset: () => gdReset(), guideGoal: () => guideGoal(), guideRules: () => GD_RULES.filter(gdKnown), setObj: k => setObj(k), applyLang: () => applyLang(), SET, MAPV, mapPx: (x, z, L) => gdMapPx(x, z, L), pinXZ: () => { const G = guideGoal(); return G ? gdPinXZ(G) : null; }, pause: () => pause(), resume: () => resume(), openSettings: f => openSettings(f), closeSettings: () => closeSettings(), openMap: () => openMap(),
   EL, elStage: () => elStage(), elFigOn: k => elFigOn(k), elHumStart: () => elHumStart(), elGrad: L => elGrad(L), elEndTxt: (e, t) => elEndTxt(e, t), LBL, elReset: () => elReset(),
   PT, ptFull: () => ptFull(), ptReset: d => ptReset(d), ptSave: () => ptSave(), ptImg: k => ptImg(k), ptTurn: () => ptTurn(), hornUse: () => hornUse(), EPI, EP_RUN, EP_TXT, epStart: () => epStart(), epKey: () => epKey(), epSeen: () => epSeen(), guideNotes: () => guideNotes(),
+  NEWS, CALL, TFL, TBL, ELL, asAccept: () => asAccept(), lbEnding: () => lbEnding(), ep_: k => ep_(k), epTxt: () => epTxt(),
+  ez: (n, e) => ez(n, e), OOPS, realFrame: t => frame(t), LVD, diffSet: v => diffSet(v), diffWatch: dt => diffWatch(dt), syncSettings: () => syncSettings(), doorShove: l => doorShove(l),
   PP, HB_PAGES, LK_DOCS, LIVES, RM, RMK, PHN, phStart: p => phStart(p), phAnswer: () => phAnswer(), phLines: n => phLines(n), phReset: n => phReset(n), openPaper: (d, l) => openPaper(d, l), closePaper: () => closePaper(), warnOpen: () => warnOpen(), lineText: l => lineText(l), exSave: () => exSave(), exApply: S => exApply(S),
   HZ, FIGS, renderer: () => renderer, camera: () => camera, figsLive: dt => figsLive(dt), VR, vrRoll: l => vrRoll(l), vrApply: r => vrApply(r), vrBegin: () => vrBegin(), vrPlayed: () => vrPlayed(), vrReach: i => vrReach(i), vrDesigned: () => vrDesigned(), monStart: () => monStart(), MON_ROUTES, DRILLS, drill: () => DRILL, roomSpot: (i, a, b) => roomSpot(i, a, b), zoneBoxes: () => zoneBoxes(), bfsHall: (a, b, c, d) => bfs(a, b, c, d), isHall: (x, z) => isHall(x, z), fcSet: (F, k) => fcSet(F, k), JS, jsUpdate: dt => jsUpdate(dt), asCaught: () => asCaught(), jsStart: (k, o) => jsStart(k, o), jsCan: t => jsCan(t), AU, get flash() { return flash; }, CAST, zoneAt, actObj: () => nearestAct(), frames: () => renderer.info.render.frame, MUS, musUpdate: dt => updateMusic(dt), musSting: k => musSting(k), musLoad: f => musLoad(f), musSeqNow: () => musSequence(), musFiles: MUS_FILES, musLoop: MUS_LOOP, musTrim: MUS_TRIM, CREDITS, creditsClose, creditsOpen: (f, o) => creditsOpen(f, o), crRecord: (e, r) => crRecord(e, r), RUN, svSaveM: (m, f) => svSave(m, f), musCredits: on => musCredits(on), applyLang, LOOK, MAT, TEX, REAL, STAM, BN, bnFire: k => bnFire(k), roomIR: c => roomIR(c), verbClass: z => verbClass(z), EYE, eyeStep: (dt, L) => eyeStep(dt, L), eyeLight: () => eyeLight(), FIGS, figPose: (F, dt, sp) => figPose(F, dt, sp), BODY, CARS, RAINW, GLINT, HZ, renderer: () => renderer, winPoint: w => P2(w.run, (w.u0 + w.u1) / 2, w.inSd * (WT + .8)), setState: s => { STATE = s; }, say: (l, d) => say(l, d), syncSettings: () => syncSettings(), camPos: () => camera.position, awNearHall: (L, x, z, r) => awNearHall(L, x, z, r), lbPan: (x, z) => lbPan(x, z), sndAt: (x, y, z) => sndAt(x, y, z), HIDE, hideSpots: () => hideSpots(), hideAllowed: k => hideAllowed(k), hideEnter: s => hideEnter(s), hideExit: () => hideExit(), BAT, CC, cc: (k, x, y, z) => cc(k, x, y, z), tnClosed: d => tnClosed(d), zoneBoxes: () => zoneBoxes(),
   DRD: DREAD, drdReset: () => drdReset(), drdAmb: k => drdAmb(k), drdFollow: o => drdFollow(o), drdStorm: on => drdStorm(on), drdStrike: o => drdStrike(o), drdBoards: () => drdBoards(), drdThreat: () => ({ k: DREAD.th.k, d: DREAD.th.d }), drdPreRender: () => drdPreRender(), drdPostRender: () => drdPostRender(),
